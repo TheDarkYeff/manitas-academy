@@ -33,6 +33,10 @@ Así, cambiar la identidad visual es editar un solo bloque.
     --border: #d7dcd8;
     --focus: #b45309;            /* anillo de foco (no debe desaparecer) */
 
+    /* Errores de formulario */
+    --danger: #b3261e;
+    --danger-soft: #fdecea;
+
     /* Formas */
     --radius: 16px;
     --radius-sm: 10px;
@@ -64,6 +68,14 @@ perfil, cursos y panel de administración:
 | `.page` / `.page-center` | contenedores de páginas internas |
 | `.auth-card` | tarjeta de login/registro |
 | `.auth-actions` | fila de botones dentro de la tarjeta |
+| `.auth-form` | formulario de acceso (grid vertical) |
+| `.field` | campo: etiqueta + input + mensaje |
+| `.input` / `.input-group` | caja de texto y grupo con botón embebido |
+| `.toggle-password` | botón "Mostrar/Ocultar" contraseña |
+| `.field-hint` / `.field-error` | ayuda y error debajo del campo |
+| `.alert` / `.alert-error` | aviso general del formulario |
+| `.btn-block` | botón a todo el ancho |
+| `.spinner` | indicador de carga (aparece con `aria-busy="true"`) |
 
 Si cambiás el nombre de alguna, decime y actualizo las plantillas nuevas.
 
