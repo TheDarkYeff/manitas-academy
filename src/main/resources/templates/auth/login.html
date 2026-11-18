@@ -23,7 +23,12 @@
                 </header>
 
                 <div class="auth-alert auth-alert--ok" th:if="${registered}" role="status">
-                    Tu cuenta quedó creada. Ya podés entrar con tu correo.
+                    Tu cuenta quedó creada. Te enviamos un correo de bienvenida;
+                    ya podés entrar con tu contraseña.
+                </div>
+
+                <div class="auth-alert auth-alert--ok" th:if="${resetDone}" role="status">
+                    Tu contraseña quedó actualizada. Entrá con la nueva.
                 </div>
 
                 <div class="auth-alert auth-alert--error" th:if="${loginError}" role="alert">
@@ -61,8 +66,7 @@
                             <input type="checkbox" name="remember-me">
                             <span>Mantener sesión abierta</span>
                         </label>
-                        <a class="auth-link"
-                           href="mailto:hola@mundomanitas.com?subject=Necesito%20ayuda%20para%20entrar%20a%20mi%20cuenta">
+                        <a class="auth-link" th:href="@{/recuperar}">
                             ¿Olvidaste tu contraseña?
                         </a>
                     </div>

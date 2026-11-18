@@ -98,9 +98,45 @@ La base se crea una sola vez; las tablas las crea Flyway al arrancar.
 Se pueden pisar con variables de entorno: `DATABASE_URL`, `DB_USER`,
 `DB_PASSWORD` y `REMEMBER_ME_KEY`.
 
-La migración vigente es `V1__accounts.sql`: usuarios, roles, preferencias de
-accesibilidad y el trigger de `updated_at`. Una migración ya ejecutada **no se
-edita** (Flyway guarda su checksum); el cambio va en la versión siguiente.
+La migración vigente es `V3__password_reset.sql`. `V1` crea usuarios, roles,
+preferencias de accesibilidad y el trigger de `updated_at`; `V2` deja la cuenta
+de demostración; `V3` agrega los enlaces de recuperación de contraseña (solo se
+guarda el hash del token). Una migración ya ejecutada **no se edita** (Flyway
+guarda su checksum); el cambio va en la versión siguiente.
+
+## Correo
+
+La plataforma usa la cuenta **`mundomanitas2026@gmail.com`** para mandar el
+correo de bienvenida y los enlaces de recuperación. El envío sale por Gmail
+SMTP (`smtp.gmail.com:587`, STARTTLS) y el backend es Java puro
+(`spring-boot-starter-mail`): no hay servicio externo ni Node.
+
+Gmail no acepta la contraseña normal desde una aplicación. Hace falta una
+**contraseña de aplicación**:
+
+1. Entrar a la cuenta y activar la **verificación en 2 pasos**.
+2. Ir a <https://myaccount.google.com/apppasswords>.
+3. Crear una contraseña para "Mundo Manitas" (16 caracteres) y copiarla.
+
+Después se define antes de arrancar:
+
+```powershell
+$env:MAIL_PASSWORD = "abcd efgh ijkl mnop"   # la de 16 caracteres
+$env:APP_URL = "https://mundomanitas.com"    # base de los enlaces del correo
+.\mvnw.cmd spring-boot:run
+```
+
+| Variable | Para qué |
+|---|---|
+| `MAIL_PASSWORD` | Contraseña de aplicación de Gmail. **Nunca va al repositorio.** |
+| `MAIL_USERNAME` | Cuenta que envía. Por defecto `mundomanitas2026@gmail.com`. |
+| `MAIL_FROM` / `MAIL_FROM_NAME` | Remitente visible. |
+| `APP_URL` | Dominio público para armar los enlaces del correo. |
+
+Sin `MAIL_PASSWORD`, la app **no se rompe**: `EmailService` queda en modo
+consola y escribe en el log el destinatario, el asunto y el enlace. Sirve para
+probar el flujo completo sin credenciales. Un fallo de SMTP tampoco corta el
+registro ni la recuperación: se registra y la operación sigue.
 
 ## Arrancar
 
@@ -117,7 +153,7 @@ Compilar y probar:
 
 ```powershell
 .\mvnw.cmd clean package      # jar en target\api-0.0.1-SNAPSHOT.jar
-.\mvnw.cmd test               # 10 pruebas
+.\mvnw.cmd test               # 33 pruebas
 java -jar target\api-0.0.1-SNAPSHOT.jar
 ```
 
@@ -134,6 +170,8 @@ java -jar target\api-0.0.1-SNAPSHOT.jar
 | `/privacidad` | Política de privacidad |
 | `/login` | Inicio de sesión (página completa) |
 | `/registro` | Alta de cuenta (página completa) |
+| `/recuperar` | Pedir el enlace de recuperación por correo |
+| `/recuperar/{token}` | Elegir contraseña nueva con el enlace del correo |
 | `/logout` | Cierre de sesión (POST con token CSRF) |
 | `/actuator/health` · `/actuator/info` | Estado de la aplicación |
 
@@ -172,7 +210,8 @@ api/
     │       ├── static/                  css, js, fuentes, imágenes y video
     │       └── templates/
     │           ├── fragments/           cabecera, pie y modal de cuenta
-    │           ├── auth/                login y registro
+    │           ├── auth/                login, registro y recuperación
+    │           ├── mail/                correos de bienvenida y de enlace
     │           ├── cursos/              catálogo y detalle
     │           ├── legal/               términos y privacidad
     │           └── error/               páginas de error
@@ -192,6 +231,9 @@ y las entidades no llegan a las vistas: se convierten en `dto`.
 - Validación en el servidor con Bean Validation y errores por campo.
 - El modal envía con `fetch`; si el navegador no ejecuta JavaScript, el mismo
   formulario funciona como POST normal y vuelve a la página con el error.
+- **Recuperación de contraseña**: token aleatorio de 32 bytes, se guarda solo su
+  SHA-256, vence en 30 minutos y se quema al usarse. La respuesta al pedir el
+  enlace es la misma exista o no la cuenta, para no revelar correos registrados.
 
 ## Diseño y accesibilidad
 

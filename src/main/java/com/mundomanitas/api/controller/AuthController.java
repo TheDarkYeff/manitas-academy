@@ -2,7 +2,9 @@ package com.mundomanitas.api.controller;
 
 import com.mundomanitas.api.dto.RegisterForm;
 import com.mundomanitas.api.exception.DuplicateEmailException;
+import com.mundomanitas.api.model.User;
 import com.mundomanitas.api.service.AuthService;
+import com.mundomanitas.api.service.EmailService;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -26,9 +28,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AuthController {
 
     private final AuthService authService;
+    private final EmailService emailService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, EmailService emailService) {
         this.authService = authService;
+        this.emailService = emailService;
     }
 
     @GetMapping("/login")
@@ -36,6 +40,7 @@ public class AuthController {
             Authentication authentication,
             @RequestParam(name = "error", required = false) String error,
             @RequestParam(name = "logout", required = false) String logout,
+            @RequestParam(name = "reset", required = false) String reset,
             Model model
     ) {
         if (isSignedIn(authentication)) {
@@ -44,6 +49,7 @@ public class AuthController {
 
         model.addAttribute("loginError", error != null);
         model.addAttribute("loggedOut", logout != null);
+        model.addAttribute("resetDone", reset != null);
         return "auth/login";
     }
 
@@ -77,8 +83,9 @@ public class AuthController {
             return "auth/register";
         }
 
+        User user;
         try {
-            authService.register(form);
+            user = authService.register(form);
         } catch (DuplicateEmailException | DataIntegrityViolationException exception) {
             result.rejectValue(
                     "email",
@@ -87,6 +94,10 @@ public class AuthController {
             );
             return "auth/register";
         }
+
+        // El correo de bienvenida nunca corta el registro: si falla SMTP,
+        // EmailService lo registra en el log y la cuenta ya quedó creada.
+        emailService.sendWelcome(user);
 
         redirectAttributes.addFlashAttribute("registered", true);
         redirectAttributes.addFlashAttribute("registeredEmail", form.getEmail().trim());

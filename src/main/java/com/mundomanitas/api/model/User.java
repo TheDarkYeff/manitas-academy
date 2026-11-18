@@ -73,6 +73,14 @@ public class User {
         return passwordHash;
     }
 
+    /**
+     * Guarda un hash nuevo. La recuperación de contraseña lo usa para
+     * reemplazar el anterior; siempre recibe el resultado de BCrypt.
+     */
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     public String getFullName() {
         return fullName;
     }
