@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Privacidad')}"></head>
+
+<body>
+<div class="shell">
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main id="contenido" class="page">
+        <article class="legal">
+
+            <header class="legal-head">
+                <h1>Política de privacidad</h1>
+                <p class="lead">
+                    Guardamos lo mínimo para que puedas aprender: tu cuenta, tu progreso
+                    y tus preferencias de accesibilidad. Acá explicamos qué datos son,
+                    para qué los usamos y cómo podés controlarlos.
+                </p>
+                <p class="legal-date">Vigente desde el 1 de noviembre de 2026 · Versión 2.0</p>
+            </header>
+
+            <div class="legal-layout">
+
+                <aside class="legal-aside">
+                    <nav class="legal-toc" aria-labelledby="titulo-contenido">
+                        <h2 id="titulo-contenido">Contenido</h2>
+                        <ol>
+                            <li><a href="#responsable">Responsable</a></li>
+                            <li><a href="#datos">Qué datos pedimos</a></li>
+                            <li><a href="#finalidad">Para qué los usamos</a></li>
+                            <li><a href="#base">Base legal</a></li>
+                            <li><a href="#conservacion">Cuánto los guardamos</a></li>
+                            <li><a href="#cookies">Cookies y sesión</a></li>
+                            <li><a href="#compartir">Con quién los compartimos</a></li>
+                            <li><a href="#seguridad">Seguridad</a></li>
+                            <li><a href="#derechos">Tus derechos</a></li>
+                            <li><a href="#menores">Menores de edad</a></li>
+                            <li><a href="#cambios">Cambios</a></li>
+                            <li><a href="#contacto">Contacto</a></li>
+                        </ol>
+                    </nav>
+                </aside>
+
+                <div class="legal-body">
+
+                    <div class="legal-summary">
+                        <h2>Lo esencial</h2>
+                        <ul>
+                            <li>Usamos tus datos para que la cuenta, el progreso y los certificados funcionen.</li>
+                            <li>No vendemos tus datos ni los compartimos con anunciantes.</li>
+                            <li>Las contraseñas se guardan con hash BCrypt, nunca en texto plano.</li>
+                            <li>Podés pedir acceso, corrección, cancelación u oposición escribiéndonos.</li>
+                        </ul>
+                    </div>
+
+                    <section id="responsable">
+                        <h2>Responsable del tratamiento</h2>
+                        <p>
+                            Mundo Manitas es responsable de los datos personales que trata
+                            en esta plataforma. Para cualquier consulta sobre privacidad,
+                            escribinos a
+                            <a href="mailto:hola@mundomanitas.com">hola@mundomanitas.com</a>.
+                            Respondemos de lunes a viernes, de 9 a 18 h (hora de Perú).
+                        </p>
+                    </section>
+
+                    <section id="datos">
+                        <h2>Qué datos pedimos</h2>
+                        <p>Recopilamos solo los datos necesarios para operar el servicio:</p>
+                        <ul>
+                            <li>Nombre, correo electrónico y contraseña para crear la cuenta.</li>
+                            <li>El avance en cada curso y las lecciones completadas.</li>
+                            <li>Tus preferencias de subtítulos, contraste y velocidad.</li>
+                            <li>Datos técnicos mínimos de la sesión, como la fecha de acceso y el tipo de dispositivo.</li>
+                        </ul>
+                        <p>
+                            No pedimos datos de salud ni información sensible. Tampoco
+                            solicitamos documentos de identidad para usar los cursos
+                            gratuitos.
+                        </p>
+                    </section>
+
+                    <section id="finalidad">
+                        <h2>Para qué los usamos</h2>
+                        <p>
+                            Usamos tus datos para crear y mantener tu cuenta, guardar tu
+                            progreso, recordar tus preferencias de accesibilidad, emitir
+                            certificados y responder a tus consultas.
+                        </p>
+                        <p>
+                            También podemos usar datos agregados para entender qué cursos
+                            se completan y mejorar el material. Esos reportes no te
+                            identifican y no se usan para publicidad.
+                        </p>
+                    </section>
+
+                    <section id="base">
+                        <h2>Base legal</h2>
+                        <p>
+                            Tratamos tus datos porque son necesarios para ejecutar el
+                            servicio que contratás al crear una cuenta, porque tenemos un
+                            interés legítimo en mantener la seguridad de la plataforma y,
+                            cuando corresponde, porque nos diste tu consentimiento.
+                        </p>
+                        <p>
+                            Podés retirar tu consentimiento en cualquier momento, sin que
+                            eso afecte el uso que hiciste del servicio antes de retirarlo.
+                        </p>
+                    </section>
+
+                    <section id="conservacion">
+                        <h2>Cuánto los guardamos</h2>
+                        <p>
+                            Conservamos los datos de tu cuenta mientras esté activa. Si
+                            pedís el cierre, los eliminamos o los anonimizamos dentro de un
+                            plazo razonable, salvo que la ley nos obligue a conservar
+                            determinada información, por ejemplo para atender reclamos o
+                            cumplir obligaciones contables.
+                        </p>
+                    </section>
+
+                    <section id="cookies">
+                        <h2>Cookies y sesión</h2>
+                        <p>
+                            Usamos una cookie técnica para mantener tu sesión iniciada y,
+                            si elegís “recordarme”, una cookie adicional para reconocerte en
+                            tu próxima visita. Sin ellas no podríamos mantener la sesión
+                            abierta.
+                        </p>
+                        <p>
+                            No usamos cookies de publicidad ni de seguimiento entre sitios.
+                            Podés borrar las cookies desde tu navegador; si lo hacés, tendrás
+                            que iniciar sesión de nuevo.
+                        </p>
+                    </section>
+
+                    <section id="compartir">
+                        <h2>Con quién los compartimos</h2>
+                        <p>
+                            No vendemos ni alquilamos tus datos. Solo los compartimos con
+                            proveedores que nos ayudan a operar la plataforma, como el
+                            servicio de alojamiento o la pasarela de pagos, y únicamente
+                            para esa finalidad.
+                        </p>
+                        <p>
+                            También podemos entregar información si una autoridad
+                            competente lo exige conforme a la ley.
+                        </p>
+                    </section>
+
+                    <section id="seguridad">
+                        <h2>Seguridad</h2>
+                        <p>
+                            Las contraseñas se guardan con hash BCrypt y nunca se muestran
+                            en pantalla. El acceso a la base de datos está restringido y las
+                            comunicaciones con el servidor se protegen en producción.
+                        </p>
+                        <p>
+                            Ningún sistema es infalible. Si detectás un acceso extraño a tu
+                            cuenta, cambiá tu contraseña y avisanos de inmediato a
+                            <a href="mailto:hola@mundomanitas.com">hola@mundomanitas.com</a>.
+                        </p>
+                    </section>
+
+                    <section id="derechos">
+                        <h2>Tus derechos</h2>
+                        <p>
+                            Conforme a la Ley 29733 de Protección de Datos Personales, podés
+                            ejercer tus derechos de acceso, rectificación, cancelación y
+                            oposición escribiendo a
+                            <a href="mailto:hola@mundomanitas.com">hola@mundomanitas.com</a>
+                            desde el correo de tu cuenta.
+                        </p>
+                        <p>
+                            Respondemos dentro de los plazos legales. Si no quedás conforme
+                            con nuestra respuesta, podés acudir a la Autoridad Nacional de
+                            Protección de Datos Personales.
+                        </p>
+                    </section>
+
+                    <section id="menores">
+                        <h2>Menores de edad</h2>
+                        <p>
+                            La plataforma está pensada para personas mayores de 18 años. Si
+                            tenés entre 14 y 17 años, podés usarla con la autorización de tu
+                            madre, padre o representante legal. Si detectamos una cuenta de
+                            un menor sin autorización, podemos suspenderla y eliminar los
+                            datos correspondientes.
+                        </p>
+                    </section>
+
+                    <section id="cambios">
+                        <h2>Cambios</h2>
+                        <p>
+                            Si modificamos esta política de forma relevante, publicaremos la
+                            nueva versión en esta página y te avisaremos por correo o dentro
+                            de la plataforma. La fecha de vigencia aparece al inicio del
+                            documento.
+                        </p>
+                    </section>
+
+                    <section id="contacto">
+                        <h2>Contacto</h2>
+                        <p>
+                            Para consultas sobre tus datos o sobre esta política, escribinos
+                            a <a href="mailto:hola@mundomanitas.com">hola@mundomanitas.com</a>.
+                            También podés leer nuestros
+                            <a th:href="@{/terminos}">términos y condiciones</a>.
+                        </p>
+                        <p class="legal-end">Última revisión: noviembre de 2026.</p>
+                    </section>
+
+                </div>
+            </div>
+
+        </article>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+    <dialog th:replace="~{fragments/auth-dialog :: dialog}"></dialog>
+</div>
+</body>
+</html>

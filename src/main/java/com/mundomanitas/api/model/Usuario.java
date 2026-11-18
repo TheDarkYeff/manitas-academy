@@ -20,6 +20,12 @@ import java.util.UUID;
  * <p>El atributo {@code password} guarda el <strong>hash BCrypt</strong>, nunca
  * la contraseña en texto plano: en PostgreSQL la columna se llama
  * {@code password_hash}.</p>
+ *
+ * <p>El sitio inicia sesión con {@link com.mundomanitas.api.model.User} y
+ * Spring Security; esta entidad es el modelo de lectura del endpoint JSON
+ * {@code /api/auth/login}, que mantiene el contrato pedido en el curso. Si el
+ * equipo prefiere un solo mapeo, se puede migrar ese endpoint a
+ * {@code UserRepository}.</p>
  */
 @Entity
 @Table(name = "users")

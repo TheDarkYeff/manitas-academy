@@ -4,7 +4,6 @@ import com.mundomanitas.api.dto.LoginRequest;
 import com.mundomanitas.api.dto.LoginResponse;
 import com.mundomanitas.api.model.Usuario;
 import com.mundomanitas.api.service.UsuarioService;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +17,10 @@ import java.util.Optional;
 /**
  * Endpoint JSON de inicio de sesión.
  *
- * <p>Se mantiene separado de {@link AuthController}, que devuelve las vistas
- * Thymeleaf: mezclar ambos en la misma clase hace que Spring interprete los
- * textos como nombres de plantilla.</p>
+ * <p>El sitio inicia sesión con el formulario de Spring Security
+ * ({@link AuthController#login}); este endpoint existe para clientes que
+ * necesitan validar credenciales y recibir JSON. Se mantiene separado de
+ * {@code AuthController} para no mezclar JSON con nombres de plantillas.</p>
  *
  * <p>Contrato:</p>
  * <ul>
@@ -34,10 +34,6 @@ import java.util.Optional;
 @RequestMapping("/api/auth")
 public class AuthApiController {
 
-    /** Nombres de los atributos guardados en la sesión. */
-    public static final String SESSION_USUARIO_ID = "usuarioId";
-    public static final String SESSION_USUARIO_ROL = "usuarioRol";
-
     private final UsuarioService usuarioService;
 
     public AuthApiController(UsuarioService usuarioService) {
@@ -45,8 +41,7 @@ public class AuthApiController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request,
-                                               HttpSession session) {
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         Optional<Usuario> usuario = usuarioService.autenticar(request.email(), request.password());
 
         if (usuario.isEmpty()) {
@@ -54,13 +49,6 @@ public class AuthApiController {
                     .body(new LoginResponse("Credenciales incorrectas", null));
         }
 
-        Usuario autenticado = usuario.get();
-
-        // La sesión deja la puerta abierta para proteger rutas más adelante;
-        // las páginas todavía son públicas porque SecurityConfig lo permite.
-        session.setAttribute(SESSION_USUARIO_ID, autenticado.getId().toString());
-        session.setAttribute(SESSION_USUARIO_ROL, autenticado.getRole());
-
-        return ResponseEntity.ok(new LoginResponse("Bienvenido de nuevo", autenticado.getFullName()));
+        return ResponseEntity.ok(new LoginResponse("Bienvenido de nuevo", usuario.get().getFullName()));
     }
 }

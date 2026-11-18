@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<aside th:fragment="aside" class="auth-aside">
+
+    <img class="auth-aside-media" th:src="@{/img/cursos/desarrollo-web.jpg}" alt=""
+         aria-hidden="true" width="960" height="600">
+    <span class="auth-aside-scrim" aria-hidden="true"></span>
+
+    <div class="auth-aside-top">
+        <p class="auth-aside-kicker"><span class="auth-aside-dot"></span>Mundo Manitas</p>
+        <h2>Aprendé a tu ritmo,<br>en tu lengua.</h2>
+        <p>
+            Cursos de tecnología con intérprete en Lengua de Señas Peruana
+            y subtítulos revisados. Sin apuro y sin depender del audio.
+        </p>
+    </div>
+
+    <figure class="auth-quote">
+        <blockquote>
+            «Por primera vez entendí una clase de principio a fin.»
+        </blockquote>
+        <figcaption>Rosa Quispe · egresada de Python desde cero</figcaption>
+    </figure>
+
+    <ul class="auth-benefits">
+        <li>Intérprete y subtítulos en cada clase.</li>
+        <li>Cursos gratis que no vencen.</li>
+        <li>Tu progreso guardado para retomar cuando quieras.</li>
+    </ul>
+
+    <p class="auth-aside-note">Hecho en Perú · Lengua de Señas Peruana</p>
+
+</aside>
+
+</body>
+</html>

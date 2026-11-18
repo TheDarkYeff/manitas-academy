@@ -1,138 +1,350 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head th:replace="~{fragments/layout :: head('Cursos accesibles con Lengua de Señas')}"></head>
+<head th:replace="~{fragments/layout :: head('Aprendé tecnología en tu lengua')}"></head>
 
 <body>
-<header th:replace="~{fragments/layout :: header}"></header>
 
-<main id="contenido">
+<div class="shell">
 
-    <!-- ---------------------------------------------------------
-         Portada
-         --------------------------------------------------------- -->
-    <section class="hero">
-        <div class="hero-copy">
-            <p class="eyebrow">Cursos online accesibles</p>
-            <h1>Aprendé a tu ritmo, <span class="accent">en tu lengua</span>.</h1>
-            <p class="lead">
-                Clases con video principal, intérprete en Lengua de Señas Peruana y
-                subtítulos. Para personas sordas, oyentes y para quien quiera
-                aprender distinto.
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main id="contenido">
+
+        <section class="hero" aria-labelledby="titulo-portada">
+
+            <div class="hero-bg" aria-hidden="true">
+                <video class="hero-video"
+                       autoplay muted loop playsinline preload="auto"
+                       poster="/img/hero-poster.jpg">
+                    <source th:src="@{/video/hero.mp4}" type="video/mp4">
+                </video>
+                <span class="hero-scrim"></span>
+            </div>
+
+            <div class="hero-inner">
+
+                <p class="hero-kicker">Tecnología accesible</p>
+
+                <h1 class="hero-title" id="titulo-portada">
+                    Aprendé en<br>
+                    tu lengua.
+                </h1>
+
+                <p class="hero-sub">
+                    Cursos de tecnología con intérprete en Lengua de Señas Peruana
+                    y subtítulos revisados. A tu ritmo, desde donde estés.
+                </p>
+
+                <div class="hero-actions">
+                    <a class="btn btn-light btn-lg" th:href="@{/registro}" data-auth-open="register">
+                        Empezar gratis <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+
+                <p class="hero-note">Sin tarjeta. Los cursos gratuitos quedan para siempre.</p>
+
+            </div>
+
+            <aside class="hero-card" aria-labelledby="curso-destacado">
+
+                <span class="hero-card-media" aria-hidden="true">
+                    <span class="hero-card-mark">PY</span>
+                    <span class="hero-card-level">Nivel inicial</span>
+                </span>
+
+                <p class="hero-card-tag">Curso destacado</p>
+                <h2 class="hero-card-title" id="curso-destacado">Python desde cero</h2>
+                <p class="hero-card-text">32 lecciones con intérprete y subtítulos revisados.</p>
+                <p class="hero-card-foot">
+                    <span class="hero-card-price">Gratis</span>
+                    <a class="hero-card-link"
+                       th:href="@{/cursos/python-desde-cero}">Ver curso →</a>
+                </p>
+
+            </aside>
+
+        </section>
+
+        <section class="section" id="cursos" aria-labelledby="titulo-cursos">
+
+            <div class="section-head section-head--row">
+                <div>
+                    <p class="section-kicker">Catálogo</p>
+                    <h2 id="titulo-cursos">Cursos para aprender tecnología haciendo</h2>
+                </div>
+                <a class="section-link" th:href="@{/cursos}">
+                    Ver todos <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <div class="courses">
+
+                <a class="course" th:each="course : ${courses}"
+                   th:href="@{/cursos/{slug}(slug=${course.slug})}">
+
+                    <figure class="course-media">
+                        <img th:src="${course.image}" alt="" width="960" height="600"
+                             loading="lazy" decoding="async">
+                        <span class="course-badge" th:text="${course.category}">Programación</span>
+                        <span class="course-price-tag"
+                              th:classappend="${course.free} ? ' course-price-tag--free' : ''"
+                              th:text="${course.priceLabel()}">Gratis</span>
+                    </figure>
+
+                    <div class="course-body">
+                        <h3 class="course-title" th:text="${course.title}">Python desde cero</h3>
+                        <p class="course-text" th:text="${course.summary}">Descripción del curso.</p>
+                        <div class="course-foot">
+                            <span class="course-tags">
+                                <span th:text="${course.level}">Nivel inicial</span>
+                                <span th:text="${course.lessons} + ' lecciones'">32 lecciones</span>
+                            </span>
+                            <span class="course-arrow" aria-hidden="true">
+                                <svg class="ico" viewBox="0 0 24 24" focusable="false">
+                                    <path d="M5 12h13"/>
+                                    <path d="m12 5 7 7-7 7"/>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <section class="section" id="como-funciona" aria-labelledby="titulo-como">
+            <div class="section-head">
+                <p class="section-kicker">Cómo funciona</p>
+                <h2 id="titulo-como">Empezar lleva tres pasos</h2>
+            </div>
+
+            <div class="steps">
+                <article class="step">
+                    <span class="step-num">01</span>
+                    <h3>Creá tu cuenta</h3>
+                    <p>El intérprete en LSP y los subtítulos vienen activados.
+                        Si querés cambiar el tamaño, la velocidad o alguna otra
+                        preferencia, se ajusta desde tu perfil.</p>
+                </article>
+
+                <article class="step">
+                    <span class="step-num">02</span>
+                    <h3>Elegí tu curso</h3>
+                    <p>Hay cursos gratis para probar y una membresía que abre
+                        todo el catálogo cuando quieras ir por más.</p>
+                </article>
+
+                <article class="step">
+                    <span class="step-num">03</span>
+                    <h3>Seguí tu avance</h3>
+                    <p>Mirá las lecciones cuando puedas. El progreso queda
+                        guardado y retomás donde dejaste.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section section-alt" id="accesibilidad" aria-labelledby="titulo-accesibilidad">
+
+            <div class="split">
+
+                <div class="split-head">
+                    <p class="section-kicker">Accesibilidad</p>
+                    <h2 id="titulo-accesibilidad">Todo se entiende sin depender del audio</h2>
+                    <p class="lead">
+                        Cada lección tiene intérprete en Lengua de Señas Peruana y
+                        subtítulos revisados uno por uno. No es un extra: es cómo
+                        enseñamos.
+                    </p>
+                    <a class="btn btn-ghost" th:href="@{/nosotros}">Conocer el proyecto</a>
+                </div>
+
+                <ul class="feature-list">
+                    <li class="feature">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg class="ico" viewBox="0 0 24 24" focusable="false">
+                                <path d="M8 11V6.5a1.5 1.5 0 0 1 3 0V10"/>
+                                <path d="M11 10V4.5a1.5 1.5 0 0 1 3 0V10"/>
+                                <path d="M14 10V6a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-1a5 5 0 0 1-3.6-1.5L4 13.6a1.6 1.6 0 0 1 2.6-1.8L8 13.5"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Intérprete en cada clase</h3>
+                            <p>Un intérprete en LSP acompaña toda la lección, sincronizado con lo que se explica en pantalla.</p>
+                        </div>
+                    </li>
+
+                    <li class="feature">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg class="ico" viewBox="0 0 24 24" focusable="false">
+                                <rect x="3" y="5" width="18" height="14" rx="3"/>
+                                <path d="M7 15h4M13 15h4M7 11h2M11 11h6"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Subtítulos revisados</h3>
+                            <p>Texto sincronizado, corregido a mano. Podés cambiar el tamaño y el color desde tu perfil.</p>
+                        </div>
+                    </li>
+
+                    <li class="feature">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg class="ico" viewBox="0 0 24 24" focusable="false">
+                                <rect x="2.5" y="6" width="19" height="12" rx="3"/>
+                                <path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M8 14h8"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Navegación con teclado</h3>
+                            <p>Todo el sitio se recorre con Tab y Enter, con el foco siempre visible y sin trampas.</p>
+                        </div>
+                    </li>
+
+                    <li class="feature">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg class="ico" viewBox="0 0 24 24" focusable="false">
+                                <path d="M4 16a8 8 0 1 1 16 0"/>
+                                <path d="m12 16 3.5-4.5"/>
+                                <circle cx="12" cy="16" r="1.4"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>A tu ritmo</h3>
+                            <p>Velocidad de reproducción ajustable, pausas y progreso guardado en cada lección.</p>
+                        </div>
+                    </li>
+                </ul>
+
+            </div>
+
+        </section>
+
+        <section class="section stories" id="historias" aria-labelledby="titulo-historias">
+
+            <div class="stories-head">
+                <div class="stories-title">
+                    <p class="section-kicker">Historias</p>
+                    <h2 id="titulo-historias">Cuando la clase se entiende, se nota</h2>
+                </div>
+
+                <ul class="stats" aria-label="Mundo Manitas en números">
+                    <li>
+                        <span class="stat-value" th:text="${#lists.size(courses)}">6</span>
+                        <span class="stat-label">cursos</span>
+                    </li>
+                    <li>
+                        <span class="stat-value"
+                              th:text="${#lists.size(courses.?[free])}">2</span>
+                        <span class="stat-label">gratis</span>
+                    </li>
+                    <li>
+                        <span class="stat-value">100%</span>
+                        <span class="stat-label">con intérprete</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="testimonials">
+
+                <figure class="testimonial">
+                    <blockquote>
+                        <p>“Nunca había terminado un curso online. Acá el intérprete
+                            va al mismo ritmo que la explicación, así que no me
+                            pierdo a la mitad.”</p>
+                    </blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">RQ</span>
+                        <span class="who">
+                            <strong>Rosa Quispe</strong>
+                            <span>Python desde cero</span>
+                        </span>
+                    </figcaption>
+                </figure>
+
+                <figure class="testimonial">
+                    <blockquote>
+                        <p>“Los subtítulos de otros videos siempre iban atrasados.
+                            Acá están revisados y puedo seguir la clase sin
+                            adivinar lo que se dijo.”</p>
+                    </blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">LM</span>
+                        <span class="who">
+                            <strong>Luis Mamani</strong>
+                            <span>Desarrollo web con HTML y CSS</span>
+                        </span>
+                    </figcaption>
+                </figure>
+
+                <figure class="testimonial">
+                    <blockquote>
+                        <p>“Estudio después del trabajo. Retomo donde dejé y no
+                            tengo que volver a buscar la parte que me faltaba.”</p>
+                    </blockquote>
+                    <figcaption>
+                        <span class="avatar" aria-hidden="true">KS</span>
+                        <span class="who">
+                            <strong>Katherine Salazar</strong>
+                            <span>Bases de datos con SQL</span>
+                        </span>
+                    </figcaption>
+                </figure>
+
+            </div>
+
+            <p class="stories-note">
+                ¿Ya hiciste un curso? <a href="mailto:hola@mundomanitas.com">Contanos cómo te fue</a>.
             </p>
 
-            <div class="hero-actions">
-                <a class="btn btn-primary btn-lg" th:href="@{/registro}">Crear cuenta gratis</a>
-                <a class="btn btn-ghost btn-lg" th:href="@{/login}">Ya tengo cuenta</a>
-            </div>
+        </section>
 
-            <p class="hero-note">Cursos gratis y membresía premium · Sin tarjeta para empezar</p>
-        </div>
-
-        <div class="hero-visual" aria-hidden="true">
-            <div class="mock-player">
-                <div class="mock-main">
-                    <span class="mock-tag">Clase de ejemplo</span>
-                    <span class="mock-caption">Hoy vamos a aprender el alfabeto en LSP.</span>
+        <section class="section" id="membresia" aria-labelledby="titulo-membresia">
+            <div class="cta-band">
+                <div>
+                    <p class="section-kicker">Membresía</p>
+                    <h2 id="titulo-membresia">Empezá gratis.<br>Pasate a premium cuando quieras.</h2>
+                    <p class="lead">
+                        Los cursos gratis no vencen. La membresía abre el catálogo
+                        completo y los certificados.
+                    </p>
+                    <ul class="band-points">
+                        <li>Todo el catálogo</li>
+                        <li>Certificados al terminar</li>
+                        <li>Sin permanencia</li>
+                    </ul>
                 </div>
-                <div class="mock-sign">
-                    <span class="mock-sign-label">LSP</span>
-                    <span class="mock-sign-text">Intérprete</span>
+
+                <div class="cta-action">
+                    <p class="band-price">
+                        <span class="band-amount">S/ 29</span>
+                        <span class="band-period">al mes</span>
+                    </p>
+                    <a class="btn btn-solid btn-lg" th:href="@{/registro}" data-auth-open="register">Crear mi cuenta</a>
+                    <p class="band-note">Cancelás cuando quieras, desde tu perfil.</p>
                 </div>
             </div>
-            <div class="mock-float">Subtítulos activados</div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ---------------------------------------------------------
-         Cómo funciona
-         --------------------------------------------------------- -->
-    <section class="section" id="como-funciona" aria-labelledby="titulo-como">
-        <p class="section-kicker">Cómo funciona</p>
-        <h2 id="titulo-como">Tres pasos y empezás</h2>
-
-        <div class="steps">
-            <article class="step">
-                <span class="step-num">01</span>
-                <h3>Creá tu cuenta</h3>
-                <p>Elegí si querés ver las clases con intérprete en LSP y subtítulos.
-                    Podés cambiarlo cuando quieras desde tu perfil.</p>
-            </article>
-
-            <article class="step">
-                <span class="step-num">02</span>
-                <h3>Elegí tu curso</h3>
-                <p>Hay cursos gratis para empezar y una membresía premium con
-                    acceso a todo el catálogo.</p>
-            </article>
-
-            <article class="step">
-                <span class="step-num">03</span>
-                <h3>Aprendé y medí tu avance</h3>
-                <p>Mirá las lecciones a tu ritmo. Tu progreso queda guardado y
-                    podés retomar donde dejaste.</p>
-            </article>
-        </div>
-    </section>
-
-    <!-- ---------------------------------------------------------
-         Accesibilidad
-         --------------------------------------------------------- -->
-    <section class="section section-alt" id="accesibilidad" aria-labelledby="titulo-accesibilidad">
-        <p class="section-kicker">Accesibilidad</p>
-        <h2 id="titulo-accesibilidad">Pensada para no dejar a nadie afuera</h2>
-
-        <div class="features">
-            <article class="feature">
-                <h3>Lengua de Señas Peruana</h3>
-                <p>Cada lección tiene un video con intérprete, sincronizado con la clase.</p>
-            </article>
-
-            <article class="feature">
-                <h3>Subtítulos</h3>
-                <p>Texto sincronizado y revisado. Podés cambiar el tamaño desde tu perfil.</p>
-            </article>
-
-            <article class="feature">
-                <h3>Navegación con teclado</h3>
-                <p>Todo el sitio se recorre con Tab y Enter, con el foco siempre visible.</p>
-            </article>
-
-            <article class="feature">
-                <h3>A tu ritmo</h3>
-                <p>Velocidad de reproducción ajustable y progreso guardado en cada lección.</p>
-            </article>
-        </div>
-    </section>
-
-    <!-- ---------------------------------------------------------
-         Membresía
-         --------------------------------------------------------- -->
-    <section class="section" id="membresia" aria-labelledby="titulo-membresia">
-        <div class="cta-band">
-            <div>
-                <p class="section-kicker">Membresía</p>
-                <h2 id="titulo-membresia">Empezá gratis. Pasate a premium cuando quieras.</h2>
-                <p class="lead">
-                    Los cursos gratuitos quedan para siempre. La membresía mensual
-                    desbloquea todo el catálogo y los certificados.
-                </p>
+        <section class="section final-cta" aria-labelledby="titulo-final">
+            <p class="section-kicker">Para empezar</p>
+            <h2 id="titulo-final">Tu primer curso<br>empieza acá</h2>
+            <p class="lead">Creá tu cuenta en menos de un minuto. Sin tarjeta.</p>
+            <div class="final-actions">
+                <a class="btn btn-solid btn-lg" th:href="@{/registro}" data-auth-open="register">Crear cuenta gratis</a>
+                <a class="btn btn-ghost btn-lg" th:href="@{/cursos}">Ver cursos</a>
             </div>
-            <a class="btn btn-primary btn-lg" th:href="@{/registro}">Crear mi cuenta</a>
-        </div>
-    </section>
+            <p class="final-note">Intérprete en LSP y subtítulos en cada clase.</p>
+        </section>
 
-    <!-- ---------------------------------------------------------
-         Llamado final
-         --------------------------------------------------------- -->
-    <section class="section final-cta" aria-labelledby="titulo-final">
-        <h2 id="titulo-final">Tu próximo curso empieza hoy</h2>
-        <p class="lead">Creá tu cuenta en menos de un minuto.</p>
-        <a class="btn btn-primary btn-lg" th:href="@{/registro}">Crear cuenta gratis</a>
-    </section>
+    </main>
 
-</main>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
 
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+    <dialog th:replace="~{fragments/auth-dialog :: dialog}"></dialog>
+
+</div>
+
 </body>
 </html>

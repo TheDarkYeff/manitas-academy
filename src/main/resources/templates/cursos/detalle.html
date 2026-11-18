@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head(${course.title})}"></head>
+
+<body>
+<div class="shell">
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main id="contenido" class="page page-course">
+
+        <a class="back-link" th:href="@{/cursos}">← Volver al catálogo</a>
+
+        <div class="detail">
+
+            <div class="detail-body">
+                <h1 th:text="${course.title}">Nombre del curso</h1>
+                <p class="lead" th:text="${course.summary}">Descripción del curso.</p>
+
+                <dl class="detail-facts">
+                    <div>
+                        <dt>Área</dt>
+                        <dd th:text="${course.category}">Programación</dd>
+                    </div>
+                    <div>
+                        <dt>Lecciones</dt>
+                        <dd th:text="${course.lessons}">24</dd>
+                    </div>
+                    <div>
+                        <dt>Nivel</dt>
+                        <dd th:text="${course.level}">Inicial</dd>
+                    </div>
+                    <div>
+                        <dt>Acceso</dt>
+                        <dd th:text="${course.priceLabel()}">Gratis</dd>
+                    </div>
+                    <div>
+                        <dt>Idioma</dt>
+                        <dd>LSP + subtítulos</dd>
+                    </div>
+                </dl>
+
+                <div class="detail-actions">
+                    <a class="btn btn-solid btn-lg" th:href="@{/registro}" data-auth-open="register">
+                        Crear cuenta para empezar
+                    </a>
+                    <p class="detail-note">
+                        <span th:if="${course.free()}">Gratis, sin tarjeta.</span>
+                        <span th:unless="${course.free()}">Incluido en la membresía de S/ 29 al mes.</span>
+                        Podés cancelar cuando quieras.
+                    </p>
+                </div>
+            </div>
+
+            <div class="detail-media">
+                <img th:src="${course.image}"
+                     th:alt="'Portada del curso ' + ${course.title}"
+                     width="960" height="600" fetchpriority="high" decoding="async">
+                <span class="course-badge" th:text="${course.category}">Programación</span>
+                <span class="course-level" th:text="${course.level}">Nivel inicial</span>
+            </div>
+
+        </div>
+
+        <section class="detail-includes" aria-labelledby="titulo-incluye">
+            <h2 id="titulo-incluye">Qué incluye</h2>
+            <ul>
+                <li>
+                    <h3>Intérprete en LSP</h3>
+                    <p>Cada lección se dicta en Lengua de Señas Peruana, con el vocabulario técnico explicado.</p>
+                </li>
+                <li>
+                    <h3>Subtítulos revisados</h3>
+                    <p>Los subtítulos se sincronizan y corrigen a mano. No son automáticos ni llegan tarde.</p>
+                </li>
+                <li>
+                    <h3>Tu propio ritmo</h3>
+                    <p>Volvé a ver una lección las veces que necesites y retomá el curso donde lo dejaste.</p>
+                </li>
+                <li>
+                    <h3>Certificado</h3>
+                    <p>Al completar el curso se emite un certificado con tu nombre y la carga horaria.</p>
+                </li>
+            </ul>
+        </section>
+
+        <section class="about-note detail-note-band" aria-labelledby="titulo-lsp-curso">
+            <h2 id="titulo-lsp-curso">Primero la lengua, después el tema</h2>
+            <p>
+                La clase se graba en Lengua de Señas Peruana y el subtítulo en español
+                acompaña. Así el contenido no depende de escuchar ni de leer rápido:
+                el idioma principal es el que organiza la explicación.
+            </p>
+        </section>
+
+        <section class="detail-related" aria-labelledby="titulo-relacionados">
+            <div class="about-section-head about-section-head--row">
+                <h2 id="titulo-relacionados">Seguí explorando</h2>
+                <a class="about-hero-link" th:href="@{/cursos}">Ver todo el catálogo</a>
+            </div>
+
+            <div class="courses">
+                <a class="course" th:each="other : ${related}"
+                   th:href="@{/cursos/{slug}(slug=${other.slug})}">
+
+                    <figure class="course-media">
+                        <img th:src="${other.image}" alt="" width="960" height="600"
+                             loading="lazy" decoding="async">
+                        <span class="course-badge" th:text="${other.category}">Programación</span>
+                    </figure>
+
+                    <div class="course-body">
+                        <span class="course-meta">
+                            <span th:text="${other.lessons}">32</span> lecciones
+                        </span>
+                        <h3 class="course-title" th:text="${other.title}">Nombre del curso</h3>
+                        <div class="course-foot">
+                            <span class="course-price" th:text="${other.priceLabel()}">Gratis</span>
+                            <span class="course-go">Ver curso <span aria-hidden="true">→</span></span>
+                        </div>
+                    </div>
+
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+    <dialog th:replace="~{fragments/auth-dialog :: dialog}"></dialog>
+</div>
+</body>
+</html>
