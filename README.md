@@ -134,6 +134,7 @@ java -jar target\api-0.0.1-SNAPSHOT.jar
 | `/privacidad` | Política de privacidad |
 | `/login` | Inicio de sesión (página completa) |
 | `/registro` | Alta de cuenta (página completa) |
+| `/panel` | Panel de la persona con sesión abierta (ruta privada) |
 | `/logout` | Cierre de sesión (POST con token CSRF) |
 | `/actuator/health` · `/actuator/info` | Estado de la aplicación |
 
@@ -142,6 +143,12 @@ Las páginas del sitio cargan el modal de cuenta como fragmento. Los botones
 cuenta gratis" llevan `data-auth-open` y abren el modal sobre la página con el
 fondo difuminado, sin recargar. `/login` y `/registro` siguen funcionando como
 páginas completas: si el JavaScript no corre, los enlaces llevan ahí.
+
+`/panel` es el comienzo de la plataforma y vive en otra plantilla base
+(`fragments/app-layout.html`): barra lateral de navegación en lugar de la
+cabecera pública. Sin sesión, Spring Security redirige a `/login`; al entrar,
+el formulario vuelve al panel. El sitio público (`/`, `/cursos`, las páginas
+legales) sigue abierto para quien no tiene cuenta.
 
 ## Estructura
 

@@ -52,6 +52,7 @@ Paleta oficial: **verde `#00FF00`, blanco `#FFFFFF` y negro `#000000`**.
 
     /* Layout */
     --max: 1200px;
+    --app-side: 248px;           /* ancho de la barra lateral de la plataforma */
 }
 ```
 
@@ -191,12 +192,25 @@ perfil, cursos y panel de administración:
 | `.auth-alert` | aviso de error, registro exitoso o cierre de sesión; siempre con texto y un signo, no solo color |
 | `.field` / `.field-toggle` / `.password-meter` | campo del formulario, botón mostrar/ocultar y medidor de contraseña |
 | `.field-error` / `.field-hint` | error de validación y ayuda bajo el campo |
-| `.nav-user` / `.nav-avatar` | saludo e iniciales de la persona con sesión abierta en la cabecera |
+| `.nav-user` / `.nav-avatar` | saludo e iniciales de la persona con sesión abierta en la cabecera; el bloque completo lleva a `/panel` |
 | `.footer-main` | rejilla del pie: marca y correo a la izquierda, tres columnas de enlaces a la derecha |
 | `.footer-mail` / `.footer-mail-arrow` | pastilla del correo con flecha verde; es la llamada del pie |
 | `.footer-col` | columna de enlaces del pie, con el título en Open Sans 700 |
 | `.footer-bottom` / `.footer-legal` | barra inferior negra: copyright y enlaces legales en blanco atenuado |
 | `.footer-top` | pastilla "Volver arriba" que se pinta de verde al pasar el mouse; se oculta bajo 520 px |
+| `.app-shell` / `.app-body` | plataforma: dos zonas sobre fondo gris suave, barra lateral blanca y contenido en tarjetas |
+| `.app-top` / `.app-topbar` / `.app-top-actions` | cabecera de la plataforma, fija al hacer scroll: marca, "Ver el sitio", persona y "Salir" |
+| `.app-top-link` | enlace secundario de la cabecera de la plataforma; se oculta bajo 520 px |
+| `.app-side` / `.app-nav` | barra lateral de navegación; bajo 900 px pasa a una fila horizontal desplazable, sin JavaScript |
+| `.app-nav-title` | título de la navegación lateral, en Open Sans 700, mayúsculas y `.1em` de tracking |
+| `.app-nav a.is-active` | sección actual: fondo negro y texto blanco, con el ícono en verde |
+| `.app-side-note` | tarjeta de ayuda al pie de la barra lateral, con el correo de contacto |
+| `.app-main` / `.app-hero` | contenido de la plataforma y su encabezado; el `h1` va solo, sin rótulo encima |
+| `.app-grid` / `.app-card` / `.app-card-head` | mosaico de dos columnas (una en móvil) y tarjeta blanca con borde, sombra suave y título en Tanker |
+| `.app-tag` | estado dentro del encabezado de una tarjeta ("Sin membresía", "0 en curso"); nunca solo color |
+| `.app-empty` | estado vacío dentro de una tarjeta: borde punteado, texto y una acción |
+| `.app-facts` | datos de la cuenta como filas `dt`/`dd` con línea inferior fina |
+| `.app-foot` | pie mínimo de la plataforma: copyright y enlaces del sitio |
 
 Si cambiás el nombre de alguna, decime y actualizo las plantillas nuevas.
 

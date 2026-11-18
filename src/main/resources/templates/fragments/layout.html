@@ -63,13 +63,14 @@
         </div>
 
         <div class="nav-actions nav-actions--account" th:if="${currentUser != null}">
-            <span class="nav-user">
+            <a class="nav-user" th:href="@{/panel}"
+               th:attr="aria-label='Ir a mi panel, ' + ${currentUser.firstName()}">
                 <span class="nav-avatar" aria-hidden="true"
                       th:text="${currentUser.initials()}">AQ</span>
                 <span class="nav-user-name">
                     Hola, <span th:text="${currentUser.firstName()}">Ana</span>
                 </span>
-            </span>
+            </a>
             <form class="nav-logout" th:action="@{/logout}" method="post">
                 <button class="btn btn-nav" type="submit">Salir</button>
             </form>

@@ -17,8 +17,9 @@ import org.springframework.security.web.SecurityFilterChain;
 /**
  * Seguridad de las cuentas.
  *
- * <p>El sitio público sigue abierto; el login se apoya en la tabla
- * {@code users} y en contraseñas cifradas con BCrypt.</p>
+ * <p>El sitio público sigue abierto; la plataforma ({@code /panel}) pide
+ * sesión y el login se apoya en la tabla {@code users} con contraseñas
+ * cifradas con BCrypt.</p>
  */
 @Configuration
 @EnableWebSecurity
@@ -44,11 +45,16 @@ public class SecurityConfig {
             @Value("${app.security.remember-me-key:mundo-manitas-dev}") String rememberMeKey
     ) throws Exception {
         http
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .authorizeHttpRequests(auth -> auth
+                        // La plataforma es privada; el sitio público y las
+                        // pantallas de cuenta siguen abiertas.
+                        .requestMatchers("/panel/**").authenticated()
+                        .anyRequest().permitAll())
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/", true)
+                        // Si no hay una página pedida antes, se entra al panel.
+                        .defaultSuccessUrl("/panel")
                         .failureUrl("/login?error")
                         .permitAll())
                 .logout(logout -> logout
