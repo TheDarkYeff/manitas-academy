@@ -14,11 +14,11 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 /**
- * Inscripción de una persona a un curso.
+ * Matrícula de una persona en un curso.
  *
- * <p>La tabla la crea Flyway en {@code V2__enrollments.sql}. El curso se
- * guarda por {@code slug} porque el catálogo todavía vive en Java; el día que
- * pase a PostgreSQL, ese slug se reemplaza por una clave foránea.</p>
+ * <p>Una cuenta puede tener una sola matrícula por curso. La fecha de
+ * finalización queda vacía hasta que la persona marca el curso como
+ * terminado; con ella se habilita el certificado.</p>
  */
 @Entity
 @Table(name = "enrollments")
@@ -32,19 +32,24 @@ public class Enrollment {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "course_slug", nullable = false)
-    private String courseSlug;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "course_id", nullable = false)
+    private Course course;
 
-    @Column(name = "enrolled_at", insertable = false, updatable = false)
+    @Column(name = "enrolled_at", nullable = false)
     private OffsetDateTime enrolledAt;
+
+    @Column(name = "completed_at")
+    private OffsetDateTime completedAt;
 
     /** Constructor vacío que exige JPA. */
     protected Enrollment() {
     }
 
-    public Enrollment(User user, String courseSlug) {
+    public Enrollment(User user, Course course) {
         this.user = user;
-        this.courseSlug = courseSlug;
+        this.course = course;
+        this.enrolledAt = OffsetDateTime.now();
     }
 
     public UUID getId() {
@@ -55,11 +60,26 @@ public class Enrollment {
         return user;
     }
 
-    public String getCourseSlug() {
-        return courseSlug;
+    public Course getCourse() {
+        return course;
     }
 
     public OffsetDateTime getEnrolledAt() {
         return enrolledAt;
+    }
+
+    public OffsetDateTime getCompletedAt() {
+        return completedAt;
+    }
+
+    public boolean isCompleted() {
+        return completedAt != null;
+    }
+
+    /** Marca el curso como terminado; repetir la acción no cambia la fecha. */
+    public void complete() {
+        if (completedAt == null) {
+            completedAt = OffsetDateTime.now();
+        }
     }
 }

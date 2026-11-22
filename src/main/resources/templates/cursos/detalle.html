@@ -41,44 +41,34 @@
                 </dl>
 
                 <div class="detail-actions">
+                    <form th:if="${signedIn and !enrolled and canEnroll}"
+                          th:action="@{/panel/cursos/{slug}/inscribir(slug=${course.slug})}"
+                          method="post">
+                        <button class="btn btn-solid btn-lg" type="submit">
+                            Inscribirme <span aria-hidden="true">→</span>
+                        </button>
+                    </form>
 
-                    <p class="detail-status" role="status" th:if="${enrolled}">
-                        Ya estás inscripto en este curso.
-                    </p>
-                    <a class="btn btn-solid btn-lg" th:if="${enrolled}"
-                       th:href="@{/panel}">Ir a mis cursos</a>
+                    <a th:if="${signedIn and enrolled}" class="btn btn-solid btn-lg"
+                       th:href="@{/panel/cursos}">
+                        Ir a mis cursos <span aria-hidden="true">→</span>
+                    </a>
 
-                    <a class="btn btn-solid btn-lg" th:if="${!enrolled and currentUser == null}"
+                    <a th:if="${signedIn and !enrolled and !canEnroll}"
+                       class="btn btn-solid btn-lg" th:href="@{/panel/facturacion}">
+                        Hacerme Premium para inscribirme
+                    </a>
+
+                    <a th:if="${!signedIn}" class="btn btn-solid btn-lg"
                        th:href="@{/registro}" data-auth-open="register">
                         Crear cuenta para empezar
                     </a>
 
-                    <form th:if="${!enrolled and currentUser != null and course.free()}"
-                          th:action="@{/cursos/{slug}/inscribirme(slug=${course.slug})}"
-                          method="post">
-                        <button class="btn btn-solid btn-lg" type="submit">Inscribirme gratis</button>
-                    </form>
-
-                    <a class="btn btn-solid btn-lg"
-                       th:if="${!enrolled and currentUser != null and !course.free()}"
-                       th:href="@{/} + '#membresia'">Ver la membresía</a>
-
-                    <p class="detail-note" th:if="${enrolled}">
-                        Queda guardado en tu panel; entrás cuando quieras.
+                    <p class="detail-note">
+                        <span th:if="${course.free}">Gratis, sin tarjeta.</span>
+                        <span th:unless="${course.free}">Incluido en la membresía de S/ 29 al mes.</span>
+                        Podés cancelar cuando quieras.
                     </p>
-                    <p class="detail-note" th:if="${!enrolled and currentUser == null and course.free()}">
-                        Gratis, sin tarjeta.
-                    </p>
-                    <p class="detail-note" th:if="${!enrolled and currentUser == null and !course.free()}">
-                        Incluido en la membresía.
-                    </p>
-                    <p class="detail-note" th:if="${!enrolled and currentUser != null and course.free()}">
-                        Gratis. Al inscribirte queda en tu panel.
-                    </p>
-                    <p class="detail-note" th:if="${!enrolled and currentUser != null and !course.free()}">
-                        Incluido en la membresía. El cobro se habilita pronto.
-                    </p>
-
                 </div>
             </div>
 

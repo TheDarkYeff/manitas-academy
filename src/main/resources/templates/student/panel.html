@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/panel-head :: panelHead('Mi panel')}"></head>
+
+<body class="panel-body">
+<a class="skip-link" href="#panel-main">Saltar al contenido</a>
+
+<div class="panel">
+    <aside th:replace="~{fragments/panel-nav :: sidebar('inicio')}"></aside>
+
+    <div class="panel-shell">
+        <header th:replace="~{fragments/panel-nav :: topbar('')}"></header>
+
+        <main id="panel-main" class="panel-main">
+
+            <div class="panel-welcome-alert" th:if="${welcome}" role="status">
+                <strong>Tu cuenta está lista.</strong>
+                <span>Acá vas a inscribirte a cursos y seguir tu aprendizaje.</span>
+            </div>
+            <p class="panel-flash panel-flash--ok" th:if="${panelOk}" th:text="${panelOk}" role="status"></p>
+            <p class="panel-flash panel-flash--error" th:if="${panelError}" th:text="${panelError}" role="alert"></p>
+
+            <section class="panel-welcome" aria-labelledby="titulo-panel">
+                <div class="panel-welcome-copy">
+                    <div class="panel-welcome-line">
+                        <h1 id="titulo-panel">
+                            ¡Hola, <span class="panel-name" th:text="${currentUser.firstName()}">Lucía</span>!
+                        </h1>
+                        <a class="panel-plan" th:href="@{/panel/perfil} + '#plan'"
+                           th:text="${'Plan ' + currentUser.planLabel()}"
+                           title="Ver mi tipo de cuenta">Plan gratis</a>
+                    </div>
+                    <p>Continuá aprendiendo a tu ritmo.</p>
+                </div>
+            </section>
+
+            <section class="panel-continue" th:if="${next != null}"
+                     th:with="course=${next.course}" aria-labelledby="titulo-continuar">
+                <img class="panel-continue-media" th:src="${course.image}" alt=""
+                     width="960" height="600">
+                <div class="panel-continue-copy">
+                    <p class="panel-eyebrow">Tu próximo curso</p>
+                    <h2 id="titulo-continuar" th:text="${course.title}">Python desde cero</h2>
+                    <p class="panel-continue-meta">
+                        <span th:text="${course.level}">Nivel inicial</span>
+                        ·
+                        <span th:text="${course.lessons + ' lecciones'}">32 lecciones</span>
+                    </p>
+                    <p class="panel-progress-label">Listo para continuar</p>
+                </div>
+                <a class="btn btn-dark panel-continue-cta" th:href="@{/panel/cursos}">
+                    Ver mis cursos <span aria-hidden="true">→</span>
+                </a>
+            </section>
+
+            <ul class="panel-kpis" aria-label="Resumen de aprendizaje">
+                <li class="panel-kpi">
+                    <strong th:text="${enrolled}">0</strong>
+                    <span>Cursos inscriptos</span>
+                </li>
+                <li class="panel-kpi">
+                    <strong th:text="${lessonTotals.completed()}">0</strong>
+                    <span>Lecciones terminadas</span>
+                </li>
+                <li class="panel-kpi">
+                    <strong th:text="${completed}">0</strong>
+                    <span>Cursos terminados</span>
+                </li>
+                <li class="panel-kpi">
+                    <strong th:text="${certificates}">0</strong>
+                    <span>Certificados disponibles</span>
+                </li>
+            </ul>
+
+            <div class="panel-grid">
+                <section class="panel-courses" id="mis-cursos" aria-labelledby="titulo-mis-cursos">
+                    <div class="panel-section-head">
+                        <h2 id="titulo-mis-cursos">Mis cursos</h2>
+                        <span class="panel-rule" aria-hidden="true"></span>
+                        <a th:href="@{/panel/cursos}">Ver todos <span aria-hidden="true">→</span></a>
+                    </div>
+
+                    <div class="panel-course-grid" th:if="${!#lists.isEmpty(enrollments)}">
+                        <article class="panel-course" th:each="enrollment : ${enrollments}">
+                            <img th:src="${enrollment.course.image}" alt=""
+                                 width="960" height="600" loading="lazy">
+                            <div class="panel-course-body">
+                                <h3 th:text="${enrollment.course.title}">Python desde cero</h3>
+                                <span class="panel-chip"
+                                      th:text="${enrollment.course.category}">Programación</span>
+                                <span class="panel-course-status"
+                                      th:classappend="${enrollment.completed} ? ' is-done' : ''"
+                                      th:text="${enrollment.completed} ? 'Completado' : 'En curso'">
+                                    En curso
+                                </span>
+                                <a class="panel-course-cta" th:href="@{/panel/cursos}">
+                                    Ver detalle <span aria-hidden="true">→</span>
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="panel-empty" th:if="${#lists.isEmpty(enrollments)}">
+                        <span class="panel-empty-icon" aria-hidden="true">
+                            <svg class="ico" viewBox="0 0 24 24" focusable="false">
+                                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path>
+                                <path d="M8 7h8"></path>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Todavía no estás inscripto</h3>
+                            <p>Elegí un curso gratis y empezá cuando quieras.</p>
+                        </div>
+                        <a class="btn btn-ghost" th:href="@{/panel/explorar}">Explorar cursos</a>
+                    </div>
+                </section>
+
+                <aside class="panel-progress-card" aria-labelledby="titulo-progreso">
+                    <h2 id="titulo-progreso">Tu progreso</h2>
+                    <div class="panel-donut" th:style="${'--value: ' + progress}"
+                         role="img" th:attr="aria-label=${'Cursos terminados: ' + progress + ' por ciento'}">
+                        <span th:text="${progress + '%'}">0%</span>
+                    </div>
+                    <p class="panel-progress-title" th:text="${enrolled == 0 ? 'Empezá con un curso' : 'Vas avanzando'}">
+                        Empezá con un curso
+                    </p>
+                    <p class="panel-progress-copy"
+                       th:text="${enrolled} == 0
+                           ? 'Buscá un curso en el panel e inscribite para verlo acá.'
+                           : completed + ' de ' + enrolled + ' cursos terminados.'">
+                        Buscá un curso en el panel e inscribite para verlo acá.
+                    </p>
+                    <a class="btn btn-ghost panel-progress-action"
+                       th:href="@{/panel/explorar}">Buscar cursos</a>
+                </aside>
+            </div>
+
+            <section class="panel-section" th:if="${!#lists.isEmpty(recommended)}"
+                     aria-labelledby="titulo-recomendados">
+                <div class="panel-section-head">
+                    <h2 id="titulo-recomendados">Sumá un curso</h2>
+                    <span class="panel-rule" aria-hidden="true"></span>
+                    <a th:href="@{/panel/explorar}">Ver el catálogo <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="panel-course-grid panel-course-grid--compact">
+                    <article class="panel-course" th:each="course : ${recommended}">
+                        <img th:src="${course.image}" alt="" width="960" height="600" loading="lazy">
+                        <div class="panel-course-body">
+                            <h3 th:text="${course.title}">Curso</h3>
+                            <span class="panel-chip" th:text="${course.category}">Área</span>
+                            <div class="panel-course-foot">
+                                <span class="panel-course-percent" th:text="${course.priceLabel()}">Gratis</span>
+                                <form th:action="@{/panel/cursos/{slug}/inscribir(slug=${course.slug})}"
+                                      method="post" th:if="${course.free or currentUser.premium()}">
+                                    <button class="panel-inline-btn" type="submit">Inscribirme</button>
+                                </form>
+                                <a class="panel-inline-btn" th:if="${!course.free and !currentUser.premium()}"
+                                   th:href="@{/panel/facturacion}">Requiere Premium</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="panel-lsp" aria-labelledby="titulo-lsp">
+                <div class="panel-lsp-media">
+                    <img th:src="@{/img/nosotros/clase-lsp.jpg}"
+                         alt="Docente explicando en Lengua de Señas frente a un pizarrón"
+                         width="1400" height="1050" loading="lazy">
+                </div>
+                <div class="panel-lsp-copy">
+                    <h2 id="titulo-lsp">Aprendé en LSP</h2>
+                    <p>Clases con intérprete en Lengua de Señas Peruana y subtítulos revisados.</p>
+                </div>
+                <div class="panel-lsp-badge" aria-hidden="true">
+                    <svg class="ico" viewBox="0 0 24 24" focusable="false">
+                        <path d="M8 11V6.5a1.5 1.5 0 0 1 3 0V10"></path>
+                        <path d="M11 10V4.5a1.5 1.5 0 0 1 3 0V10"></path>
+                        <path d="M14 10V6a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-1a5 5 0 0 1-3.6-1.5L4 13.6a1.6 1.6 0 0 1 2.6-1.8L8 13.5"></path>
+                    </svg>
+                    <span>
+                        <strong>LSP</strong>
+                        <small>Lengua de Señas Peruana</small>
+                    </span>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<script defer th:src="@{/js/panel.js}"></script>
+</body>
+</html>

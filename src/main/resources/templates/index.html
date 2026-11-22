@@ -37,22 +37,12 @@
                 </p>
 
                 <div class="hero-actions">
-                    <a class="btn btn-light btn-lg" th:if="${currentUser == null}"
-                       th:href="@{/registro}" data-auth-open="register">
+                    <a class="btn btn-light btn-lg" th:href="@{/registro}" data-auth-open="register">
                         Empezar gratis <span aria-hidden="true">→</span>
-                    </a>
-                    <a class="btn btn-light btn-lg" th:if="${currentUser != null}"
-                       th:href="@{/panel}">
-                        Ir a mi panel <span aria-hidden="true">→</span>
                     </a>
                 </div>
 
-                <p class="hero-note" th:if="${currentUser == null}">
-                    Sin tarjeta. Los cursos gratuitos quedan para siempre.
-                </p>
-                <p class="hero-note" th:if="${currentUser != null}">
-                    Tu sesión está abierta: retomá donde dejaste.
-                </p>
+                <p class="hero-note">Sin tarjeta. Los cursos gratuitos quedan para siempre.</p>
 
             </div>
 
@@ -156,18 +146,34 @@
             </div>
         </section>
 
-        <section class="section section-alt" id="accesibilidad" aria-labelledby="titulo-accesibilidad">
+        <section class="section section-alt a11y" id="accesibilidad" aria-labelledby="titulo-accesibilidad">
 
-            <div class="split">
+            <div class="split a11y-split">
 
                 <div class="split-head">
-                    <p class="section-kicker">Accesibilidad</p>
                     <h2 id="titulo-accesibilidad">Todo se entiende sin depender del audio</h2>
                     <p class="lead">
                         Cada lección tiene intérprete en Lengua de Señas Peruana y
                         subtítulos revisados uno por uno. No es un extra: es cómo
                         enseñamos.
                     </p>
+
+                    <figure class="a11y-stage">
+                        <div class="a11y-stage-screen" aria-hidden="true">
+                            <span class="a11y-stage-chip">Vista de una lección</span>
+                            <span class="a11y-stage-interpreter">
+                                <svg class="ico" viewBox="0 0 24 24" focusable="false">
+                                    <path d="M8 11V6.5a1.5 1.5 0 0 1 3 0V10"/>
+                                    <path d="M11 10V4.5a1.5 1.5 0 0 1 3 0V10"/>
+                                    <path d="M14 10V6a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-1a5 5 0 0 1-3.6-1.5L4 13.6a1.6 1.6 0 0 1 2.6-1.8L8 13.5"/>
+                                </svg>
+                                LSP
+                            </span>
+                            <span class="a11y-stage-caption">“Primero ejecutamos el archivo y después leemos la salida.”</span>
+                        </div>
+                        <figcaption>El intérprete ocupa un panel fijo y el subtítulo se lee sobre el video, sin tapar la explicación.</figcaption>
+                    </figure>
+
                     <a class="btn btn-ghost" th:href="@{/nosotros}">Conocer el proyecto</a>
                 </div>
 
@@ -310,82 +316,111 @@
 
         </section>
 
-        <section class="section section-alt" id="membresia" aria-labelledby="titulo-membresia">
-
-            <div class="section-head">
-                <p class="section-kicker">Membresía</p>
+        <section class="section membership" id="membresia" aria-labelledby="titulo-membresia">
+            <div class="section-head plans-head">
                 <h2 id="titulo-membresia">Empezá gratis.<br>Pasate a premium cuando quieras.</h2>
                 <p class="lead">
-                    Tres formas de aprender, la misma lengua en todas. Sin
-                    permanencia: cambiás o cancelás cuando quieras.
+                    Los cursos gratis no vencen. Si querés el catálogo completo y los
+                    certificados, elegí un plan y cancelá cuando quieras.
                 </p>
             </div>
 
             <div class="plans">
-                <article class="plan" th:each="plan : ${plans}"
-                         th:classappend="${plan.featured()} ? ' plan--featured' : ''"
-                         th:attr="aria-labelledby='plan-' + ${plan.key()}">
 
-                    <div class="plan-head">
-                        <h3 class="plan-name" th:id="'plan-' + ${plan.key()}"
-                            th:text="${plan.name()}">Mensual</h3>
-                        <span class="plan-badge" th:if="${plan.badge() != null}"
-                              th:text="${plan.badge()}">Recomendado</span>
+                <article class="plan" aria-labelledby="plan-gratis">
+                    <div class="plan-top">
+                        <h3 class="plan-name" id="plan-gratis">Gratis</h3>
                     </div>
-
                     <p class="plan-price">
-                        <span class="plan-amount" th:text="${plan.price()}">S/ 29</span>
-                        <span class="plan-period" th:text="${plan.period()}">al mes</span>
+                        <span class="plan-amount plan-amount--word">Gratis</span>
                     </p>
+                    <p class="plan-desc">Para probar el formato con los cursos abiertos del catálogo.</p>
 
-                    <p class="plan-summary" th:text="${plan.summary()}">
-                        Todo el catálogo, mes a mes y sin permanencia.
-                    </p>
+                    <div class="plan-features">
+                        <p class="plan-list-label">Incluye</p>
+                        <ul class="plan-list">
+                            <li>2 cursos gratuitos</li>
+                            <li>Intérprete en LSP y subtítulos revisados</li>
+                            <li>Progreso guardado en tu cuenta</li>
+                            <li>Sin tarjeta</li>
+                        </ul>
 
-                    <p class="plan-list-title">Incluye</p>
-                    <ul class="plan-list">
-                        <li th:each="item : ${plan.includes()}">
-                            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path d="m5 12.5 4.5 4.5L19 7"></path>
-                            </svg>
-                            <span th:text="${item}">Todo el catálogo</span>
-                        </li>
-                    </ul>
-
-                    <p class="plan-list-title">No incluye</p>
-                    <ul class="plan-list plan-list--off">
-                        <li th:each="item : ${plan.excludes()}">
-                            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path d="m6 6 12 12"></path>
-                                <path d="M18 6 6 18"></path>
-                            </svg>
-                            <span th:text="${item}">Certificados</span>
-                        </li>
-                    </ul>
-
-                    <div class="plan-cta">
-                        <a class="btn btn-solid" th:if="${plan.key() == 'gratis' and currentUser == null}"
-                           th:href="@{/registro}" data-auth-open="register">Empezar gratis</a>
-                        <a class="btn btn-solid" th:if="${plan.key() == 'gratis' and currentUser != null}"
-                           th:href="@{/panel}">Ir a mi panel</a>
-                        <span class="btn plan-cta-off" th:unless="${plan.available()}"
-                              aria-disabled="true">Próximamente</span>
+                        <p class="plan-list-label">No incluye</p>
+                        <ul class="plan-list plan-list--out">
+                            <li>Certificados</li>
+                            <li>Los otros 4 cursos</li>
+                            <li>Descuento del plan anual</li>
+                        </ul>
                     </div>
 
+                    <a class="btn btn-ghost btn-lg plan-cta" th:href="@{/registro}" data-auth-open="register">Empezar gratis</a>
                 </article>
+
+                <article class="plan" aria-labelledby="plan-mensual">
+                    <div class="plan-top">
+                        <h3 class="plan-name" id="plan-mensual">Mensual</h3>
+                    </div>
+                    <p class="plan-price">
+                        <span class="plan-amount">S/ 29</span>
+                        <span class="plan-period">al mes</span>
+                    </p>
+                    <p class="plan-desc">Todo el catálogo, mes a mes y sin permanencia.</p>
+
+                    <div class="plan-features">
+                        <p class="plan-list-label">Incluye</p>
+                        <ul class="plan-list">
+                            <li>Los 6 cursos del catálogo</li>
+                            <li>Certificado al terminar cada curso</li>
+                            <li>Cursos nuevos incluidos</li>
+                            <li>Cancelás cuando quieras</li>
+                        </ul>
+
+                        <p class="plan-list-label">No incluye</p>
+                        <ul class="plan-list plan-list--out">
+                            <li>Descuento del plan anual</li>
+                            <li>Precio fijo por 12 meses</li>
+                        </ul>
+                    </div>
+
+                    <a class="btn btn-ghost btn-lg plan-cta" th:href="@{/registro}" data-auth-open="register">Elegir mensual</a>
+                </article>
+
+                <article class="plan plan-featured" aria-labelledby="plan-anual">
+                    <div class="plan-top">
+                        <h3 class="plan-name" id="plan-anual">Anual</h3>
+                        <span class="plan-badge">2 meses gratis</span>
+                    </div>
+                    <p class="plan-price">
+                        <span class="plan-amount">S/ 290</span>
+                        <span class="plan-period">al año</span>
+                    </p>
+                    <p class="plan-desc">S/ 24,17 al mes: pagás diez meses y usás doce.</p>
+
+                    <div class="plan-features">
+                        <p class="plan-list-label">Incluye</p>
+                        <ul class="plan-list">
+                            <li>Todo lo del plan mensual</li>
+                            <li>12 meses de acceso continuo</li>
+                            <li>Precio fijo durante el año</li>
+                            <li>Certificados incluidos</li>
+                        </ul>
+
+                        <p class="plan-list-label">No incluye</p>
+                        <ul class="plan-list plan-list--out">
+                            <li>Pago mes a mes</li>
+                            <li>Cancelación mes a mes</li>
+                        </ul>
+                    </div>
+
+                    <a class="btn btn-solid btn-lg plan-cta" th:href="@{/registro}" data-auth-open="register">Elegir anual</a>
+                </article>
+
             </div>
 
-            <p class="plans-note" role="alert" th:if="${membershipRequired != null}">
-                «<span th:text="${membershipRequired}">Curso</span>» necesita una
-                membresía activa. El cobro con tarjeta se habilita en la próxima
-                etapa.
+            <p class="plans-note">
+                Precios en soles peruanos. Crear la cuenta es gratis y sin tarjeta;
+                el cobro de la membresía se habilita dentro de tu cuenta.
             </p>
-            <p class="plans-note" th:unless="${membershipRequired != null}">
-                El cobro con tarjeta se habilita con la integración de Stripe.
-                Mientras tanto, podés crear tu cuenta y empezar por los cursos
-                gratuitos.
-            </p>
-
         </section>
 
         <section class="section final-cta" aria-labelledby="titulo-final">
@@ -393,10 +428,7 @@
             <h2 id="titulo-final">Tu primer curso<br>empieza acá</h2>
             <p class="lead">Creá tu cuenta en menos de un minuto. Sin tarjeta.</p>
             <div class="final-actions">
-                <a class="btn btn-solid btn-lg" th:if="${currentUser == null}"
-                   th:href="@{/registro}" data-auth-open="register">Crear cuenta gratis</a>
-                <a class="btn btn-solid btn-lg" th:if="${currentUser != null}"
-                   th:href="@{/panel}">Ir a mi panel</a>
+                <a class="btn btn-solid btn-lg" th:href="@{/registro}" data-auth-open="register">Crear cuenta gratis</a>
                 <a class="btn btn-ghost btn-lg" th:href="@{/cursos}">Ver cursos</a>
             </div>
             <p class="final-note">Intérprete en LSP y subtítulos en cada clase.</p>

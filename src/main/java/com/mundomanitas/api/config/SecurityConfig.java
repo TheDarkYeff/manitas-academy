@@ -5,8 +5,9 @@ import com.mundomanitas.api.security.AuthenticatedUser;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -18,9 +19,8 @@ import org.springframework.security.web.SecurityFilterChain;
 /**
  * Seguridad de las cuentas.
  *
- * <p>El sitio público sigue abierto; la plataforma ({@code /panel}) pide
- * sesión y el login se apoya en la tabla {@code users} con contraseñas
- * cifradas con BCrypt.</p>
+ * <p>El sitio público sigue abierto; el login se apoya en la tabla
+ * {@code users} y en contraseñas cifradas con BCrypt.</p>
  */
 @Configuration
 @EnableWebSecurity
@@ -40,6 +40,16 @@ public class SecurityConfig {
     }
 
     @Bean
+    AuthenticationManager authenticationManager(
+            UserDetailsService userDetailsService,
+            PasswordEncoder passwordEncoder
+    ) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
+        return new ProviderManager(provider);
+    }
+
+    @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             UserDetailsService userDetailsService,
@@ -47,28 +57,33 @@ public class SecurityConfig {
     ) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        // La plataforma es privada; el sitio público y las
-                        // pantallas de cuenta siguen abiertas.
-                        .requestMatchers(HttpMethod.POST, "/cursos/*/inscribirme")
-                        .authenticated()
-                        .requestMatchers("/panel/**").authenticated()
+                        .requestMatchers("/pagos/stripe/webhook").permitAll()
+                        .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
+                        // Paneles aislados: ADMIN nunca entra al área de estudiante.
+                        .requestMatchers("/panel", "/panel/**").hasAnyRole("STUDENT", "TEACHER")
                         .anyRequest().permitAll())
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
-                        // Si no hay una página pedida antes, se entra al panel.
-                        .defaultSuccessUrl("/panel")
+                        .successHandler((request, response, authentication) -> {
+                            boolean admin = authentication.getAuthorities().stream()
+                                    .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+                            response.sendRedirect(admin ? "/admin" : "/panel");
+                        })
                         .failureUrl("/login?error")
                         .permitAll())
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?logout")
+                        // Cerrar sesión devuelve a la portada con el acceso abierto;
+                        // no se muestra una pantalla de login separada.
+                        .logoutSuccessUrl("/?login")
                         .permitAll())
                 .rememberMe(remember -> remember
                         .key(rememberMeKey)
                         .tokenValiditySeconds(60 * 60 * 24 * 14)
                         .userDetailsService(userDetailsService))
-                .csrf(Customizer.withDefaults());
+                // Stripe firma el cuerpo: no puede enviar el token CSRF del sitio.
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/pagos/stripe/webhook"));
 
         return http.build();
     }
