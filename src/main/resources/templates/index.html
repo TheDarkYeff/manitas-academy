@@ -37,12 +37,22 @@
                 </p>
 
                 <div class="hero-actions">
-                    <a class="btn btn-light btn-lg" th:href="@{/registro}" data-auth-open="register">
+                    <a class="btn btn-light btn-lg" th:if="${currentUser == null}"
+                       th:href="@{/registro}" data-auth-open="register">
                         Empezar gratis <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="btn btn-light btn-lg" th:if="${currentUser != null}"
+                       th:href="@{/panel}">
+                        Ir a mi panel <span aria-hidden="true">→</span>
                     </a>
                 </div>
 
-                <p class="hero-note">Sin tarjeta. Los cursos gratuitos quedan para siempre.</p>
+                <p class="hero-note" th:if="${currentUser == null}">
+                    Sin tarjeta. Los cursos gratuitos quedan para siempre.
+                </p>
+                <p class="hero-note" th:if="${currentUser != null}">
+                    Tu sesión está abierta: retomá donde dejaste.
+                </p>
 
             </div>
 
@@ -300,31 +310,82 @@
 
         </section>
 
-        <section class="section" id="membresia" aria-labelledby="titulo-membresia">
-            <div class="cta-band">
-                <div>
-                    <p class="section-kicker">Membresía</p>
-                    <h2 id="titulo-membresia">Empezá gratis.<br>Pasate a premium cuando quieras.</h2>
-                    <p class="lead">
-                        Los cursos gratis no vencen. La membresía abre el catálogo
-                        completo y los certificados.
-                    </p>
-                    <ul class="band-points">
-                        <li>Todo el catálogo</li>
-                        <li>Certificados al terminar</li>
-                        <li>Sin permanencia</li>
-                    </ul>
-                </div>
+        <section class="section section-alt" id="membresia" aria-labelledby="titulo-membresia">
 
-                <div class="cta-action">
-                    <p class="band-price">
-                        <span class="band-amount">S/ 29</span>
-                        <span class="band-period">al mes</span>
-                    </p>
-                    <a class="btn btn-solid btn-lg" th:href="@{/registro}" data-auth-open="register">Crear mi cuenta</a>
-                    <p class="band-note">Cancelás cuando quieras, desde tu perfil.</p>
-                </div>
+            <div class="section-head">
+                <p class="section-kicker">Membresía</p>
+                <h2 id="titulo-membresia">Empezá gratis.<br>Pasate a premium cuando quieras.</h2>
+                <p class="lead">
+                    Tres formas de aprender, la misma lengua en todas. Sin
+                    permanencia: cambiás o cancelás cuando quieras.
+                </p>
             </div>
+
+            <div class="plans">
+                <article class="plan" th:each="plan : ${plans}"
+                         th:classappend="${plan.featured()} ? ' plan--featured' : ''"
+                         th:attr="aria-labelledby='plan-' + ${plan.key()}">
+
+                    <div class="plan-head">
+                        <h3 class="plan-name" th:id="'plan-' + ${plan.key()}"
+                            th:text="${plan.name()}">Mensual</h3>
+                        <span class="plan-badge" th:if="${plan.badge() != null}"
+                              th:text="${plan.badge()}">Recomendado</span>
+                    </div>
+
+                    <p class="plan-price">
+                        <span class="plan-amount" th:text="${plan.price()}">S/ 29</span>
+                        <span class="plan-period" th:text="${plan.period()}">al mes</span>
+                    </p>
+
+                    <p class="plan-summary" th:text="${plan.summary()}">
+                        Todo el catálogo, mes a mes y sin permanencia.
+                    </p>
+
+                    <p class="plan-list-title">Incluye</p>
+                    <ul class="plan-list">
+                        <li th:each="item : ${plan.includes()}">
+                            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="m5 12.5 4.5 4.5L19 7"></path>
+                            </svg>
+                            <span th:text="${item}">Todo el catálogo</span>
+                        </li>
+                    </ul>
+
+                    <p class="plan-list-title">No incluye</p>
+                    <ul class="plan-list plan-list--off">
+                        <li th:each="item : ${plan.excludes()}">
+                            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="m6 6 12 12"></path>
+                                <path d="M18 6 6 18"></path>
+                            </svg>
+                            <span th:text="${item}">Certificados</span>
+                        </li>
+                    </ul>
+
+                    <div class="plan-cta">
+                        <a class="btn btn-solid" th:if="${plan.key() == 'gratis' and currentUser == null}"
+                           th:href="@{/registro}" data-auth-open="register">Empezar gratis</a>
+                        <a class="btn btn-solid" th:if="${plan.key() == 'gratis' and currentUser != null}"
+                           th:href="@{/panel}">Ir a mi panel</a>
+                        <span class="btn plan-cta-off" th:unless="${plan.available()}"
+                              aria-disabled="true">Próximamente</span>
+                    </div>
+
+                </article>
+            </div>
+
+            <p class="plans-note" role="alert" th:if="${membershipRequired != null}">
+                «<span th:text="${membershipRequired}">Curso</span>» necesita una
+                membresía activa. El cobro con tarjeta se habilita en la próxima
+                etapa.
+            </p>
+            <p class="plans-note" th:unless="${membershipRequired != null}">
+                El cobro con tarjeta se habilita con la integración de Stripe.
+                Mientras tanto, podés crear tu cuenta y empezar por los cursos
+                gratuitos.
+            </p>
+
         </section>
 
         <section class="section final-cta" aria-labelledby="titulo-final">
@@ -332,7 +393,10 @@
             <h2 id="titulo-final">Tu primer curso<br>empieza acá</h2>
             <p class="lead">Creá tu cuenta en menos de un minuto. Sin tarjeta.</p>
             <div class="final-actions">
-                <a class="btn btn-solid btn-lg" th:href="@{/registro}" data-auth-open="register">Crear cuenta gratis</a>
+                <a class="btn btn-solid btn-lg" th:if="${currentUser == null}"
+                   th:href="@{/registro}" data-auth-open="register">Crear cuenta gratis</a>
+                <a class="btn btn-solid btn-lg" th:if="${currentUser != null}"
+                   th:href="@{/panel}">Ir a mi panel</a>
                 <a class="btn btn-ghost btn-lg" th:href="@{/cursos}">Ver cursos</a>
             </div>
             <p class="final-note">Intérprete en LSP y subtítulos en cada clase.</p>

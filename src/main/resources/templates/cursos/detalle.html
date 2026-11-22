@@ -41,14 +41,44 @@
                 </dl>
 
                 <div class="detail-actions">
-                    <a class="btn btn-solid btn-lg" th:href="@{/registro}" data-auth-open="register">
+
+                    <p class="detail-status" role="status" th:if="${enrolled}">
+                        Ya estás inscripto en este curso.
+                    </p>
+                    <a class="btn btn-solid btn-lg" th:if="${enrolled}"
+                       th:href="@{/panel}">Ir a mis cursos</a>
+
+                    <a class="btn btn-solid btn-lg" th:if="${!enrolled and currentUser == null}"
+                       th:href="@{/registro}" data-auth-open="register">
                         Crear cuenta para empezar
                     </a>
-                    <p class="detail-note">
-                        <span th:if="${course.free()}">Gratis, sin tarjeta.</span>
-                        <span th:unless="${course.free()}">Incluido en la membresía de S/ 29 al mes.</span>
-                        Podés cancelar cuando quieras.
+
+                    <form th:if="${!enrolled and currentUser != null and course.free()}"
+                          th:action="@{/cursos/{slug}/inscribirme(slug=${course.slug})}"
+                          method="post">
+                        <button class="btn btn-solid btn-lg" type="submit">Inscribirme gratis</button>
+                    </form>
+
+                    <a class="btn btn-solid btn-lg"
+                       th:if="${!enrolled and currentUser != null and !course.free()}"
+                       th:href="@{/} + '#membresia'">Ver la membresía</a>
+
+                    <p class="detail-note" th:if="${enrolled}">
+                        Queda guardado en tu panel; entrás cuando quieras.
                     </p>
+                    <p class="detail-note" th:if="${!enrolled and currentUser == null and course.free()}">
+                        Gratis, sin tarjeta.
+                    </p>
+                    <p class="detail-note" th:if="${!enrolled and currentUser == null and !course.free()}">
+                        Incluido en la membresía.
+                    </p>
+                    <p class="detail-note" th:if="${!enrolled and currentUser != null and course.free()}">
+                        Gratis. Al inscribirte queda en tu panel.
+                    </p>
+                    <p class="detail-note" th:if="${!enrolled and currentUser != null and !course.free()}">
+                        Incluido en la membresía. El cobro se habilita pronto.
+                    </p>
+
                 </div>
             </div>
 
