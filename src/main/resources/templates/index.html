@@ -37,12 +37,22 @@
                 </p>
 
                 <div class="hero-actions">
-                    <a class="btn btn-light btn-lg" th:href="@{/registro}" data-auth-open="register">
+                    <a class="btn btn-light btn-lg" th:if="${currentUser == null}"
+                       th:href="@{/registro}" data-auth-open="register">
                         Empezar gratis <span aria-hidden="true">→</span>
+                    </a>
+                    <a class="btn btn-light btn-lg" th:if="${currentUser != null}"
+                       th:href="${currentUser.admin()} ? @{/admin} : @{/panel}">
+                        Ir a mi panel <span aria-hidden="true">→</span>
                     </a>
                 </div>
 
-                <p class="hero-note">Sin tarjeta. Los cursos gratuitos quedan para siempre.</p>
+                <p class="hero-note" th:if="${currentUser == null}">
+                    Sin tarjeta. Los cursos gratuitos quedan para siempre.
+                </p>
+                <p class="hero-note" th:if="${currentUser != null}">
+                    Tu sesión está abierta: retomá donde dejaste.
+                </p>
 
             </div>
 
@@ -353,7 +363,10 @@
                         </ul>
                     </div>
 
-                    <a class="btn btn-ghost btn-lg plan-cta" th:href="@{/registro}" data-auth-open="register">Empezar gratis</a>
+                    <a class="btn btn-ghost btn-lg plan-cta" th:if="${currentUser == null}"
+                       th:href="@{/registro}" data-auth-open="register">Empezar gratis</a>
+                    <a class="btn btn-ghost btn-lg plan-cta" th:if="${currentUser != null}"
+                       th:href="${currentUser.admin()} ? @{/admin} : @{/panel}">Ir a mi panel</a>
                 </article>
 
                 <article class="plan" aria-labelledby="plan-mensual">
@@ -382,7 +395,9 @@
                         </ul>
                     </div>
 
-                    <a class="btn btn-ghost btn-lg plan-cta" th:href="@{/registro}" data-auth-open="register">Elegir mensual</a>
+                    <a class="btn btn-ghost btn-lg plan-cta"
+                       th:href="${currentUser == null} ? @{/registro} : @{/panel/facturacion}"
+                       th:attr="data-auth-open=${currentUser == null} ? 'register' : null">Elegir mensual</a>
                 </article>
 
                 <article class="plan plan-featured" aria-labelledby="plan-anual">
@@ -412,7 +427,9 @@
                         </ul>
                     </div>
 
-                    <a class="btn btn-solid btn-lg plan-cta" th:href="@{/registro}" data-auth-open="register">Elegir anual</a>
+                    <a class="btn btn-solid btn-lg plan-cta"
+                       th:href="${currentUser == null} ? @{/registro} : @{/panel/facturacion}"
+                       th:attr="data-auth-open=${currentUser == null} ? 'register' : null">Elegir anual</a>
                 </article>
 
             </div>
@@ -426,9 +443,13 @@
         <section class="section final-cta" aria-labelledby="titulo-final">
             <p class="section-kicker">Para empezar</p>
             <h2 id="titulo-final">Tu primer curso<br>empieza acá</h2>
-            <p class="lead">Creá tu cuenta en menos de un minuto. Sin tarjeta.</p>
+            <p class="lead" th:if="${currentUser == null}">Creá tu cuenta en menos de un minuto. Sin tarjeta.</p>
+            <p class="lead" th:if="${currentUser != null}">Tu cuenta ya está abierta: elegí un curso y seguí donde dejaste.</p>
             <div class="final-actions">
-                <a class="btn btn-solid btn-lg" th:href="@{/registro}" data-auth-open="register">Crear cuenta gratis</a>
+                <a class="btn btn-solid btn-lg" th:if="${currentUser == null}"
+                   th:href="@{/registro}" data-auth-open="register">Crear cuenta gratis</a>
+                <a class="btn btn-solid btn-lg" th:if="${currentUser != null}"
+                   th:href="${currentUser.admin()} ? @{/admin} : @{/panel}">Ir a mi panel</a>
                 <a class="btn btn-ghost btn-lg" th:href="@{/cursos}">Ver cursos</a>
             </div>
             <p class="final-note">Intérprete en LSP y subtítulos en cada clase.</p>
