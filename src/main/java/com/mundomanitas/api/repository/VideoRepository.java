@@ -33,6 +33,15 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
             """)
     int contarPorCursoId(@Param("cursoId") UUID cursoId);
 
+    /** Total de videos de una audiencia, para no contar los del otro público. */
+    @Query("""
+            select count(v) from Video v, CursoModulo m
+            where v.moduloId = m.id and m.cursoId = :cursoId
+              and v.paraDiscapacidad = :paraDiscapacidad
+            """)
+    int contarPorCursoIdYDiscapacidad(@Param("cursoId") UUID cursoId,
+                                      @Param("paraDiscapacidad") boolean paraDiscapacidad);
+
     /** Videos del curso en orden de reproducción, sin depender del número de lección. */
     @Query("""
             select v.id from Video v, CursoModulo m
@@ -41,9 +50,19 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
             """)
     List<UUID> buscarIdsPorCursoId(@Param("cursoId") UUID cursoId);
 
+    /** Ids de la audiencia de una cuenta, para medir su avance real. */
+    @Query("""
+            select v.id from Video v, CursoModulo m
+            where v.moduloId = m.id and m.cursoId = :cursoId
+              and v.paraDiscapacidad = :paraDiscapacidad
+            order by m.posicion, v.posicion, v.titulo
+            """)
+    List<UUID> buscarIdsPorCursoIdYDiscapacidad(@Param("cursoId") UUID cursoId,
+                                                @Param("paraDiscapacidad") boolean paraDiscapacidad);
+
     /** Videos de varios cursos en una sola consulta, para el avance en lote. */
     @Query("""
-            select m.cursoId as cursoId, v.id as videoId
+            select m.cursoId as cursoId, v.id as videoId, v.paraDiscapacidad as paraDiscapacidad
             from Video v, CursoModulo m
             where v.moduloId = m.id and m.cursoId in :cursoIds
             """)
@@ -53,6 +72,8 @@ public interface VideoRepository extends JpaRepository<Video, UUID> {
         UUID getCursoId();
 
         UUID getVideoId();
+
+        boolean getParaDiscapacidad();
     }
 
     @Query("""

@@ -73,7 +73,7 @@ public class PreferenciasController {
         Usuario usuario = accounts.require(principal.getId());
         if (!accounts.deleteCuenta(usuario, formulario)) {
             redirect.addFlashAttribute(
-                    "panelError", "Escribí ELIMINAR para confirmar el cierre de la cuenta.");
+                    "panelError", "Escribe ELIMINAR para confirmar el cierre de la cuenta.");
             return "redirect:/panel/preferencias";
         }
         new SecurityContextLogoutHandler().logout(request, response, authentication);

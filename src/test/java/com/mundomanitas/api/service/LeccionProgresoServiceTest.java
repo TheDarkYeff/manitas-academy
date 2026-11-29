@@ -81,13 +81,39 @@ class LeccionProgresoServiceTest {
         when(inscripcion.getCurso()).thenReturn(curso);
         when(videos.findById(videoId)).thenReturn(Optional.of(mock(Video.class)));
         when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
-        when(videos.contarPorCursoId(cursoId)).thenReturn(3);
+        UUID second = UUID.randomUUID();
+        UUID third = UUID.randomUUID();
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, false))
+                .thenReturn(List.of(videoId, second, third));
         when(progreso.findById(any(LeccionProgreso.Clave.class))).thenReturn(Optional.empty());
-        when(progreso.contarPorInscripcionId(inscripcionId)).thenReturn(3L);
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
+                .thenReturn(List.of(
+                        new LeccionProgreso(inscripcionId, videoId),
+                        new LeccionProgreso(inscripcionId, second),
+                        new LeccionProgreso(inscripcionId, third)));
 
         assertThat(service.toggle(usuario, "python", videoId)).isTrue();
 
         verify(progreso).save(any(LeccionProgreso.class));
+    }
+
+    @Test
+    @DisplayName("no guarda avance de un video de otra audiencia")
+    void noGuardaAvanceDeOtraAudiencia() {
+        Video videoDiscapacidad = new Video(UUID.randomUUID(), "Clase en señas", "dQw4w9WgXcQ", 1, true);
+        when(enrollments.buscarPorUsuarioAndCursoSlug(usuario, "python")).thenReturn(Optional.of(inscripcion));
+        when(inscripcion.getCurso()).thenReturn(curso);
+        when(videos.findById(videoId)).thenReturn(Optional.of(videoDiscapacidad));
+        when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.toggle(usuario, "python", videoId))
+                .isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
+                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+                    assertThat(exception.getReason())
+                            .contains("La clase no está disponible para esta cuenta");
+                });
+
+        verify(progreso, never()).save(any(LeccionProgreso.class));
     }
 
     @Test
@@ -117,9 +143,11 @@ class LeccionProgresoServiceTest {
         when(inscripcion.getCurso()).thenReturn(curso);
         when(videos.findById(videoId)).thenReturn(Optional.of(mock(Video.class)));
         when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
-        when(videos.contarPorCursoId(cursoId)).thenReturn(3);
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, false)).thenReturn(List.of(
+                videoId, UUID.randomUUID(), UUID.randomUUID()));
         when(progreso.findById(any(LeccionProgreso.Clave.class))).thenReturn(Optional.empty());
-        when(progreso.contarPorInscripcionId(inscripcionId)).thenReturn(1L);
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
+                .thenReturn(List.of(new LeccionProgreso(inscripcionId, videoId)));
 
         assertThat(service.toggle(usuario, "  python  ", videoId)).isFalse();
 
@@ -163,9 +191,11 @@ class LeccionProgresoServiceTest {
         when(inscripcion.getCurso()).thenReturn(curso);
         when(videos.findById(videoId)).thenReturn(Optional.of(mock(Video.class)));
         when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
-        when(videos.contarPorCursoId(cursoId)).thenReturn(3);
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, false)).thenReturn(List.of(
+                videoId, UUID.randomUUID(), UUID.randomUUID()));
         when(progreso.findById(any(LeccionProgreso.Clave.class))).thenReturn(Optional.of(finalizado));
-        when(progreso.contarPorInscripcionId(inscripcionId)).thenReturn(1L);
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
+                .thenReturn(List.of());
 
         assertThat(service.toggle(usuario, "python", videoId)).isFalse();
 
@@ -209,8 +239,11 @@ class LeccionProgresoServiceTest {
         UUID third = UUID.randomUUID();
         UUID fourth = UUID.randomUUID();
         when(inscripcion.getId()).thenReturn(inscripcionId);
+        when(inscripcion.getUsuario()).thenReturn(mock(Usuario.class));
         when(inscripcion.getCurso()).thenReturn(curso);
         when(videos.buscarIdsPorCursoId(cursoId)).thenReturn(List.of(first, second, third, fourth));
+        when(videos.findAllById(any())).thenReturn(List.of(
+                video(first, false), video(second, false), video(third, false), video(fourth, false)));
         when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId)).thenReturn(List.of(
                 new LeccionProgreso(inscripcionId, first),
                 new LeccionProgreso(inscripcionId, third)
@@ -219,6 +252,36 @@ class LeccionProgresoServiceTest {
         service.completeAll(inscripcion);
 
         verify(progreso, times(2)).save(any(LeccionProgreso.class));
+    }
+
+    private Video video(UUID id, boolean paraDiscapacidad) {
+        Video video = new Video(UUID.randomUUID(), "Clase", "dQw4w9WgXcQ", 0, paraDiscapacidad);
+        org.springframework.test.util.ReflectionTestUtils.setField(video, "id", id);
+        return video;
+    }
+
+    @Test
+    @DisplayName("el acceso directo ya terminé solo marca videos de la audiencia de la cuenta")
+    void completeAllOnlyMarksOwnAudience() {
+        UUID inscripcionId = UUID.randomUUID();
+        UUID propio = UUID.randomUUID();
+        UUID ajeno = UUID.randomUUID();
+        Usuario conDiscapacidad = mock(Usuario.class);
+        when(conDiscapacidad.isTieneDiscapacidad()).thenReturn(true);
+        when(inscripcion.getId()).thenReturn(inscripcionId);
+        when(inscripcion.getUsuario()).thenReturn(conDiscapacidad);
+        when(inscripcion.getCurso()).thenReturn(curso);
+        when(videos.buscarIdsPorCursoId(cursoId)).thenReturn(List.of(propio, ajeno));
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId)).thenReturn(List.of());
+        when(videos.findAllById(any())).thenReturn(List.of(
+                video(propio, true), video(ajeno, false)));
+
+        service.completeAll(inscripcion);
+
+        org.mockito.ArgumentCaptor<LeccionProgreso> captor =
+                org.mockito.ArgumentCaptor.forClass(LeccionProgreso.class);
+        verify(progreso, times(1)).save(captor.capture());
+        assertThat(captor.getValue().getVideoId()).isEqualTo(propio);
     }
 
     @Test
@@ -238,15 +301,103 @@ class LeccionProgresoServiceTest {
         when(two.getCurso()).thenReturn(secondCurso);
         when(firstCurso.getId()).thenReturn(firstCursoId);
         when(secondCurso.getId()).thenReturn(secondCursoId);
-        when(videos.contarPorCursoId(firstCursoId)).thenReturn(2);
-        when(videos.contarPorCursoId(secondCursoId)).thenReturn(4);
-        when(progreso.contarPorInscripcionId(first)).thenReturn(1L);
-        when(progreso.contarPorInscripcionId(second)).thenReturn(2L);
+        UUID firstVideo = UUID.randomUUID();
+        UUID secondVideo = UUID.randomUUID();
+        UUID thirdVideo = UUID.randomUUID();
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(firstCursoId, false))
+                .thenReturn(List.of(firstVideo, UUID.randomUUID()));
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(secondCursoId, false))
+                .thenReturn(List.of(secondVideo, thirdVideo, UUID.randomUUID(), UUID.randomUUID()));
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(first))
+                .thenReturn(List.of(new LeccionProgreso(first, firstVideo)));
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(second))
+                .thenReturn(List.of(
+                        new LeccionProgreso(second, secondVideo),
+                        new LeccionProgreso(second, thirdVideo)));
 
         LeccionProgresoService.LeccionTotals totals = service.totals(List.of(one, two));
 
         assertThat(totals.finalizado()).isEqualTo(3);
         assertThat(totals.total()).isEqualTo(6);
         assertThat(totals.percent()).isEqualTo(50);
+    }
+
+    @Test
+    @DisplayName("termina el curso al marcar solo los videos de su audiencia")
+    void toggleTerminaSoloConSusVideos() {
+        UUID inscripcionId = UUID.randomUUID();
+        when(enrollments.buscarPorUsuarioAndCursoSlug(usuario, "python")).thenReturn(Optional.of(inscripcion));
+        when(inscripcion.getId()).thenReturn(inscripcionId);
+        when(inscripcion.getCurso()).thenReturn(curso);
+        when(videos.findById(videoId)).thenReturn(Optional.of(mock(Video.class)));
+        when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, false)).thenReturn(List.of(videoId));
+        when(progreso.findById(any(LeccionProgreso.Clave.class))).thenReturn(Optional.empty());
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
+                .thenReturn(List.of(new LeccionProgreso(inscripcionId, videoId)));
+
+        assertThat(service.toggle(usuario, "python", videoId)).isTrue();
+    }
+
+    @Test
+    @DisplayName("el total general no cuenta los videos de la otra audiencia")
+    void totalsIgnoraOtraAudiencia() {
+        UUID inscripcionId = UUID.randomUUID();
+        Inscripcion one = mock(Inscripcion.class);
+        Curso oneCurso = mock(Curso.class);
+        when(one.getId()).thenReturn(inscripcionId);
+        when(one.getCurso()).thenReturn(oneCurso);
+        when(oneCurso.getId()).thenReturn(cursoId);
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, false)).thenReturn(List.of(videoId));
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
+                .thenReturn(List.of(new LeccionProgreso(inscripcionId, videoId)));
+
+        LeccionProgresoService.LeccionTotals totals = service.totals(List.of(one));
+
+        assertThat(totals.finalizado()).isEqualTo(1);
+        assertThat(totals.total()).isEqualTo(1);
+        assertThat(totals.percent()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("un progreso ajeno no impide terminar el curso con los videos propios")
+    void toggleIgnoraProgresoDeOtraAudiencia() {
+        UUID inscripcionId = UUID.randomUUID();
+        UUID propio = UUID.randomUUID();
+        UUID ajeno = UUID.randomUUID();
+        when(enrollments.buscarPorUsuarioAndCursoSlug(usuario, "python")).thenReturn(Optional.of(inscripcion));
+        when(inscripcion.getId()).thenReturn(inscripcionId);
+        when(inscripcion.getCurso()).thenReturn(curso);
+        when(videos.findById(videoId)).thenReturn(Optional.of(mock(Video.class)));
+        when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, false)).thenReturn(List.of(propio));
+        when(progreso.findById(any(LeccionProgreso.Clave.class))).thenReturn(Optional.empty());
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId)).thenReturn(List.of(
+                new LeccionProgreso(inscripcionId, propio),
+                new LeccionProgreso(inscripcionId, ajeno)));
+
+        assertThat(service.toggle(usuario, "python", videoId)).isTrue();
+    }
+
+    @Test
+    @DisplayName("el total general no cuenta progresos de videos de la otra audiencia")
+    void totalsIgnoraProgresoDeOtraAudiencia() {
+        UUID inscripcionId = UUID.randomUUID();
+        UUID propio = UUID.randomUUID();
+        UUID ajeno = UUID.randomUUID();
+        Inscripcion one = mock(Inscripcion.class);
+        Curso oneCurso = mock(Curso.class);
+        when(one.getId()).thenReturn(inscripcionId);
+        when(one.getCurso()).thenReturn(oneCurso);
+        when(oneCurso.getId()).thenReturn(cursoId);
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, false)).thenReturn(List.of(propio));
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId)).thenReturn(List.of(
+                new LeccionProgreso(inscripcionId, ajeno)));
+
+        LeccionProgresoService.LeccionTotals totals = service.totals(List.of(one));
+
+        assertThat(totals.finalizado()).isZero();
+        assertThat(totals.total()).isEqualTo(1);
+        assertThat(totals.percent()).isZero();
     }
 }

@@ -11,9 +11,9 @@ import java.util.UUID;
 
 /** Alta y edición de una clase; la fuente es siempre un enlace de YouTube. */
 public record AdminVideoFormulario(
-        @NotNull(message = "Elegí un módulo.") UUID moduloId,
+        @NotNull(message = "Elige un módulo.") UUID moduloId,
 
-        @NotBlank(message = "Ingresá el título de la clase.")
+        @NotBlank(message = "Ingresa el título de la clase.")
         @Size(max = 140, message = "El título no puede superar los 140 caracteres.")
         String titulo,
 
@@ -25,7 +25,10 @@ public record AdminVideoFormulario(
         @Size(max = 300, message = "El enlace no puede superar los 300 caracteres.")
         @Pattern(regexp = "^https?://(?:www\\.|m\\.)?(?:youtu\\.be/|youtube(?:-nocookie)?\\.com/).+$",
                 message = "Pegá un enlace válido de YouTube.")
-        String youtubeUrl
+        String youtubeUrl,
+
+        @NotNull(message = "Indica si el video es para personas con discapacidad.")
+        Boolean paraDiscapacidad
 ) {
     /** Normaliza el enlace para no guardar espacios. */
     public static String clean(String value) {

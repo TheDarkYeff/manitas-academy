@@ -15,11 +15,8 @@
 
                 <header class="auth-head">
                     <p class="section-kicker">Cuentas</p>
-                    <h1 id="titulo-registro">Creá tu cuenta</h1>
-                    <p class="auth-sub">
-                        Empezá gratis y sin tarjeta. Si usás lengua de señas,
-                        marcá tu opción y verás las clases traducidas en LSP.
-                    </p>
+                    <h1 id="titulo-registro">Crea tu cuenta</h1>
+                    <p class="auth-sub">Empieza gratis y sin tarjeta.</p>
                 </header>
 
                 <form class="auth-form" th:action="@{/registro}" method="post"
@@ -72,7 +69,7 @@
                         </div>
                         <p class="field-hint" id="password-hint" data-password-hint
                            aria-live="polite">
-                            Mínimo 8 caracteres. Mezclá letras y números.
+                            Mínimo 8 caracteres. Mezcla letras y números.
                         </p>
                         <p class="field-error" id="password-error"
                            th:if="${#fields.hasErrors('contrasena')}"
@@ -80,34 +77,48 @@
                     </div>
 
                     <div class="field">
-                        <label for="confirmPassword">Repetí la contraseña</label>
+                        <label for="confirmPassword">Repite la contraseña</label>
                         <input id="confirmPassword" type="password"
                                th:field="*{confirmContrasena}"
                                th:classappend="${#fields.hasErrors('confirmContrasena')} ? ' is-invalid' : ''"
                                th:attr="aria-invalid=${#fields.hasErrors('confirmContrasena')} ? 'true' : null,
                                         aria-describedby=${#fields.hasErrors('confirmContrasena')} ? 'confirmPassword-error' : null"
-                               autocomplete="new-password" placeholder="Repetí la contraseña"
+                               autocomplete="new-password" placeholder="Repite la contraseña"
                                minlength="8" maxlength="72" required>
                         <p class="field-error" id="confirmPassword-error"
                            th:if="${#fields.hasErrors('confirmContrasena')}"
                            th:errors="*{confirmContrasena}" role="alert"></p>
                     </div>
 
-                    <fieldset class="auth-accesibilidad">
-                        <legend>Accesibilidad</legend>
-                        <p class="field-hint">
-                            Pregunta para personas sordas o sordomudas: ¿necesitás que las
-                            clases se muestren en Lengua de Señas Peruana?
+                    <fieldset class="field audiencia-field"
+                              aria-describedby="tieneDiscapacidad-hint tieneDiscapacidad-error">
+                        <legend>¿Tienes discapacidad?</legend>
+                        <p class="field-hint" id="tieneDiscapacidad-hint">
+                            Elige qué videos ver. Es un dato sensible; se usa con tu consentimiento.
+                            <a th:href="@{/privacidad}">Ver privacidad</a>.
                         </p>
-                        <label class="check" for="quiereLsp">
-                            <input id="quiereLsp" type="checkbox" th:field="*{quiereLsp}">
-                            <span>Sí, soy sordomudo/a o uso LSP. Quiero los videos traducidos.</span>
-                        </label>
-                        <p class="field-hint">
-                            Guardamos este identificador en tu cuenta para mostrarte
-                            automáticamente los videos en lengua de señas. Podés cambiarlo
-                            después en Accesibilidad.
-                        </p>
+                        <div class="audiencia-switch">
+                            <input id="tieneDiscapacidad-no" class="audiencia-switch__input"
+                                   type="radio" th:field="*{tieneDiscapacidad}" value="false"
+                                   th:attr="aria-invalid=${#fields.hasErrors('tieneDiscapacidad')} ? 'true' : null,
+                                            aria-describedby=${#fields.hasErrors('tieneDiscapacidad')} ? 'tieneDiscapacidad-error' : 'tieneDiscapacidad-hint'"
+                                   required>
+                            <label class="audiencia-switch__face audiencia-switch__face--no"
+                                   for="tieneDiscapacidad-no">No tengo discapacidad</label>
+                            <input id="tieneDiscapacidad-si" class="audiencia-switch__input"
+                                   type="radio" th:field="*{tieneDiscapacidad}" value="true"
+                                   th:attr="aria-invalid=${#fields.hasErrors('tieneDiscapacidad')} ? 'true' : null,
+                                            aria-describedby=${#fields.hasErrors('tieneDiscapacidad')} ? 'tieneDiscapacidad-error' : 'tieneDiscapacidad-hint'"
+                                   required>
+                            <label class="audiencia-switch__face audiencia-switch__face--si"
+                                   for="tieneDiscapacidad-si">Sí, tengo discapacidad</label>
+                            <span class="audiencia-switch__knob" aria-hidden="true">
+                                <span class="audiencia-switch__empty">Elige</span>
+                            </span>
+                        </div>
+                        <p class="field-error" id="tieneDiscapacidad-error"
+                           th:if="${#fields.hasErrors('tieneDiscapacidad')}"
+                           th:errors="*{tieneDiscapacidad}" role="alert"></p>
                     </fieldset>
 
                     <div class="auth-terms">
@@ -135,12 +146,12 @@
                 </form>
 
                 <p class="auth-alt">
-                    ¿Ya tenés cuenta?
-                    <a th:href="@{/} + '?login'">Iniciá sesión</a>
+                    ¿Ya tienes cuenta?
+                    <a th:href="@{/} + '?login'">Inicia sesión</a>
                 </p>
 
                 <p class="auth-note">
-                    No pedimos tarjeta. Podés empezar por los cursos gratis.
+                    No pedimos tarjeta. Puedes empezar por los cursos gratis.
                 </p>
 
             </section>

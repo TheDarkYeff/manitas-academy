@@ -44,8 +44,8 @@ class EstudianteCertificadoBaseTest {
         curso.publicar();
         curso = courses.save(curso);
         CursoModulo modulo = modules.save(new CursoModulo(curso.getId(), "Unidad 1", 0));
-        videos.save(new Video(modulo.getId(), "Clase 1", "dQw4w9WgXcQ", 0));
-        videos.save(new Video(modulo.getId(), "Clase 2", "dQw4w9WgXcQ", 1));
+        videos.save(new Video(modulo.getId(), "Clase 1", "dQw4w9WgXcQ", 0, false));
+        videos.save(new Video(modulo.getId(), "Clase 2", "dQw4w9WgXcQ", 1, false));
 
         Certificado revocado = new Certificado(estudiante.getId(), curso.getId(), "MM-RED-OLD12345");
         revocado.revoke();

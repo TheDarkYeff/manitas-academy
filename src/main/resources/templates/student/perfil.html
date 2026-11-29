@@ -17,7 +17,7 @@
                 <div>
                     <p class="panel-eyebrow">Tu cuenta</p>
                     <h1>Mi perfil</h1>
-                    <p>Editá tus datos, tu foto y tu contraseña. El plan se gestiona con el pago.</p>
+                    <p>Edita tus datos, tu foto y tu contraseña. El plan se gestiona con el pago.</p>
                 </div>
                 <span class="panel-plan panel-plan--static"
                       th:text="${'Plan ' + usuarioActual.planLabel()}">Plan gratis</span>
@@ -59,7 +59,7 @@
                             </span>
                         </span>
                         <p class="panel-note">
-                            Usamos JPG, PNG o WebP de hasta 2 MB. Si no subís una foto, mostramos tus iniciales.
+                            Usamos JPG, PNG o WebP de hasta 2 MB. Si no subes una foto, mostramos tus iniciales.
                         </p>
                     </div>
 
@@ -100,7 +100,7 @@
                                             aria-describedby=${#fields.hasErrors('nombreCompleto')} ? 'error-fullName' : null">
                             <p class="field-error" id="error-fullName"
                                th:if="${#fields.hasErrors('nombreCompleto')}"
-                               th:errors="*{nombreCompleto}">Revisá este dato.</p>
+                               th:errors="*{nombreCompleto}">Revisa este dato.</p>
                         </div>
 
                         <div class="field">
@@ -112,7 +112,7 @@
                                             aria-describedby=${#fields.hasErrors('email')} ? 'error-email' : null">
                             <p class="field-error" id="error-email"
                                th:if="${#fields.hasErrors('email')}"
-                               th:errors="*{email}">Revisá este dato.</p>
+                               th:errors="*{email}">Revisa este dato.</p>
                         </div>
 
                         <button class="btn btn-dark" type="submit">Guardar cambios</button>
@@ -138,19 +138,19 @@
                           th:object="${contrasenaFormulario}" method="post">
                         <div class="field">
                             <label for="currentPassword">Contraseña actual</label>
-                            <input id="currentPassword" name="currentPassword" type="password"
+                            <input id="currentPassword" name="actualContrasena" type="password"
                                    autocomplete="current-password"
                                    th:classappend="${#fields.hasErrors('actualContrasena')} ? 'is-invalid' : ''"
                                    th:attr="aria-invalid=${#fields.hasErrors('actualContrasena')} ? 'true' : null,
                                             aria-describedby=${#fields.hasErrors('actualContrasena')} ? 'error-currentPassword' : null">
                             <p class="field-error" id="error-currentPassword"
                                th:if="${#fields.hasErrors('actualContrasena')}"
-                               th:errors="*{actualContrasena}">Revisá este dato.</p>
+                               th:errors="*{actualContrasena}">Revisa este dato.</p>
                         </div>
 
                         <div class="field">
                             <label for="newPassword">Contraseña nueva</label>
-                            <input id="newPassword" name="newPassword" type="password"
+                            <input id="newPassword" name="newContrasena" type="password"
                                    autocomplete="new-password"
                                    th:classappend="${#fields.hasErrors('newContrasena')} ? 'is-invalid' : ''"
                                    th:attr="aria-invalid=${#fields.hasErrors('newContrasena')} ? 'true' : null,
@@ -158,19 +158,19 @@
                             <p class="field-hint" id="hint-newPassword">Entre 8 y 72 caracteres.</p>
                             <p class="field-error" id="error-newPassword"
                                th:if="${#fields.hasErrors('newContrasena')}"
-                               th:errors="*{newContrasena}">Revisá este dato.</p>
+                               th:errors="*{newContrasena}">Revisa este dato.</p>
                         </div>
 
                         <div class="field">
-                            <label for="confirmPassword">Repetí la contraseña nueva</label>
-                            <input id="confirmPassword" name="confirmPassword" type="password"
+                            <label for="confirmPassword">Repite la contraseña nueva</label>
+                            <input id="confirmPassword" name="confirmContrasena" type="password"
                                    autocomplete="new-password"
                                    th:classappend="${#fields.hasErrors('confirmContrasena')} ? 'is-invalid' : ''"
                                    th:attr="aria-invalid=${#fields.hasErrors('confirmContrasena')} ? 'true' : null,
                                             aria-describedby=${#fields.hasErrors('confirmContrasena')} ? 'error-confirmPassword' : null">
                             <p class="field-error" id="error-confirmPassword"
                                th:if="${#fields.hasErrors('confirmContrasena')}"
-                               th:errors="*{confirmContrasena}">Revisá este dato.</p>
+                               th:errors="*{confirmContrasena}">Revisa este dato.</p>
                         </div>
 
                         <button class="btn btn-dark" type="submit">Actualizar contraseña</button>
@@ -192,7 +192,7 @@
                     Acceso pagado hasta el <strong th:text="${subscriptionFinLabel}">fecha</strong>.
                 </p>
                 <p class="panel-note" th:if="${cancelAtPeriodFin}">
-                    Tu suscripción está en cancelación: conservás el acceso hasta el final del período pagado.
+                    Tu suscripción está en cancelación: conservas el acceso hasta el final del período pagado.
                 </p>
 
                 <div class="panel-account-links">

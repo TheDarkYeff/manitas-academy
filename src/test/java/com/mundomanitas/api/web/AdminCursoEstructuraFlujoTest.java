@@ -133,7 +133,8 @@ class AdminCursoEstructuraFlujoTest {
                         .param("youtubeUrl", "https://youtu.be/dQw4w9WgXcQ")
                         .param("duracionSegundos", "600")
                         .param("posicion", "0")
-                        .param("visible", "true"))
+                        .param("visible", "true")
+                        .param("paraDiscapacidad", "false"))
                 .andExpect(redirectedUrl("/admin/cursos/" + cursoId + "/contenido#modulo-" + moduloId))
                 .andExpect(flash().attribute("panelOk", "El ítem se creó correctamente."));
 

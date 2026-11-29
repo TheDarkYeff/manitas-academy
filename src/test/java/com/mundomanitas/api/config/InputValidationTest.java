@@ -68,7 +68,7 @@ class InputValidationTest {
             assertThat(paths(validator.validate(recurso))).contains("url");
 
             AdminItemFormulario item = new AdminItemFormulario(
-                    UUID.randomUUID(), null, "SCRIPT", "Ítem", null, null, null, -1, -1, false);
+                    UUID.randomUUID(), null, "SCRIPT", "Ítem", null, null, null, -1, -1, false, null);
             assertThat(paths(validator.validate(item)))
                     .contains("type", "duracionSegundos", "posicion");
         }
@@ -118,7 +118,37 @@ class InputValidationTest {
             assertThat(resultado.getResponse().getStatus()).isEqualTo(200);
             assertThat(resultado.getModelAndView().getViewName()).isEqualTo("auth/register");
             assertThat(resultado.getResponse().getContentAsString())
-                    .contains("Elegí una contraseña.");
+                    .contains("Elige una contraseña.");
+        }
+
+        @Test
+        @DisplayName("un registro sin responder la discapacidad no crea la cuenta")
+        void missingDiscapacidadShowsError() throws Exception {
+            MvcResult resultado = registro("Ana Quispe", "discapacidad@ejemplo.test",
+                    "ClaveSegura2026!", "ClaveSegura2026!");
+
+            assertThat(resultado.getResponse().getStatus()).isEqualTo(200);
+            assertThat(resultado.getModelAndView().getViewName()).isEqualTo("auth/register");
+            assertThat(resultado.getResponse().getContentAsString())
+                    .contains("Indica si tienes discapacidad.");
+        }
+
+        @Test
+        @DisplayName("el registro pregunta si tienes discapacidad y muestra el interruptor de audiencia")
+        void discapacidadRendersAudienciaSwitch() throws Exception {
+            String html = mvc.perform(get("/registro"))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+
+            assertThat(html)
+                    .contains("¿Tienes discapacidad?")
+                    .contains("audiencia-switch")
+                    .contains("audiencia-switch__face--no")
+                    .contains(">No tengo discapacidad</label>")
+                    .contains("audiencia-switch__face--si")
+                    .contains(">Sí, tengo discapacidad</label>")
+                    .contains(">Elige<")
+                    .contains("Elige qué videos ver. Es un dato sensible; se usa con tu consentimiento.");
         }
 
         @Test
@@ -129,7 +159,7 @@ class InputValidationTest {
             assertThat(resultado.getResponse().getStatus()).isEqualTo(200);
             assertThat(resultado.getModelAndView().getViewName()).isEqualTo("auth/reset-password");
             assertThat(resultado.getResponse().getContentAsString())
-                    .contains("Elegí una contraseña.");
+                    .contains("Elige una contraseña.");
         }
 
         @Test

@@ -2,8 +2,10 @@ package com.mundomanitas.api.service;
 
 import com.mundomanitas.api.model.CursoModulo;
 import com.mundomanitas.api.model.Inscripcion;
+import com.mundomanitas.api.model.Usuario;
 import com.mundomanitas.api.repository.CursoModuloRepository;
 import com.mundomanitas.api.repository.EjercicioRepository;
+import com.mundomanitas.api.repository.InscripcionRepository;
 import com.mundomanitas.api.repository.VideoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,15 +30,18 @@ public class EstudianteContenidoServiceImpl implements EstudianteContenidoServic
     private final CursoModuloRepository modules;
     private final VideoRepository videos;
     private final EjercicioRepository exercises;
+    private final InscripcionRepository enrollments;
     private final LeccionProgresoService lessons;
 
     public EstudianteContenidoServiceImpl(CursoModuloRepository modules,
                                      VideoRepository videos,
                                      EjercicioRepository exercises,
-                                     LeccionProgresoService lessons) {
+                                     InscripcionRepository enrollments,
+                                      LeccionProgresoService lessons) {
         this.modules = modules;
         this.videos = videos;
         this.exercises = exercises;
+        this.enrollments = enrollments;
         this.lessons = lessons;
     }
 
@@ -63,7 +68,11 @@ public class EstudianteContenidoServiceImpl implements EstudianteContenidoServic
     @Override
     @Transactional(readOnly = true)
     public Progreso progreso(UUID inscripcionId, UUID cursoId) {
-        List<UUID> actual = videos.buscarIdsPorCursoId(cursoId);
+        boolean tieneDiscapacidad = enrollments.findById(inscripcionId)
+                .map(Inscripcion::getUsuario)
+                .map(Usuario::isTieneDiscapacidad)
+                .orElse(false);
+        List<UUID> actual = videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, tieneDiscapacidad);
         Set<UUID> done = lessons.finalizadoVideos(inscripcionId);
         int finalizado = (int) actual.stream().filter(done::contains).count();
         int total = actual.size();
@@ -84,9 +93,10 @@ public class EstudianteContenidoServiceImpl implements EstudianteContenidoServic
                 .map(inscripcion -> inscripcion.getCurso().getId())
                 .collect(Collectors.toSet());
 
-        Map<UUID, Set<UUID>> videosPorCurso = new HashMap<>();
+        Map<UUID, Map<Boolean, Set<UUID>>> videosPorCurso = new HashMap<>();
         for (VideoRepository.CursoVideo row : videos.buscarCursoVideos(cursoIds)) {
-            videosPorCurso.computeIfAbsent(row.getCursoId(), ignored -> new HashSet<>())
+            videosPorCurso.computeIfAbsent(row.getCursoId(), ignored -> new HashMap<>())
+                    .computeIfAbsent(row.getParaDiscapacidad(), ignored -> new HashSet<>())
                     .add(row.getVideoId());
         }
         Map<UUID, Set<UUID>> donePorInscripcion = lessons.finalizadoVideosFor(inscripcionIds);
@@ -94,7 +104,8 @@ public class EstudianteContenidoServiceImpl implements EstudianteContenidoServic
         Map<UUID, Progreso> resultado = new HashMap<>();
         for (Inscripcion inscripcion : mine) {
             UUID id = inscripcion.getId();
-            Set<UUID> actual = videosPorCurso.getOrDefault(inscripcion.getCurso().getId(), Set.of());
+            Set<UUID> actual = videosPorCurso.getOrDefault(inscripcion.getCurso().getId(), Map.of())
+                    .getOrDefault(tieneDiscapacidad(inscripcion), Set.of());
             Set<UUID> done = donePorInscripcion.getOrDefault(id, Set.of());
             int finalizado = (int) actual.stream().filter(done::contains).count();
             int total = actual.size();
@@ -117,5 +128,10 @@ public class EstudianteContenidoServiceImpl implements EstudianteContenidoServic
         }
         int percent = total == 0 ? 0 : (int) Math.round(done * 100.0 / total);
         return new Progreso(done, total, percent);
+    }
+
+    private static boolean tieneDiscapacidad(Inscripcion inscripcion) {
+        Usuario usuario = inscripcion.getUsuario();
+        return usuario != null && usuario.isTieneDiscapacidad();
     }
 }

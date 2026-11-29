@@ -34,9 +34,9 @@
             meter.dataset.score = String(score);
 
             if (value.length === 0) {
-                hint.textContent = "Mínimo 8 caracteres. Mezclá letras y números.";
+                hint.textContent = "Mínimo 8 caracteres. Mezcla letras y números.";
             } else if (score <= 1) {
-                hint.textContent = "Todavía es débil. Sumá números o un símbolo.";
+                hint.textContent = "Todavía es débil. Suma números o un símbolo.";
             } else if (score === 2) {
                 hint.textContent = "Va bien. Un símbolo la hace más fuerte.";
             } else {

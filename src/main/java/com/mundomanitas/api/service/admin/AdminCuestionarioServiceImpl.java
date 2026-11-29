@@ -141,21 +141,21 @@ public class AdminCuestionarioServiceImpl implements AdminCuestionarioService {
         for (AdminCuestionarioFormulario.Pregunta pregunta : formulario.getQuestions()) {
             checkArgument(pregunta != null && pregunta.getPrompt() != null
                             && !pregunta.getPrompt().isBlank(),
-                    "Ingresá el enunciado de la pregunta.");
+                    "Ingresa el enunciado de la pregunta.");
             checkArgument(pregunta.getPosicion() != null
                             && pregunta.getPosicion() >= 1 && pregunta.getPosicion() <= 10
                             && positions.add(pregunta.getPosicion()),
                     "Las posiciones deben ir de 1 a 10 sin repetir.");
             checkArgument(pregunta.getCorrectIndex() != null
                             && pregunta.getCorrectIndex() >= 1 && pregunta.getCorrectIndex() <= 4,
-                    "Marcá una sola respuesta correcta por pregunta.");
+                    "Marca una sola respuesta correcta por pregunta.");
             checkArgument(pregunta.getAlternatives() != null
                             && pregunta.getAlternatives().size() == 4,
                     "Cada pregunta debe tener cuatro alternativas.");
             for (AdminCuestionarioFormulario.Alternativa alternativa : pregunta.getAlternatives()) {
                 checkArgument(alternativa != null && alternativa.getLabel() != null
                                 && !alternativa.getLabel().isBlank(),
-                        "Ingresá el texto de la alternativa.");
+                        "Ingresa el texto de la alternativa.");
             }
         }
     }

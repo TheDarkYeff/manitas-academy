@@ -32,7 +32,7 @@
 
     const fill = (heading, text, items) => {
         if (title) title.textContent = heading || "Confirmar acción";
-        if (message) message.textContent = text || "Revisá los datos antes de continuar.";
+        if (message) message.textContent = text || "Revisa los datos antes de continuar.";
         if (!details) return;
         details.replaceChildren();
         for (const item of items ?? []) {

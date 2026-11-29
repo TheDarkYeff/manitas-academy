@@ -21,7 +21,7 @@ import java.util.UUID;
  */
 public interface InscripcionRepository extends JpaRepository<Inscripcion, UUID> {
 
-    @EntityGraph(attributePaths = "curso")
+    @EntityGraph(attributePaths = {"curso", "usuario"})
     @Query("""
             select x from Inscripcion x where x.usuario = ?1 order by x.fechaInscripcion desc
     """)

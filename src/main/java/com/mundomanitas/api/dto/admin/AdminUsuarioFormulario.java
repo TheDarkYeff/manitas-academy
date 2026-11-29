@@ -7,15 +7,15 @@ import jakarta.validation.constraints.Size;
 
 /** Alta y edición de cuentas desde el panel administrativo. */
 public record AdminUsuarioFormulario(
-        @NotBlank(message = "Ingresá el nombre completo.")
+        @NotBlank(message = "Ingresa el nombre completo.")
         @Size(max = 120, message = "El nombre no puede superar los 120 caracteres.")
         String nombreCompleto,
 
-        @NotBlank(message = "Ingresá el correo electrónico.")
-        @Email(message = "Ingresá un correo válido.")
+        @NotBlank(message = "Ingresa el correo electrónico.")
+        @Email(message = "Ingresa un correo válido.")
         String email,
 
-        @NotBlank(message = "Elegí un rol.")
+        @NotBlank(message = "Elige un rol.")
         @Pattern(regexp = "STUDENT|ADMIN", message = "El rol no es válido.")
         String rol,
 

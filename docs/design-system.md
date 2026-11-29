@@ -71,8 +71,8 @@ Reglas de uso de la paleta:
   sombras duras ni desplazamientos tipo bloque: la página respira.
 
 
-Podés renombrar o agregar variables **siempre que actualices este archivo**.
-Si agregás una nueva (por ejemplo `--accent-2`), avisame y la uso en las pantallas nuevas.
+Puedes renombrar o agregar variables **siempre que actualices este archivo**.
+Si agregas una nueva (por ejemplo `--accent-2`), avisame y la uso en las pantallas nuevas.
 
 ### Modo oscuro
 
@@ -128,7 +128,7 @@ la curva `--ease`
   desplaza 3 px, el subrayado de la navegación crece desde la izquierda y el
   ícono de cada tarjeta se pinta de verde al pasar el mouse.
 - **Scroll**: `animation-timeline: view()` con rangos cortos (`entry 0%` a
-  `cover 18–30 %`), así la sección ya está visible cuando terminás de llegar.
+  `cover 18–30 %`), así la sección ya está visible cuando terminas de llegar.
   Si el navegador no lo soporta, nada queda oculto.
 - **Movimiento reducido**: `prefers-reduced-motion: reduce` apaga animaciones y
   transiciones; la página sigue completa.
@@ -298,7 +298,7 @@ la duración de un video se muestra con `durationLabel()`: `0 s`, `1 min 30 s`,
 Los enlaces que abren otra pestaña lo dicen en su `aria-label`, y la barra de
 progreso no anima `width`: el valor viene del servidor y no cambia en el cliente.
 
-Si cambiás el nombre de alguna, decime y actualizo las plantillas nuevas.
+Si cambias el nombre de alguna, decime y actualizo las plantillas nuevas.
 
 ## 4. Lo que necesito que respetes (accesibilidad)
 
@@ -364,9 +364,9 @@ servicios, seguridad). No toco CSS ni la landing, así no hay conflictos.
 
 ## 7. Cómo me avisás
 
-Cuando termines, escribí:
+Cuando termines, escribe:
 
-> "Listo el diseño, revisá `styles.css` y `layout.html`"
+> "Listo el diseño, revisa `styles.css` y `layout.html`"
 
 Yo leo los archivos, extraigo las variables y construyo las pantallas nuevas
 (registro, login, perfil, cursos) con tu estilo. No hace falta que me expliques

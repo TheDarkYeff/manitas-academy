@@ -32,6 +32,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -116,7 +117,7 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
                         .filter(intento -> intento.getScore() >= QUIZ_MAX_SCORE)
                         .map(CuestionarioIntento::getEjercicioId).collect(Collectors.toSet());
 
-        boolean usaLsp = viewer != null && viewer.isUsaLsp();
+        boolean tieneDiscapacidad = viewer != null && viewer.isTieneDiscapacidad();
         List<ModuloVista> moduloViews = new ArrayList<>();
         List<ItemVista> orderedItems = new ArrayList<>();
         for (CursoModulo modulo : modules.buscarPorCursoIdOrdenarPorPosicionAsc(cursoId)) {
@@ -125,10 +126,11 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
                     .stream().filter(seccion -> includeHidden || seccion.isVisible()).toList();
             Set<UUID> visibleSections = moduloSections.stream()
                     .map(CursoSeccion::getId).collect(Collectors.toSet());
-            List<ContenidoItem> moduloItems = items.buscarPorModuloIdOrdenarPorPosicionAsc(modulo.getId())
-                    .stream()
+            List<ContenidoItem> todosLosItems = items.buscarPorModuloIdOrdenarPorPosicionAsc(modulo.getId());
+            Map<UUID, Video> videoMap = includeHidden ? Map.of() : videoMap(todosLosItems);
+            List<ContenidoItem> moduloItems = todosLosItems.stream()
                     .filter(item -> includeHidden || item.isVisible())
-                    .filter(item -> visiblePara(item, usaLsp, includeHidden))
+                    .filter(item -> visiblePara(item, tieneDiscapacidad, includeHidden, videoMap))
                     .toList();
 
             List<SeccionVista> seccionViews = new ArrayList<>();
@@ -183,6 +185,7 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
         Inscripcion inscripcion = access.inscripcion();
         ContenidoItem item = access.item();
         Curso curso = inscripcion.getCurso();
+        videoDeLaAudiencia(item, usuario, curso.getId());
 
         if ("EJERCICIO".equals(item.getOrigenTipo()) && marcarAlRendir(item)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -190,10 +193,6 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
         }
         if ("VIDEO".equals(item.getOrigenTipo())) {
             UUID videoId = item.getOrigenId();
-            if (videoId == null || !videos.existeInCurso(videoId, curso.getId())) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El video no pertenece a este curso");
-            }
             LeccionProgreso.Clave key = new LeccionProgreso.Clave(inscripcion.getId(), videoId);
             boolean done = leccionProgreso.findById(key).isPresent();
             if (visto && !done) {
@@ -250,14 +249,10 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
     public VideoItemVista videoItem(Usuario usuario, String slug, UUID itemId) {
         ItemAccess access = requireAccessibleItem(usuario, slug, itemId);
         ContenidoItem item = access.item();
-        boolean usaLsp = usuario != null && usuario.isUsaLsp();
         String tipo = item.getOrigenTipo();
+        Video video = videoDeLaAudiencia(item, usuario, access.inscripcion().getCurso().getId());
 
         if ("VIDEO_LSP".equals(tipo)) {
-            if (!usaLsp) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "La versión en lengua de señas no está disponible para esta cuenta");
-            }
             if (item.getYoutubeId() == null) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "La clase en lengua de señas todavía no tiene video");
@@ -266,19 +261,7 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
                     item.getTitulo(), true);
         }
         if ("VIDEO".equals(tipo)) {
-            if (usaLsp) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Esta cuenta ve las clases en lengua de señas");
-            }
-            UUID videoId = item.getOrigenId();
-            UUID cursoId = access.inscripcion().getCurso().getId();
-            if (videoId == null || !videos.existeInCurso(videoId, cursoId)) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El video no pertenece a este curso");
-            }
-            Video video = videos.findById(videoId)
-                    .orElseThrow(() -> missing("Video no encontrado"));
-            return new VideoItemVista(item.getId(), videoId, video.getYoutubeId(),
+            return new VideoItemVista(item.getId(), video.getId(), video.getYoutubeId(),
                     video.getTitulo(), false);
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND,
@@ -341,11 +324,52 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
         return new ItemAccess(inscripcion, item);
     }
 
-    /** Las cuentas con LSP ven solo las versiones en señas; el resto, los videos normales. */
-    private boolean visiblePara(ContenidoItem item, boolean usaLsp, boolean includeHidden) {
+    /** Una sola consulta por módulo para saber la audiencia de cada video del temario. */
+    private Map<UUID, Video> videoMap(List<ContenidoItem> moduloItems) {
+        Set<UUID> videoIds = moduloItems.stream()
+                .filter(item -> "VIDEO".equals(item.getOrigenTipo()) && item.getOrigenId() != null)
+                .map(ContenidoItem::getOrigenId).collect(Collectors.toSet());
+        if (videoIds.isEmpty()) return Map.of();
+        return videos.findAllById(videoIds).stream()
+                .collect(Collectors.toMap(Video::getId, video -> video));
+    }
+
+    /** La misma audiencia para abrir y para marcar avance: señas solo con discapacidad. */
+    private Video videoDeLaAudiencia(ContenidoItem item, Usuario usuario, UUID cursoId) {
+        String tipo = item.getOrigenTipo();
+        boolean tieneDiscapacidad = usuario != null && usuario.isTieneDiscapacidad();
+        if ("VIDEO_LSP".equals(tipo) && !tieneDiscapacidad) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "La versión en lengua de señas no está disponible para esta cuenta");
+        }
+        if (!"VIDEO".equals(tipo)) {
+            return null;
+        }
+        UUID videoId = item.getOrigenId();
+        if (videoId == null || !videos.existeInCurso(videoId, cursoId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "El video no pertenece a este curso");
+        }
+        Video video = videos.findById(videoId)
+                .orElseThrow(() -> missing("Video no encontrado"));
+        if (video.isParaDiscapacidad() != tieneDiscapacidad) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "La clase no está disponible para esta cuenta");
+        }
+        return video;
+    }
+
+    /** Cada cuenta ve solo la audiencia declarada; las versiones en señas van con la discapacidad. */
+    private boolean visiblePara(ContenidoItem item, boolean tieneDiscapacidad, boolean includeHidden,
+                                Map<UUID, Video> videoMap) {
         if (includeHidden) return true;
-        if ("VIDEO_LSP".equals(item.getOrigenTipo())) return usaLsp;
-        return !("VIDEO".equals(item.getOrigenTipo()) && usaLsp);
+        String tipo = item.getOrigenTipo();
+        if ("VIDEO_LSP".equals(tipo)) return tieneDiscapacidad;
+        if ("VIDEO".equals(tipo)) {
+            Video video = videoMap.get(item.getOrigenId());
+            return video != null && video.isParaDiscapacidad() == tieneDiscapacidad;
+        }
+        return true;
     }
 
     /** Un ejercicio se marca solo al rendir o a mano, según lo configuró el administrador. */

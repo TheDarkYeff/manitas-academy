@@ -196,7 +196,7 @@ public class EstudianteController {
             }
         } else if (videoId != null) {
             try {
-                player = reproduccion.play(videoId, inscripcion);
+                player = reproduccion.play(videoId, inscripcion, usuario);
                 selectedVideoId = videoId;
                 selectedDone = doneVideos.contains(videoId);
             } catch (ResponseStatusException exception) {
@@ -368,7 +368,7 @@ public class EstudianteController {
         Usuario usuario = accounts.require(principal.getId());
         EstudianteCertificadoService.Emitido certificado = certificates.buscarActivo(usuario, slug)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "No tenés un certificado vigente de ese curso"));
+                        HttpStatus.NOT_FOUND, "No tienes un certificado vigente de ese curso"));
 
         model.addAttribute("certificado", certificado);
         model.addAttribute("cuenta", usuario);

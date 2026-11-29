@@ -32,7 +32,7 @@
     for (const button of document.querySelectorAll("[data-checkout-plan]")) {
         button.addEventListener("click", async () => {
             if (typeof Stripe !== "function") {
-                showMessage("No se pudo cargar Stripe. Revisá tu conexión e intentá de nuevo.");
+                showMessage("No se pudo cargar Stripe. Revisa tu conexión e intenta de nuevo.");
                 modal.hidden = false;
                 return;
             }

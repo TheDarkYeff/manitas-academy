@@ -10,7 +10,7 @@
     <div class="panel-shell">
         <header th:replace="~{admin/fragments/admin-nav :: topbar('Búsqueda', 'Resultados globales del panel', ${query})}"></header>
         <main id="panel-main" class="panel-main admin-main">
-            <div class="admin-page-head"><div><h1>Resultados</h1><p th:text="${query == ''} ? 'Ingresá un término en el buscador de la cabecera.' : ${'Coincidencias para “' + query + '”'}">Resultados</p></div></div>
+            <div class="admin-page-head"><div><h1>Resultados</h1><p th:text="${query == ''} ? 'Ingresa un término en el buscador de la cabecera.' : ${'Coincidencias para “' + query + '”'}">Resultados</p></div></div>
 
             <section class="panel-card admin-card" th:if="${query != ''}">
                 <h2>Usuarios</h2>

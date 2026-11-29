@@ -46,11 +46,12 @@
             <div class="panel-card admin-card admin-table-wrap">
                 <table class="admin-table">
                     <caption>Videos por módulo</caption>
-                    <thead><tr><th scope="col">Video</th><th scope="col">Curso / Módulo</th><th scope="col">Origen</th><th scope="col">Pos.</th><th scope="col">Acciones</th></tr></thead>
+                    <thead><tr><th scope="col">Video</th><th scope="col">Curso / Módulo</th><th scope="col">Audiencia</th><th scope="col">Origen</th><th scope="col">Pos.</th><th scope="col">Acciones</th></tr></thead>
                     <tbody>
                     <tr th:each="item : ${page.content}">
                         <td th:title="${item.titulo()}"><strong th:text="${item.titulo()}">Video</strong></td>
                         <td th:title="${item.cursoTitulo() + ' / ' + item.moduloTitulo()}"><small th:text="${item.cursoTitulo()}">Curso</small><br><small th:text="${item.moduloTitulo()}">Módulo</small></td>
+                        <td th:text="${item.paraDiscapacidad()} ? 'Discapacidad' : 'Sin discapacidad'">Sin discapacidad</td>
                         <td class="admin-url" th:text="${item.url()}" th:title="${item.url()}">youtu.be/…</td>
                         <td th:text="${item.posicion()}">0</td>
                         <td class="admin-row-actions">
@@ -68,7 +69,7 @@
                                     th:attr="data-confirm-url=@{/admin/videos/{id}/eliminar(id=${item.id()})}, aria-label='Eliminar ' + ${item.titulo()}"><th:block th:replace="~{fragments/admin-icons :: trash}"></th:block><span class="sr-only">Eliminar</span></button>
                         </td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(page.content)}"><td colspan="5" class="admin-empty">Sin videos.</td></tr>
+                    <tr th:if="${#lists.isEmpty(page.content)}"><td colspan="6" class="admin-empty">Sin videos.</td></tr>
                     </tbody>
                 </table>
             </div>

@@ -163,4 +163,15 @@ class EstudianteDesignPlantillaTest {
                 .andExpect(content().string(containsString("panel-avatar-compact")))
                 .andExpect(content().string(not(containsString("panel-avatar-preview"))));
     }
+
+    @Test
+    @DisplayName("el formulario de contraseña envía los nombres que enlaza ContrasenaChangeFormulario")
+    void passwordFormBindsToDtoFields() throws Exception {
+        mvc.perform(get("/panel/perfil"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("student/perfil"))
+                .andExpect(content().string(containsString("name=\"actualContrasena\"")))
+                .andExpect(content().string(containsString("name=\"newContrasena\"")))
+                .andExpect(content().string(containsString("name=\"confirmContrasena\"")));
+    }
 }

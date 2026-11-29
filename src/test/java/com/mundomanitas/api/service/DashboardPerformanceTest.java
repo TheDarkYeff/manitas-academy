@@ -61,8 +61,8 @@ class DashboardPerformanceTest {
             curso = courses.save(curso);
 
             CursoModulo modulo = modules.save(new CursoModulo(curso.getId(), "Unidad 1", 0));
-            videos.save(new Video(modulo.getId(), "Clase 1", "dQw4w9WgXcQ", 0));
-            videos.save(new Video(modulo.getId(), "Clase 2", "dQw4w9WgXcQ", 1));
+            videos.save(new Video(modulo.getId(), "Clase 1", "dQw4w9WgXcQ", 0, false));
+            videos.save(new Video(modulo.getId(), "Clase 2", "dQw4w9WgXcQ", 1, false));
             savedEnrollments.save(new Inscripcion(estudiante, curso));
         }
         entityManager.flush();

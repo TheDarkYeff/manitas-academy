@@ -9,11 +9,11 @@ public class RestablecerContrasenaFormulario {
     @NotBlank(message = "Falta el enlace de restablecimiento.")
     private String token;
 
-    @NotBlank(message = "Elegí una contraseña.")
-    @Size(min = 8, max = 72, message = "Usá entre 8 y 72 caracteres.")
+    @NotBlank(message = "Elige una contraseña.")
+    @Size(min = 8, max = 72, message = "Usa entre 8 y 72 caracteres.")
     private String contrasena;
 
-    @NotBlank(message = "Repetí la contraseña.")
+    @NotBlank(message = "Repite la contraseña.")
     private String confirmContrasena;
 
     public String getToken() {

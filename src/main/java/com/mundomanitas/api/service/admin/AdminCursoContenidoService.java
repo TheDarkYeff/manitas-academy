@@ -13,7 +13,7 @@ public interface AdminCursoContenidoService {
 
     record ItemFormulario(UUID moduloId, UUID seccionId, String type, String titulo, String descripcion,
                     String url, String youtubeUrl, Integer duracionSegundos, int posicion,
-                    boolean visible) {
+                    boolean visible, Boolean paraDiscapacidad) {
     }
 
     record DocumentFormulario(UUID moduloId, UUID seccionId, String titulo, String descripcion,

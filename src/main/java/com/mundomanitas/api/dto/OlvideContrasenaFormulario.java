@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 /** Formulario para pedir el enlace de restablecimiento. */
 public class OlvideContrasenaFormulario {
 
-    @NotBlank(message = "Escribí tu correo.")
+    @NotBlank(message = "Escribe tu correo.")
     @Email(message = "Ese correo no parece válido.")
     @Size(max = 254, message = "El correo es demasiado largo.")
     private String email;

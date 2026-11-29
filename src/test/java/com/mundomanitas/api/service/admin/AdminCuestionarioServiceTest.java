@@ -164,7 +164,7 @@ class AdminCuestionarioServiceTest {
 
         assertThatThrownBy(() -> service.save(UUID.randomUUID(), formulario, UUID.randomUUID()))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Marcá una sola respuesta correcta por pregunta.");
+                .hasMessage("Marca una sola respuesta correcta por pregunta.");
     }
 
     @Test

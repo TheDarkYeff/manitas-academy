@@ -17,7 +17,7 @@
                 <div>
                     <p class="panel-eyebrow">Tu cuenta</p>
                     <h1>Preferencias</h1>
-                    <p>Configurá el aspecto del panel y cómo te avisamos de tu actividad.</p>
+                    <p>Configura el aspecto del panel y cómo te avisamos de tu actividad.</p>
                 </div>
             </div>
 
@@ -75,7 +75,7 @@
                 <h2 id="titulo-eliminar">Cerrar mi cuenta</h2>
                 <p class="panel-note">
                     Borra tus datos personales, matrículas, avances y pagos de esta plataforma.
-                    No se puede deshacer. Escribí <strong>ELIMINAR</strong> para confirmar.
+                    No se puede deshacer. Escribe <strong>ELIMINAR</strong> para confirmar.
                 </p>
                 <form th:action="@{/panel/preferencias/eliminar}" method="post"
                       th:object="${deleteFormulario}" data-confirm-form
@@ -86,7 +86,7 @@
                                placeholder="ELIMINAR" autocomplete="off"
                                th:classappend="${#fields.hasErrors('confirmation')} ? 'is-invalid' : ''">
                         <p class="field-error" th:if="${#fields.hasErrors('confirmation')}"
-                           th:errors="*{confirmation}">Revisá este dato.</p>
+                           th:errors="*{confirmation}">Revisa este dato.</p>
                     </div>
                     <button class="btn btn-ghost" type="submit">Eliminar mi cuenta</button>
                 </form>

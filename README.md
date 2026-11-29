@@ -4,7 +4,7 @@
 
 ### Cursos de tecnología en Lengua de Señas Peruana
 
-Aprendé a tu ritmo, con intérprete y subtítulos en cada clase.
+Aprende a tu ritmo, con intérprete y subtítulos en cada clase.
 
 <br>
 
@@ -13,7 +13,7 @@ Aprendé a tu ritmo, con intérprete y subtítulos en cada clase.
 ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3-0d0d0d)
 ![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-0d0d0d)
 ![Flyway](https://img.shields.io/badge/Flyway-migraciones-0d0d0d)
-![Tests](https://img.shields.io/badge/tests-335_en_verde-00a63e)
+![Tests](https://img.shields.io/badge/tests-343_en_verde-00a63e)
 
 </div>
 
@@ -124,7 +124,7 @@ un `fetch` a Actuator desde el navegador.
 | Base de datos | PostgreSQL 18 |
 | Migraciones | Flyway (`ddl-auto: validate`) |
 | Build | Maven con wrapper incluido |
-| Pruebas | JUnit 5 + AssertJ + Mockito (335 pruebas) |
+| Pruebas | JUnit 5 + AssertJ + Mockito (343 pruebas) |
 | Métricas | Spring Boot Actuator + Micrometer/Prometheus |
 | Iconos | Lucide local en `static/vendor/` |
 
@@ -223,7 +223,7 @@ Compilar, probar y ejecutar el JAR:
 
 ```powershell
 .\mvnw.cmd clean package      # jar en target\api-0.0.1-SNAPSHOT.jar
-.\mvnw.cmd test               # 335 pruebas
+.\mvnw.cmd test               # 343 pruebas
 java -jar target\api-0.0.1-SNAPSHOT.jar
 ```
 
@@ -275,12 +275,13 @@ api/
 │   ├── git-conventions.md           ramas y mensajes de commit
 │   ├── guia-administrador-contenido.md  cómo cargar temario, sílabo y recursos
 │   ├── plan-de-backups.md           respaldo y restauración de la base
+│   ├── plan-de-cron.md              backup automático con @Scheduled
 │   ├── plan-de-monitoreo.md         consola operativa y métricas
 │   ├── seguridad-y-rate-limiting.md límites de intentos y cabeceras
 │   ├── sustentacion.md              guion de sustentación por fases
 │   └── img/                         logo y capturas del README
 ├── ops/monitoring/                  Prometheus, alertas y panel de Grafana
-├── scripts/                         backup, restauración y conteo de Java
+├── scripts/                         backup, restauración, reset de BD de prueba y conteo de Java
 └── src/
     ├── main/
     │   ├── java/com/mundomanitas/api/
@@ -386,13 +387,26 @@ El piso de calidad que se revisa en cada pantalla nueva:
 
 ## Pruebas
 
+La suite usa PostgreSQL real con el perfil `test`. Surefire fija
+`spring.profiles.active=test` y el datasource hacia `mundo_manitas_test`, así
+que un `DATABASE_URL` del entorno no la desvía a la base de la aplicación.
+Para empezar limpio, recrea esa base y corre las pruebas:
+
 ```powershell
-.\mvnw.cmd test
+$env:POSTGRES_PASSWORD='<clave-de-postgres>'
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reset-test-db.ps1
+.\mvnw.cmd test               # 343 pruebas
 ```
+
+Flyway aplica `V1`→`V18` y, solo en este perfil, `V19__test_fixtures.sql` con
+la cuenta, los cursos, la matrícula y los siete ítems que esperan las pruebas
+de render.
 
 | Prueba | Qué cubre |
 |---|---|
 | `ApiApplicationTests` | El contexto arranca con la base y las migraciones |
+| `TestFixturesTest` | Perfil `test`: base aislada y datos deterministas sin cursos falsos |
+| `BackupSchedulerTest` | Cron `@Scheduled`, URL JDBC, comando sin secretos y scheduler apagado en tests |
 | `CursoCatalogTest` | Búsqueda, filtros, slugs y fichas del catálogo |
 | `AuthServiceTest`, `ActualUsuarioServiceTest` | Registro y usuario de la sesión |
 | `LeccionProgresoServiceTest`, `InscripcionServiceTest`, `CertificadoEmisorServiceTest` | Progreso, matrículas y certificados |
@@ -414,7 +428,8 @@ El piso de calidad que se revisa en cada pantalla nueva:
 | `RequestIdFilterTest`, `MonitorServiceTest`, `MonitorRequestFilterTest` | `X-Request-Id`, series reales, latencias y caídas |
 | `ActuatorSecurityTest`, `BusinessMetricsTest` | Acceso a Actuator y contadores `mundomanitas_*` |
 
-Resultado actual: **335 de 335 en verde**. El detalle de monitoreo está en
+Resultado actual: **343 de 343 en verde** desde una base de prueba recién
+creada. El detalle de monitoreo está en
 [`docs/plan-de-monitoreo.md`](docs/plan-de-monitoreo.md).
 
 ## Estado
@@ -436,6 +451,12 @@ izquierda. El registro pregunta si la persona usa LSP; esas cuentas ven solo los
 vistos con 20/20; con menor puntaje se puede volver a rendir, y el admin puede
 pasar el marcado a manual desde `/admin/ejercicios`. La guía de carga está en
 [`docs/guia-administrador-contenido.md`](docs/guia-administrador-contenido.md).
+
+El backup puede programarse desde la propia aplicación: con
+`APP_BACKUP_ENABLED=true`, un `@Scheduled` invoca `backup-db.ps1` a las 03:00
+diarias (`BACKUP_CRON`). Viene apagado por defecto y en el perfil `test`; la
+contraseña se hereda de `DB_PASSWORD`. Ver
+[`docs/plan-de-cron.md`](docs/plan-de-cron.md).
 
 Falta: intérprete en LSP y subtítulos propios sincronizados dentro del
 reproductor; los videos en señas son ítems independientes y la velocidad y el

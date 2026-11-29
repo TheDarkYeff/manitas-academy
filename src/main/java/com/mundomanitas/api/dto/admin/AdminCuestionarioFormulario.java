@@ -27,18 +27,18 @@ public class AdminCuestionarioFormulario {
     /** Una pregunta de dos puntos con la alternativa correcta marcada por índice. */
     public static class Pregunta {
 
-        @NotNull(message = "Ingresá la posición de la pregunta.")
+        @NotNull(message = "Ingresa la posición de la pregunta.")
         @Min(value = 1, message = "Las posiciones deben ir de 1 a 10 sin repetir.")
         @Max(value = 10, message = "Las posiciones deben ir de 1 a 10 sin repetir.")
         private Integer posicion;
 
-        @NotBlank(message = "Ingresá el enunciado de la pregunta.")
+        @NotBlank(message = "Ingresa el enunciado de la pregunta.")
         @Size(max = 500, message = "El enunciado no puede superar los 500 caracteres.")
         private String prompt;
 
-        @NotNull(message = "Marcá una sola respuesta correcta por pregunta.")
-        @Min(value = 1, message = "Marcá una sola respuesta correcta por pregunta.")
-        @Max(value = 4, message = "Marcá una sola respuesta correcta por pregunta.")
+        @NotNull(message = "Marca una sola respuesta correcta por pregunta.")
+        @Min(value = 1, message = "Marca una sola respuesta correcta por pregunta.")
+        @Max(value = 4, message = "Marca una sola respuesta correcta por pregunta.")
         private Integer correctIndex;
 
         @Size(min = 4, max = 4, message = "Cada pregunta debe tener cuatro alternativas.")
@@ -80,7 +80,7 @@ public class AdminCuestionarioFormulario {
     /** Texto de una alternativa; la corrección se elige en la pregunta. */
     public static class Alternativa {
 
-        @NotBlank(message = "Ingresá el texto de la alternativa.")
+        @NotBlank(message = "Ingresa el texto de la alternativa.")
         @Size(max = 300, message = "La alternativa no puede superar los 300 caracteres.")
         private String label;
 

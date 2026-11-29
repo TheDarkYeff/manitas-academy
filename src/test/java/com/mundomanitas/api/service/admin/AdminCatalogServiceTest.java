@@ -217,11 +217,40 @@ class AdminCatalogServiceTest {
         when(modules.findById(moduloId)).thenReturn(Optional.of(mockModulo()));
 
         service.createVideo(new AdminVideoFormulario(
-                moduloId, "Clase 1", 1, "https://youtu.be/dQw4w9WgXcQ?t=15"), UUID.randomUUID());
+                moduloId, "Clase 1", 1, "https://youtu.be/dQw4w9WgXcQ?t=15", false), UUID.randomUUID());
 
         ArgumentCaptor<Video> captor = ArgumentCaptor.forClass(Video.class);
         verify(videos).save(captor.capture());
         assertThat(captor.getValue().getYoutubeId()).isEqualTo("dQw4w9WgXcQ");
+    }
+
+    @Test
+    @DisplayName("guarda la audiencia declarada al crear el video")
+    void createVideoGuardaAudiencia() {
+        UUID moduloId = UUID.randomUUID();
+        when(modules.findById(moduloId)).thenReturn(Optional.of(mockModulo()));
+
+        service.createVideo(new AdminVideoFormulario(moduloId, "Clase en señas", 0,
+                "https://youtu.be/dQw4w9WgXcQ", true), UUID.randomUUID());
+
+        ArgumentCaptor<Video> captor = ArgumentCaptor.forClass(Video.class);
+        verify(videos).save(captor.capture());
+        assertThat(captor.getValue().isParaDiscapacidad()).isTrue();
+    }
+
+    @Test
+    @DisplayName("cambia la audiencia al editar el video")
+    void updateVideoCambiaAudiencia() {
+        UUID moduloId = UUID.randomUUID();
+        UUID videoId = UUID.randomUUID();
+        Video video = new Video(moduloId, "Clase", "dQw4w9WgXcQ", 0, true);
+        when(videos.findById(videoId)).thenReturn(Optional.of(video));
+        when(modules.findById(moduloId)).thenReturn(Optional.of(mockModulo()));
+
+        service.updateVideo(videoId, new AdminVideoFormulario(moduloId, "Clase", 0,
+                "https://youtu.be/dQw4w9WgXcQ", false), UUID.randomUUID());
+
+        assertThat(video.isParaDiscapacidad()).isFalse();
     }
 
     @Test
@@ -230,7 +259,7 @@ class AdminCatalogServiceTest {
         UUID moduloId = UUID.randomUUID();
         when(modules.findById(moduloId)).thenReturn(Optional.of(mockModulo()));
         AdminVideoFormulario formulario = new AdminVideoFormulario(
-                moduloId, "Clase", 1, "https://ejemplo.com/watch?v=dQw4w9WgXcQ");
+                moduloId, "Clase", 1, "https://ejemplo.com/watch?v=dQw4w9WgXcQ", false);
 
         assertThatThrownBy(() -> service.createVideo(formulario, UUID.randomUUID()))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -309,7 +338,7 @@ class AdminCatalogServiceTest {
         when(videos.contarPorCursoId(any())).thenReturn(3);
 
         service.createVideo(new AdminVideoFormulario(moduloId, "Clase 1", 0,
-                "https://youtu.be/dQw4w9WgXcQ"), actor);
+                "https://youtu.be/dQw4w9WgXcQ", false), actor);
 
         assertThat(curso.getLessons()).isEqualTo(3);
         verify(auditoria).record(eq(actor), eq("CREATE"), eq("VIDEO"), any(), eq("Clase 1"));
