@@ -229,6 +229,21 @@
                                 </small>
                                 <small class="admin-error" th:if="${#fields.hasErrors('youtubeUrl')}" th:errors="*{youtubeUrl}"></small>
                             </div>
+                            <fieldset id="item-audiencia" class="admin-field admin-span-2" data-item-audiencia
+                                      th:hidden="*{type} != 'VIDEO'">
+                                <legend>Audiencia del video</legend>
+                                <small class="admin-hint">
+                                    Elegí quién puede ver esta clase. No guardamos diagnósticos ni detalles médicos.
+                                </small>
+                                <label class="check" for="item-audiencia-si">
+                                    <input id="item-audiencia-si" type="radio" th:field="*{paraDiscapacidad}" value="true">
+                                    <span>Para personas con discapacidad</span>
+                                </label>
+                                <label class="check" for="item-audiencia-no">
+                                    <input id="item-audiencia-no" type="radio" th:field="*{paraDiscapacidad}" value="false">
+                                    <span>Sin discapacidad</span>
+                                </label>
+                            </fieldset>
                             <div class="admin-field">
                                 <label for="item-url">Enlace</label>
                                 <input id="item-url" type="url" th:field="*{url}" maxlength="300"
@@ -402,5 +417,20 @@
 </div>
 <script defer th:src="@{/js/panel.js}"></script>
 <script defer th:src="@{/js/admin.js}"></script>
+<script>
+    (() => {
+        const tipo = document.getElementById("item-tipo");
+        const audiencia = document.querySelector("[data-item-audiencia]");
+        if (!tipo || !audiencia) return;
+        const radios = audiencia.querySelectorAll('input[type="radio"]');
+        const sync = () => {
+            const esVideo = tipo.value === "VIDEO";
+            audiencia.hidden = !esVideo;
+            radios.forEach(radio => { radio.disabled = !esVideo; });
+        };
+        tipo.addEventListener("change", sync);
+        sync();
+    })();
+</script>
 </body>
 </html>

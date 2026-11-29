@@ -68,7 +68,7 @@ class InputValidationTest {
             assertThat(paths(validator.validate(recurso))).contains("url");
 
             AdminItemFormulario item = new AdminItemFormulario(
-                    UUID.randomUUID(), null, "SCRIPT", "Ítem", null, null, null, -1, -1, false);
+                    UUID.randomUUID(), null, "SCRIPT", "Ítem", null, null, null, -1, -1, false, null);
             assertThat(paths(validator.validate(item)))
                     .contains("type", "duracionSegundos", "posicion");
         }

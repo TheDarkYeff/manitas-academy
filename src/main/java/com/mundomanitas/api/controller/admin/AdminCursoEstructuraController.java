@@ -124,8 +124,8 @@ public class AdminCursoEstructuraController extends AdminBaseController {
         try {
             adminContenido.createItem(new AdminCursoContenidoService.ItemFormulario(formulario.moduloId(),
                     formulario.seccionId(), formulario.type(), formulario.titulo(), formulario.descripcion(), formulario.url(),
-                    formulario.youtubeUrl(), formulario.duracionSegundos(), formulario.posicion(), formulario.visible()),
-                    actorId(principal));
+                    formulario.youtubeUrl(), formulario.duracionSegundos(), formulario.posicion(), formulario.visible(),
+                    formulario.paraDiscapacidad()), actorId(principal));
             redirect.addFlashAttribute("panelOk", "El ítem se creó correctamente.");
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("panelError", exception.getMessage());
@@ -324,7 +324,7 @@ public class AdminCursoEstructuraController extends AdminBaseController {
         addIfMissing(model, "seccionFormulario", "adminSeccionFormulario",
                 new AdminSeccionFormulario(null, "", 0, true));
         addIfMissing(model, "itemFormulario", "adminItemFormulario",
-                new AdminItemFormulario(null, null, "MATERIAL", "", "", "", null, null, 0, true));
+                new AdminItemFormulario(null, null, "MATERIAL", "", "", "", null, null, 0, true, null));
         addIfMissing(model, "documentoFormulario", "adminDocumentoFormulario",
                 new AdminDocumentFormulario(null, null, "", "", null, 0, true));
         addIfMissing(model, "silaboFormulario", "adminSilaboFormulario",

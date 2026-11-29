@@ -40,6 +40,8 @@ public record AdminItemFormulario(
         @Max(value = 9999, message = "La posición no es válida.")
         int posicion,
 
-        boolean visible
+        boolean visible,
+
+        Boolean paraDiscapacidad
 ) {
 }

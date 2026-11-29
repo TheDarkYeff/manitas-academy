@@ -118,6 +118,7 @@ public class AdminCursoContenidoServiceImpl implements AdminCursoContenidoServic
         } else {
             prompt = requireText(formulario.descripcion(), "consigna");
         }
+        if ("VIDEO".equals(type)) requireAudiencia(formulario);
         requireModulo(formulario.moduloId());
         requireSeccionInModulo(formulario.seccionId(), formulario.moduloId());
 
@@ -128,7 +129,8 @@ public class AdminCursoContenidoServiceImpl implements AdminCursoContenidoServic
                     formulario.duracionSegundos(), formulario.posicion(), formulario.visible());
             items.save(item);
         } else if ("VIDEO".equals(type)) {
-            Video video = new Video(formulario.moduloId(), titulo, youtubeId, formulario.posicion(), false);
+            Video video = new Video(formulario.moduloId(), titulo, youtubeId, formulario.posicion(),
+                    Boolean.TRUE.equals(formulario.paraDiscapacidad()));
             videos.save(video);
             videos.flush();
             item = items.buscarPorOrigenTipoAndOrigenId(type, video.getId());
@@ -195,9 +197,11 @@ public class AdminCursoContenidoServiceImpl implements AdminCursoContenidoServic
                 item.updateDocument(titulo, descripcion, ContenidoEnlaces.https(newUrl, "enlace"), null);
             }
         } else if ("VIDEO".equals(type)) {
+            requireAudiencia(formulario);
             Video video = videos.findById(item.getOrigenId())
                     .orElseThrow(() -> new IllegalArgumentException("Video no encontrado"));
-            video.update(titulo, ContenidoEnlaces.youtubeId(formulario.youtubeUrl()), formulario.posicion(), false);
+            video.update(titulo, ContenidoEnlaces.youtubeId(formulario.youtubeUrl()), formulario.posicion(),
+                    Boolean.TRUE.equals(formulario.paraDiscapacidad()));
             video.moveTo(formulario.moduloId());
             videos.save(video);
             videos.flush();
@@ -353,6 +357,12 @@ public class AdminCursoContenidoServiceImpl implements AdminCursoContenidoServic
         resources.delete(recurso);
         auditoria.record(actor, "DELETE", "RECURSO", recursoId, titulo);
         log.info("Recurso eliminado id={} actor={}", recursoId, actor);
+    }
+
+    private void requireAudiencia(ItemFormulario formulario) {
+        if (formulario.paraDiscapacidad() == null) {
+            throw new IllegalArgumentException("Indicá si el video es para personas con discapacidad.");
+        }
     }
 
     private void applyMetadata(ContenidoItem item, ItemFormulario formulario) {

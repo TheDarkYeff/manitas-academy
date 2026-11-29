@@ -113,7 +113,7 @@ class CuestionarioFlujoTest {
                 admin.getId());
         itemId = adminContenido.createItem(new AdminCursoContenidoService.ItemFormulario(moduloId, null,
                 "EJERCICIO", "Practica 1", "Consigna del cuestionario.", null, null, null,
-                0, true), admin.getId());
+                0, true, null), admin.getId());
         ejercicioId = items.findById(itemId).orElseThrow().getOrigenId();
 
         estudiante = users.save(new Usuario("alumno-quiz-" + UUID.randomUUID() + "@test.local",

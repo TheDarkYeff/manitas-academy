@@ -75,7 +75,7 @@ class CursoContenidoBaseTest {
                 new AdminCursoContenidoService.SeccionFormulario("Lecturas", 0, true), actor);
         UUID materialId = adminContenido.createItem(new AdminCursoContenidoService.ItemFormulario(
                 moduloId, seccionId, "MATERIAL", "Guía de estilo", "Lectura breve",
-                "https://example.org/guia", null, null, 0, true), actor);
+                "https://example.org/guia", null, null, 0, true, null), actor);
         adminContenido.saveSilabo(cursoId, new AdminCursoContenidoService.SilaboFormulario(
                 "Objetivos reales", "Requisitos reales",
                 List.of(new AdminCursoContenidoService.RecursoFormulario(null, "Guía",
