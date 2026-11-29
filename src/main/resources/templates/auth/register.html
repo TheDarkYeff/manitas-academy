@@ -92,7 +92,7 @@
 
                     <fieldset class="field audiencia-field"
                               aria-describedby="tieneDiscapacidad-hint tieneDiscapacidad-error">
-                        <legend>Videos que vas a ver</legend>
+                        <legend>¿Tenés discapacidad?</legend>
                         <p class="field-hint" id="tieneDiscapacidad-hint">
                             Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento.
                             <a th:href="@{/privacidad}">Ver privacidad</a>.
@@ -104,14 +104,14 @@
                                             aria-describedby=${#fields.hasErrors('tieneDiscapacidad')} ? 'tieneDiscapacidad-error' : 'tieneDiscapacidad-hint'"
                                    required>
                             <label class="audiencia-switch__face audiencia-switch__face--no"
-                                   for="tieneDiscapacidad-no">No</label>
+                                   for="tieneDiscapacidad-no">No tengo discapacidad</label>
                             <input id="tieneDiscapacidad-si" class="audiencia-switch__input"
                                    type="radio" th:field="*{tieneDiscapacidad}" value="true"
                                    th:attr="aria-invalid=${#fields.hasErrors('tieneDiscapacidad')} ? 'true' : null,
                                             aria-describedby=${#fields.hasErrors('tieneDiscapacidad')} ? 'tieneDiscapacidad-error' : 'tieneDiscapacidad-hint'"
                                    required>
                             <label class="audiencia-switch__face audiencia-switch__face--si"
-                                   for="tieneDiscapacidad-si">Sí</label>
+                                   for="tieneDiscapacidad-si">Sí, tengo discapacidad</label>
                             <span class="audiencia-switch__knob" aria-hidden="true">
                                 <span class="audiencia-switch__empty">Elegí</span>
                             </span>

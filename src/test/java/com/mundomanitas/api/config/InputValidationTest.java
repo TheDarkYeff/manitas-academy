@@ -134,22 +134,21 @@ class InputValidationTest {
         }
 
         @Test
-        @DisplayName("el registro muestra el interruptor de audiencia")
+        @DisplayName("el registro pregunta si tenés discapacidad y muestra el interruptor de audiencia")
         void discapacidadRendersAudienciaSwitch() throws Exception {
             String html = mvc.perform(get("/registro"))
                     .andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
 
             assertThat(html)
+                    .contains("¿Tenés discapacidad?")
                     .contains("audiencia-switch")
                     .contains("audiencia-switch__face--no")
-                    .contains(">No</label>")
+                    .contains(">No tengo discapacidad</label>")
                     .contains("audiencia-switch__face--si")
-                    .contains(">Sí</label>")
+                    .contains(">Sí, tengo discapacidad</label>")
                     .contains(">Elegí<")
-                    .contains("Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento.")
-                    .doesNotContain("Sí, tengo discapacidad")
-                    .doesNotContain("No tengo discapacidad");
+                    .contains("Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento.");
         }
 
         @Test

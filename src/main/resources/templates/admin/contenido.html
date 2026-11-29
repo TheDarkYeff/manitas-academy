@@ -232,7 +232,7 @@
                             <fieldset id="item-audiencia" class="admin-field admin-span-2 audiencia-field"
                                       data-item-audiencia th:hidden="*{type} != 'VIDEO'"
                                       aria-describedby="hint-item-audiencia error-item-audiencia">
-                                <legend>Audiencia del video</legend>
+                                <legend>¿A quién va dirigido este video?</legend>
                                 <small id="hint-item-audiencia" class="admin-hint">Elegí a quién va dirigido este video.</small>
                                 <div class="audiencia-switch">
                                     <input id="item-audiencia-no" class="audiencia-switch__input"
@@ -240,13 +240,13 @@
                                            th:attr="aria-invalid=${#fields.hasErrors('paraDiscapacidad')} ? 'true' : null,
                                                     aria-describedby=${#fields.hasErrors('paraDiscapacidad')} ? 'error-item-audiencia' : 'hint-item-audiencia'">
                                     <label class="audiencia-switch__face audiencia-switch__face--no"
-                                           for="item-audiencia-no">No</label>
+                                           for="item-audiencia-no">Sin discapacidad</label>
                                     <input id="item-audiencia-si" class="audiencia-switch__input"
                                            type="radio" th:field="*{paraDiscapacidad}" value="true"
                                            th:attr="aria-invalid=${#fields.hasErrors('paraDiscapacidad')} ? 'true' : null,
                                                     aria-describedby=${#fields.hasErrors('paraDiscapacidad')} ? 'error-item-audiencia' : 'hint-item-audiencia'">
                                     <label class="audiencia-switch__face audiencia-switch__face--si"
-                                           for="item-audiencia-si">Sí</label>
+                                           for="item-audiencia-si">Para personas con discapacidad</label>
                                     <span class="audiencia-switch__knob" aria-hidden="true">
                                         <span class="audiencia-switch__empty">Elegí</span>
                                     </span>

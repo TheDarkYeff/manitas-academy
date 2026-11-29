@@ -1,4 +1,4 @@
-# Interruptor de audiencia Sí/No — diseño
+# Interruptor de audiencia — diseño
 
 Estado: propuesta para aprobación (2026-11-29).
 
@@ -10,17 +10,17 @@ La lógica ya está cerrada: `users.tiene_discapacidad` y `videos.para_discapaci
 
 ## Decisión
 
-Reemplazar los radios visibles por un único control deslizante con tres estados visuales: **Elegí** (inicial), **No** (apagado) y **Sí** (encendido). Detrás siguen existiendo dos radios nativos con `required` y valores `false`/`true`, para conservar la elección obligatoria y el envío del formulario sin JavaScript.
+Reemplazar los radios visibles por un único control deslizante con tres estados visuales: **Elegí** (inicial) y dos opciones con etiquetas explícitas (apagado / encendido). Detrás siguen existiendo dos radios nativos con `required` y valores `false`/`true`, para conservar la elección obligatoria y el envío del formulario sin JavaScript.
 
-- Orden visual: `No` a la izquierda, `Sí` a la derecha; el knob arranca centrado con la palabra `Elegí`.
-- Al elegir `No`, el knob va a la izquierda; al elegir `Sí`, a la derecha. El lado activo usa `--accent` (#00ff00) con `--on-accent` (negro); el lado inactivo usa `--field` y `--line-strong`.
+- Orden visual: la opción "sin discapacidad" a la izquierda, la de "con discapacidad" a la derecha; el knob arranca centrado con la palabra `Elegí`.
+- Al elegir la izquierda el knob va a la izquierda; al elegir la derecha, a la derecha. El lado activo usa `--accent` (#00ff00) con `--on-accent` (negro); el lado inactivo usa `--field` y `--line-strong`.
 - Sin selección, ningún lado se resalta. El foco se muestra con `--focus`: negro en modo claro y verde en modo oscuro.
-- Las únicas palabras dentro del control son `No`, `Elegí` y `Sí`. No se agrega texto nuevo en el interruptor.
+- Las etiquetas dentro del control son explícitas y responden a la pregunta del `legend`; `Elegí` aparece solo en el knob inicial. El control se ajusta en ancho y tipografía para que no se corten.
 
 ## Texto en los formularios
 
-- Estudiante (`/registro` y modal): etiqueta corta `Videos que vas a ver` y una sola línea: `Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento. Ver privacidad.` El enlace apunta a `/privacidad`. Se eliminan las frases largas actuales.
-- Administrador (Admin → Videos y ítem `VIDEO`): etiqueta `Audiencia del video` y una sola línea: `Elegí a quién va dirigido este video.` No se repite en el formulario el texto sobre diagnósticos.
+- Estudiante (`/registro` y modal): la pregunta `¿Tenés discapacidad?` en el `legend` y una sola línea: `Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento. Ver privacidad.` El enlace apunta a `/privacidad`. Las opciones del interruptor son `Sí, tengo discapacidad` / `No tengo discapacidad`.
+- Administrador (Admin → Videos y ítem `VIDEO`): la pregunta `¿A quién va dirigido este video?` en el `legend` y una sola línea: `Elegí a quién va dirigido este video.` Las opciones del interruptor son `Para personas con discapacidad` / `Sin discapacidad`. No se repite en el formulario el texto sobre diagnósticos.
 
 `/privacidad` se ajusta para afirmar explícitamente que la respuesta de discapacidad sí es un dato sensible recogido con consentimiento, y que no se piden diagnósticos ni documentos médicos. Eso cierra el finding *Required 3* de la revisión anterior.
 
@@ -29,7 +29,7 @@ Reemplazar los radios visibles por un único control deslizante con tres estados
 - Se mantiene `fieldset` + `legend`.
 - Los radios nativos siguen siendo enfocables y anunciados por su etiqueta; el adorno visual del knob es `aria-hidden="true"`.
 - `aria-describedby` apunta a la línea corta y al error; `aria-invalid` se conserva cuando hay error.
-- El estado inicial sigue siendo inválido: el formulario no envía hasta elegir `Sí` o `No`, con el mismo mensaje de validación de hoy.
+- El estado inicial sigue siendo inválido: el formulario no envía hasta elegir una de las dos opciones, con el mismo mensaje de validación de hoy.
 - El texto sobre el verde es negro (`--on-accent`), nunca verde sobre blanco. En modo oscuro se reutilizan los mismos tokens.
 
 ## Alcance en archivos
@@ -52,9 +52,9 @@ Reemplazar los radios visibles por un único control deslizante con tres estados
 ## Verificación
 
 - Tests focalizados: `.\mvnw.cmd -B "-Dtest=DatosExposureAndRateLimitTest,AdminCatalogServiceTest,AdminPanelFlujoTest,CursoContenidoServiceTest,LeccionProgresoServiceTest,EstudianteContenidoServiceTest" test`; después suite completa.
-- Revisión visual en `/registro`, modal de registro, `/admin/videos/nuevo` y Admin → Contenido con ítem `VIDEO`, en claro y oscuro: estado `Elegí`, selección `Sí`/`No`, foco con teclado y error al enviar sin elegir.
+- Revisión visual en `/registro`, modal de registro, `/admin/videos/nuevo` y Admin → Contenido con ítem `VIDEO`, en claro y oscuro: estado `Elegí`, selección de cada opción, foco con teclado y que las etiquetas no se corten.
 - Confirmar que un POST de admin sin `paraDiscapacidad` sigue siendo rechazado por el servidor.
 
 ## Aprobación
 
-Pendiente. Si se aprueba este documento, se convierte en plan con `writing-plans` antes de tocar el código.
+Aprobado y ejecutado el 2026-11-29. El 2026-11-29 se aprobó además volver a la pregunta explícita y a las etiquetas descriptivas, manteniendo el interruptor compacto.

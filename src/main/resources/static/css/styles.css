@@ -2691,7 +2691,7 @@ html[data-theme="dark"] .field select {
     gap: .45rem 1.2rem;
 }
 
-/* Interruptor de audiencia: Elegí / No / Sí, sin opción preseleccionada. */
+/* Interruptor de audiencia: Elegí / etiquetas explícitas, sin opción preseleccionada. */
 .audiencia-field {
     gap: .55rem;
 }
@@ -2700,7 +2700,7 @@ html[data-theme="dark"] .field select {
     position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    min-width: 220px;
+    min-width: 360px;
     max-width: 100%;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-pill);
@@ -2721,10 +2721,12 @@ html[data-theme="dark"] .field select {
     align-items: center;
     justify-content: center;
     min-height: 42px;
-    padding: 0 .9rem;
+    padding: 0 .4rem;
     color: var(--muted);
-    font-size: .86rem;
+    font-size: .78rem;
     font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
     cursor: pointer;
     user-select: none;
 }

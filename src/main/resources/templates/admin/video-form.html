@@ -61,7 +61,7 @@
                         <small id="error-video-posicion" class="admin-error" th:if="${#fields.hasErrors('posicion')}" th:errors="*{posicion}"></small>
                     </div>
                     <fieldset class="admin-field admin-span-2 audiencia-field" aria-describedby="hint-video-audiencia error-video-audiencia">
-                        <legend>Audiencia del video</legend>
+                        <legend>¿A quién va dirigido este video?</legend>
                         <small id="hint-video-audiencia" class="admin-hint">Elegí a quién va dirigido este video.</small>
                         <div class="audiencia-switch">
                             <input id="video-audiencia-no" class="audiencia-switch__input"
@@ -70,14 +70,14 @@
                                             aria-describedby=${#fields.hasErrors('paraDiscapacidad')} ? 'error-video-audiencia' : 'hint-video-audiencia'"
                                    required>
                             <label class="audiencia-switch__face audiencia-switch__face--no"
-                                   for="video-audiencia-no">No</label>
+                                   for="video-audiencia-no">Sin discapacidad</label>
                             <input id="video-audiencia-si" class="audiencia-switch__input"
                                    type="radio" th:field="*{paraDiscapacidad}" value="true"
                                    th:attr="aria-invalid=${#fields.hasErrors('paraDiscapacidad')} ? 'true' : null,
                                             aria-describedby=${#fields.hasErrors('paraDiscapacidad')} ? 'error-video-audiencia' : 'hint-video-audiencia'"
                                    required>
                             <label class="audiencia-switch__face audiencia-switch__face--si"
-                                   for="video-audiencia-si">Sí</label>
+                                   for="video-audiencia-si">Para personas con discapacidad</label>
                             <span class="audiencia-switch__knob" aria-hidden="true">
                                 <span class="audiencia-switch__empty">Elegí</span>
                             </span>

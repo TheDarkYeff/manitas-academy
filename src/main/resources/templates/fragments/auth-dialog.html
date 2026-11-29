@@ -152,7 +152,7 @@
 
                     <fieldset class="field audiencia-field"
                               aria-describedby="modal-tieneDiscapacidad-hint modal-tieneDiscapacidad-error">
-                        <legend>Videos que vas a ver</legend>
+                        <legend>¿Tenés discapacidad?</legend>
                         <p class="field-hint" id="modal-tieneDiscapacidad-hint">
                             Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento.
                             <a th:href="@{/privacidad}">Ver privacidad</a>.
@@ -162,12 +162,12 @@
                                    name="tieneDiscapacidad" type="radio" value="false"
                                    aria-describedby="modal-tieneDiscapacidad-hint" required>
                             <label class="audiencia-switch__face audiencia-switch__face--no"
-                                   for="modal-tieneDiscapacidad-no">No</label>
+                                   for="modal-tieneDiscapacidad-no">No tengo discapacidad</label>
                             <input id="modal-tieneDiscapacidad" class="audiencia-switch__input"
                                    name="tieneDiscapacidad" type="radio" value="true"
                                    aria-describedby="modal-tieneDiscapacidad-hint" required>
                             <label class="audiencia-switch__face audiencia-switch__face--si"
-                                   for="modal-tieneDiscapacidad">Sí</label>
+                                   for="modal-tieneDiscapacidad">Sí, tengo discapacidad</label>
                             <span class="audiencia-switch__knob" aria-hidden="true">
                                 <span class="audiencia-switch__empty">Elegí</span>
                             </span>

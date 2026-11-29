@@ -120,10 +120,11 @@ class AdminContenidoPlantillaTest {
                 .andExpect(content().string(containsString("type=\"file\"")))
                 .andExpect(content().string(containsString("Sílabo")))
                 .andExpect(content().string(containsString("Saltar al contenido")))
-                .andExpect(content().string(containsString("Audiencia del video")))
+                .andExpect(content().string(containsString("¿A quién va dirigido este video?")))
                 .andExpect(content().string(containsString("audiencia-switch")))
                 .andExpect(content().string(containsString("Elegí")))
-                .andExpect(content().string(not(containsString("Sin discapacidad"))));
+                .andExpect(content().string(containsString("Para personas con discapacidad")))
+                .andExpect(content().string(containsString("Sin discapacidad")));
     }
 
     @Test
@@ -164,8 +165,10 @@ class AdminContenidoPlantillaTest {
         mvc.perform(get("/admin/videos/nuevo"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("admin/video-form"))
-                .andExpect(content().string(containsString("Audiencia del video")))
+                .andExpect(content().string(containsString("¿A quién va dirigido este video?")))
                 .andExpect(content().string(containsString("audiencia-switch")))
+                .andExpect(content().string(containsString(">Para personas con discapacidad</label>")))
+                .andExpect(content().string(containsString(">Sin discapacidad</label>")))
                 .andExpect(content().string(containsString("Elegí a quién va dirigido este video.")));
     }
 
