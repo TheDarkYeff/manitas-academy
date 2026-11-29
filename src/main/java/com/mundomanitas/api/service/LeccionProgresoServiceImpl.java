@@ -129,7 +129,7 @@ public class LeccionProgresoServiceImpl implements LeccionProgresoService {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "El video no está disponible");
         }
-        int total = videos.contarPorCursoId(cursoId);
+        int total = videos.contarPorCursoIdYDiscapacidad(cursoId, usuario.isTieneDiscapacidad());
         if (total == 0) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Este curso todavía no tiene videos");
@@ -176,13 +176,19 @@ public class LeccionProgresoServiceImpl implements LeccionProgresoService {
         int finalizadoVideos = 0;
         int totalVideos = 0;
         for (Inscripcion inscripcion : mine) {
-            totalVideos += videos.contarPorCursoId(inscripcion.getCurso().getId());
+            totalVideos += videos.contarPorCursoIdYDiscapacidad(
+                    inscripcion.getCurso().getId(), tieneDiscapacidad(inscripcion));
             finalizadoVideos += finalizado(inscripcion.getId());
         }
         int percent = totalVideos == 0
                 ? 0
                 : (int) Math.round(finalizadoVideos * 100.0 / totalVideos);
         return new LeccionTotals(finalizadoVideos, totalVideos, percent);
+    }
+
+    private static boolean tieneDiscapacidad(Inscripcion inscripcion) {
+        Usuario usuario = inscripcion.getUsuario();
+        return usuario != null && usuario.isTieneDiscapacidad();
     }
 
     private static String requeridoSlug(String slug) {

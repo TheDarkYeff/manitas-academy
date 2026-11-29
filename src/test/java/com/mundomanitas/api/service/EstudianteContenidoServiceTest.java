@@ -4,9 +4,11 @@ import com.mundomanitas.api.model.Curso;
 import com.mundomanitas.api.model.CursoModulo;
 import com.mundomanitas.api.model.Inscripcion;
 import com.mundomanitas.api.model.Ejercicio;
+import com.mundomanitas.api.model.Usuario;
 import com.mundomanitas.api.model.Video;
 import com.mundomanitas.api.repository.CursoModuloRepository;
 import com.mundomanitas.api.repository.EjercicioRepository;
+import com.mundomanitas.api.repository.InscripcionRepository;
 import com.mundomanitas.api.repository.VideoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,11 +19,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -34,13 +38,15 @@ class EstudianteContenidoServiceTest {
     @Mock private CursoModuloRepository modules;
     @Mock private VideoRepository videos;
     @Mock private EjercicioRepository exercises;
+    @Mock private InscripcionRepository enrollments;
     @Mock private LeccionProgresoService lessons;
 
     private EstudianteContenidoService service;
 
     @BeforeEach
     void setUp() {
-        service = new EstudianteContenidoServiceImpl(modules, videos, exercises, lessons);
+        service = new EstudianteContenidoServiceImpl(
+                modules, videos, exercises, enrollments, lessons);
     }
 
     @Test
@@ -88,7 +94,8 @@ class EstudianteContenidoServiceTest {
         UUID cursoId = UUID.randomUUID();
         UUID inscripcionId = UUID.randomUUID();
         UUID actual = UUID.randomUUID();
-        when(videos.buscarIdsPorCursoId(cursoId))
+        when(enrollments.findById(inscripcionId)).thenReturn(Optional.of(mock(Inscripcion.class)));
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, false))
                 .thenReturn(List.of(actual, UUID.randomUUID()));
         when(lessons.finalizadoVideos(inscripcionId))
                 .thenReturn(Set.of(actual, UUID.randomUUID()));
@@ -189,7 +196,8 @@ class EstudianteContenidoServiceTest {
     void emptyProgreso() {
         UUID cursoId = UUID.randomUUID();
         UUID inscripcionId = UUID.randomUUID();
-        when(videos.buscarIdsPorCursoId(cursoId)).thenReturn(List.of());
+        when(enrollments.findById(inscripcionId)).thenReturn(Optional.of(mock(Inscripcion.class)));
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, false)).thenReturn(List.of());
         when(lessons.finalizadoVideos(inscripcionId)).thenReturn(Set.of());
 
         EstudianteContenidoService.Progreso progreso = service.progreso(inscripcionId, cursoId);
@@ -197,5 +205,83 @@ class EstudianteContenidoServiceTest {
         assertThat(progreso.done()).isZero();
         assertThat(progreso.total()).isZero();
         assertThat(progreso.percent()).isZero();
+    }
+
+    @Test
+    @DisplayName("el avance no cuenta los videos de la otra audiencia")
+    void progresoIgnoraOtraAudiencia() {
+        UUID cursoId = UUID.randomUUID();
+        UUID inscripcionId = UUID.randomUUID();
+        UUID propio = UUID.randomUUID();
+        UUID ajeno = UUID.randomUUID();
+        Inscripcion inscripcion = mock(Inscripcion.class);
+        lenient().when(inscripcion.getUsuario()).thenReturn(mock(Usuario.class));
+        lenient().when(enrollments.findById(inscripcionId)).thenReturn(Optional.of(inscripcion));
+        lenient().when(videos.buscarIdsPorCursoId(cursoId)).thenReturn(List.of(propio, ajeno));
+        when(videos.buscarIdsPorCursoIdYDiscapacidad(cursoId, false)).thenReturn(List.of(propio));
+        when(lessons.finalizadoVideos(inscripcionId)).thenReturn(Set.of(propio));
+
+        EstudianteContenidoService.Progreso progreso = service.progreso(inscripcionId, cursoId);
+
+        assertThat(progreso.done()).isEqualTo(1);
+        assertThat(progreso.total()).isEqualTo(1);
+        assertThat(progreso.percent()).isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("el avance en lote separa las audiencias de cada matrícula")
+    void progresoForSeparaAudiencias() {
+        UUID cursoId = UUID.randomUUID();
+        UUID normalId = UUID.randomUUID();
+        UUID discId = UUID.randomUUID();
+        UUID videoNormal = UUID.randomUUID();
+        Inscripcion normal = mock(Inscripcion.class);
+        Inscripcion disc = mock(Inscripcion.class);
+        Curso curso = mock(Curso.class);
+        Usuario conDiscapacidad = mock(Usuario.class);
+        when(normal.getId()).thenReturn(normalId);
+        when(disc.getId()).thenReturn(discId);
+        when(normal.getCurso()).thenReturn(curso);
+        when(disc.getCurso()).thenReturn(curso);
+        when(curso.getId()).thenReturn(cursoId);
+        lenient().when(normal.getUsuario()).thenReturn(mock(Usuario.class));
+        lenient().when(conDiscapacidad.isTieneDiscapacidad()).thenReturn(true);
+        lenient().when(disc.getUsuario()).thenReturn(conDiscapacidad);
+        List<VideoRepository.CursoVideo> rows = List.of(cursoVideo(cursoId, videoNormal));
+        when(videos.buscarCursoVideos(Set.of(cursoId))).thenReturn(rows);
+        when(lessons.finalizadoVideosFor(Set.of(normalId, discId))).thenReturn(Map.of(
+                normalId, Set.of(videoNormal), discId, Set.of(videoNormal)));
+
+        Map<UUID, EstudianteContenidoService.Progreso> resultado =
+                service.progresoFor(List.of(normal, disc));
+
+        assertThat(resultado.get(normalId)).isEqualTo(new EstudianteContenidoService.Progreso(1, 1, 100));
+        assertThat(resultado.get(discId)).isEqualTo(new EstudianteContenidoService.Progreso(0, 0, 0));
+    }
+
+    @Test
+    @DisplayName("el total general ignora los videos de la otra audiencia")
+    void totalsIgnoraOtraAudiencia() {
+        UUID cursoId = UUID.randomUUID();
+        UUID inscripcionId = UUID.randomUUID();
+        UUID videoNormal = UUID.randomUUID();
+        Inscripcion disc = mock(Inscripcion.class);
+        Curso curso = mock(Curso.class);
+        Usuario conDiscapacidad = mock(Usuario.class);
+        when(disc.getId()).thenReturn(inscripcionId);
+        when(disc.getCurso()).thenReturn(curso);
+        when(curso.getId()).thenReturn(cursoId);
+        lenient().when(conDiscapacidad.isTieneDiscapacidad()).thenReturn(true);
+        lenient().when(disc.getUsuario()).thenReturn(conDiscapacidad);
+        List<VideoRepository.CursoVideo> rows = List.of(cursoVideo(cursoId, videoNormal));
+        when(videos.buscarCursoVideos(Set.of(cursoId))).thenReturn(rows);
+        when(lessons.finalizadoVideosFor(Set.of(inscripcionId)))
+                .thenReturn(Map.of(inscripcionId, Set.of(videoNormal)));
+
+        EstudianteContenidoService.Progreso totals = service.totals(List.of(disc));
+
+        assertThat(totals.done()).isZero();
+        assertThat(totals.total()).isZero();
+        assertThat(totals.percent()).isZero();
     }
 }

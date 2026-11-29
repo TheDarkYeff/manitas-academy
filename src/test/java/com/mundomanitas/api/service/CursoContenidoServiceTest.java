@@ -580,6 +580,28 @@ class CursoContenidoServiceTest {
     }
 
     @Test
+    @DisplayName("no guarda avance de una clase en señas con una cuenta sin discapacidad")
+    void noMarcaVideoLspOtraAudiencia() {
+        Usuario estudiante = new Usuario("alumno@test.local", "hash", "Alumno");
+        Inscripcion inscripcion = inscripcion(estudiante);
+        UUID moduloId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        ContenidoItem lsp = item(itemId, moduloId, null, "VIDEO_LSP", null,
+                "Clase 1 en señas", "dQw4w9WgXcQ", 0);
+
+        when(enrollments.buscarPorUsuarioAndCursoSlug(estudiante, "python"))
+                .thenReturn(Optional.of(inscripcion));
+        when(items.findById(itemId)).thenReturn(Optional.of(lsp));
+        when(modules.findById(moduloId)).thenReturn(Optional.of(modulo(moduloId)));
+
+        assertThatThrownBy(() -> service.markVisto(estudiante, "python", itemId, true))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("La versión en lengua de señas no está disponible para esta cuenta")
+                .extracting("statusCode").isEqualTo(HttpStatus.NOT_FOUND);
+        verify(itemProgreso, never()).save(any(ItemProgreso.class));
+    }
+
+    @Test
     @DisplayName("un intento fallido no marca el ejercicio como visto")
     void ejercicioNoVistoConIntentoFallido() {
         UUID inscripcionId = UUID.randomUUID();

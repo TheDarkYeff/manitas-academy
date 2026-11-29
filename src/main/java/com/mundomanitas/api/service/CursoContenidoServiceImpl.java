@@ -185,6 +185,7 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
         Inscripcion inscripcion = access.inscripcion();
         ContenidoItem item = access.item();
         Curso curso = inscripcion.getCurso();
+        videoDeLaAudiencia(item, usuario, curso.getId());
 
         if ("EJERCICIO".equals(item.getOrigenTipo()) && marcarAlRendir(item)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -192,16 +193,6 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
         }
         if ("VIDEO".equals(item.getOrigenTipo())) {
             UUID videoId = item.getOrigenId();
-            if (videoId == null || !videos.existeInCurso(videoId, curso.getId())) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El video no pertenece a este curso");
-            }
-            Video video = videos.findById(videoId)
-                    .orElseThrow(() -> missing("Video no encontrado"));
-            if (video.isParaDiscapacidad() != usuario.isTieneDiscapacidad()) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "La clase no está disponible para esta cuenta");
-            }
             LeccionProgreso.Clave key = new LeccionProgreso.Clave(inscripcion.getId(), videoId);
             boolean done = leccionProgreso.findById(key).isPresent();
             if (visto && !done) {
@@ -258,14 +249,10 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
     public VideoItemVista videoItem(Usuario usuario, String slug, UUID itemId) {
         ItemAccess access = requireAccessibleItem(usuario, slug, itemId);
         ContenidoItem item = access.item();
-        boolean tieneDiscapacidad = usuario != null && usuario.isTieneDiscapacidad();
         String tipo = item.getOrigenTipo();
+        Video video = videoDeLaAudiencia(item, usuario, access.inscripcion().getCurso().getId());
 
         if ("VIDEO_LSP".equals(tipo)) {
-            if (!tieneDiscapacidad) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "La versión en lengua de señas no está disponible para esta cuenta");
-            }
             if (item.getYoutubeId() == null) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "La clase en lengua de señas todavía no tiene video");
@@ -274,19 +261,7 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
                     item.getTitulo(), true);
         }
         if ("VIDEO".equals(tipo)) {
-            UUID videoId = item.getOrigenId();
-            UUID cursoId = access.inscripcion().getCurso().getId();
-            if (videoId == null || !videos.existeInCurso(videoId, cursoId)) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "El video no pertenece a este curso");
-            }
-            Video video = videos.findById(videoId)
-                    .orElseThrow(() -> missing("Video no encontrado"));
-            if (video.isParaDiscapacidad() != tieneDiscapacidad) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "La clase no está disponible para esta cuenta");
-            }
-            return new VideoItemVista(item.getId(), videoId, video.getYoutubeId(),
+            return new VideoItemVista(item.getId(), video.getId(), video.getYoutubeId(),
                     video.getTitulo(), false);
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND,
@@ -357,6 +332,31 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
         if (videoIds.isEmpty()) return Map.of();
         return videos.findAllById(videoIds).stream()
                 .collect(Collectors.toMap(Video::getId, video -> video));
+    }
+
+    /** La misma audiencia para abrir y para marcar avance: señas solo con discapacidad. */
+    private Video videoDeLaAudiencia(ContenidoItem item, Usuario usuario, UUID cursoId) {
+        String tipo = item.getOrigenTipo();
+        boolean tieneDiscapacidad = usuario != null && usuario.isTieneDiscapacidad();
+        if ("VIDEO_LSP".equals(tipo) && !tieneDiscapacidad) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "La versión en lengua de señas no está disponible para esta cuenta");
+        }
+        if (!"VIDEO".equals(tipo)) {
+            return null;
+        }
+        UUID videoId = item.getOrigenId();
+        if (videoId == null || !videos.existeInCurso(videoId, cursoId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "El video no pertenece a este curso");
+        }
+        Video video = videos.findById(videoId)
+                .orElseThrow(() -> missing("Video no encontrado"));
+        if (video.isParaDiscapacidad() != tieneDiscapacidad) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "La clase no está disponible para esta cuenta");
+        }
+        return video;
     }
 
     /** Cada cuenta ve solo la audiencia declarada; las versiones en señas van con la discapacidad. */
