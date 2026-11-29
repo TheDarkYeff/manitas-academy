@@ -31,7 +31,7 @@
         pausedMedia.length = 0;
     };
 
-    const fieldNames = ["fullName", "email", "password", "confirmPassword", "acceptTerms"];
+    const fieldNames = ["fullName", "email", "password", "confirmPassword", "tieneDiscapacidad", "acceptTerms"];
 
     const setTab = (name, { focus = false } = {}) => {
         for (const tab of tabs) {

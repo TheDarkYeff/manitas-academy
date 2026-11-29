@@ -17,8 +17,8 @@
                     <p class="section-kicker">Cuentas</p>
                     <h1 id="titulo-registro">Creá tu cuenta</h1>
                     <p class="auth-sub">
-                        Empezá gratis y sin tarjeta. Si usás lengua de señas,
-                        marcá tu opción y verás las clases traducidas en LSP.
+                        Empezá gratis y sin tarjeta. Al crear tu cuenta nos decís
+                        si tenés discapacidad para acceder a los videos adecuados.
                     </p>
                 </header>
 
@@ -93,21 +93,33 @@
                            th:errors="*{confirmContrasena}" role="alert"></p>
                     </div>
 
-                    <fieldset class="auth-accesibilidad">
+                    <fieldset class="auth-accesibilidad"
+                              aria-describedby="tieneDiscapacidad-hint tieneDiscapacidad-error">
                         <legend>Accesibilidad</legend>
-                        <p class="field-hint">
-                            Pregunta para personas sordas o sordomudas: ¿necesitás que las
-                            clases se muestren en Lengua de Señas Peruana?
+                        <p class="field-hint" id="tieneDiscapacidad-hint">
+                            ¿Tenés discapacidad? Elegí una opción para mostrarte
+                            los videos correspondientes. Solo guardamos esa respuesta:
+                            no pedimos diagnósticos ni detalles médicos.
                         </p>
-                        <label class="check" for="quiereLsp">
-                            <input id="quiereLsp" type="checkbox" th:field="*{quiereLsp}">
-                            <span>Sí, soy sordomudo/a o uso LSP. Quiero los videos traducidos.</span>
-                        </label>
-                        <p class="field-hint">
-                            Guardamos este identificador en tu cuenta para mostrarte
-                            automáticamente los videos en lengua de señas. Podés cambiarlo
-                            después en Accesibilidad.
-                        </p>
+                        <div class="auth-radio-row">
+                            <label class="check" for="tieneDiscapacidad-si">
+                                <input id="tieneDiscapacidad-si" type="radio"
+                                       th:field="*{tieneDiscapacidad}" value="true"
+                                       th:attr="aria-invalid=${#fields.hasErrors('tieneDiscapacidad')} ? 'true' : null,
+                                                aria-describedby=${#fields.hasErrors('tieneDiscapacidad')} ? 'tieneDiscapacidad-error' : 'tieneDiscapacidad-hint'"
+                                       required>
+                                <span>Sí, tengo discapacidad</span>
+                            </label>
+                            <label class="check" for="tieneDiscapacidad-no">
+                                <input id="tieneDiscapacidad-no" type="radio"
+                                       th:field="*{tieneDiscapacidad}" value="false"
+                                       required>
+                                <span>No tengo discapacidad</span>
+                            </label>
+                        </div>
+                        <p class="field-error" id="tieneDiscapacidad-error"
+                           th:if="${#fields.hasErrors('tieneDiscapacidad')}"
+                           th:errors="*{tieneDiscapacidad}" role="alert"></p>
                     </fieldset>
 
                     <div class="auth-terms">

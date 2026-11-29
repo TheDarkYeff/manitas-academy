@@ -131,6 +131,20 @@ class SoftwareFlujoTest {
         }
 
         @Test
+        @DisplayName("el alta puede declarar discapacidad y queda guardada en la cuenta")
+        void signUpConDiscapacidad() throws Exception {
+            String email = "software-discapacidad-" + UUID.randomUUID() + "@ejemplo.test";
+
+            MvcResult signup = signUp(email, true);
+
+            assertThat(signup.getResponse().getRedirectedUrl()).isEqualTo("/panel?bienvenida");
+            assertThat(users.buscarPorEmailIgnorandoMayusculas(email))
+                    .get()
+                    .extracting(Usuario::isTieneDiscapacidad)
+                    .isEqualTo(true);
+        }
+
+        @Test
         @DisplayName("un login real de administrador abre su panel y no el del alumno")
         void adminLoginOnlyGrantsAdminPanel() throws Exception {
             String clave = "ClaveSegura2026!";
@@ -157,6 +171,10 @@ class SoftwareFlujoTest {
     }
 
     private MvcResult signUp(String email) throws Exception {
+        return signUp(email, false);
+    }
+
+    private MvcResult signUp(String email, boolean tieneDiscapacidad) throws Exception {
         MvcResult page = mvc.perform(get("/registro")).andReturn();
         MockHttpSession session = (MockHttpSession) page.getRequest().getSession(false);
         String token = csrfToken(page.getResponse().getContentAsString());
@@ -167,6 +185,7 @@ class SoftwareFlujoTest {
                         .param("email", email)
                         .param("contrasena", "ClaveSegura2026!")
                         .param("confirmContrasena", "ClaveSegura2026!")
+                        .param("tieneDiscapacidad", String.valueOf(tieneDiscapacidad))
                         .param("acceptTerms", "true"))
                 .andReturn();
     }

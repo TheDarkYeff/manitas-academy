@@ -93,8 +93,8 @@
                     <p class="section-kicker">Cuentas</p>
                     <h2 id="auth-register-title">Creá tu cuenta</h2>
                     <p class="auth-sub">
-                        Empezá gratis y sin tarjeta. Si usás lengua de señas,
-                        marcá tu opción y verás las clases traducidas en LSP.
+                        Empezá gratis y sin tarjeta. Al crear tu cuenta nos decís
+                        si tenés discapacidad para acceder a los videos adecuados.
                     </p>
                 </header>
 
@@ -153,16 +153,27 @@
                         </div>
                     </div>
 
-                    <fieldset class="auth-accesibilidad">
+                    <fieldset class="auth-accesibilidad"
+                              aria-describedby="modal-tieneDiscapacidad-hint modal-tieneDiscapacidad-error">
                         <legend>Accesibilidad</legend>
-                        <p class="field-hint">
-                            ¿Sos sordomudo/a o usás LSP? Marcá la opción para ver los
-                            videos de los cursos traducidos en lengua de señas.
+                        <p class="field-hint" id="modal-tieneDiscapacidad-hint">
+                            ¿Tenés discapacidad? Elegí una opción para mostrarte
+                            los videos correspondientes. Solo guardamos esa respuesta:
+                            no pedimos diagnósticos ni detalles médicos.
                         </p>
-                        <label class="check" for="modal-quiereLsp">
-                            <input id="modal-quiereLsp" name="quiereLsp" type="checkbox">
-                            <span>Sí, quiero los videos en Lengua de Señas Peruana.</span>
-                        </label>
+                        <div class="auth-radio-row">
+                            <label class="check" for="modal-tieneDiscapacidad">
+                                <input id="modal-tieneDiscapacidad" name="tieneDiscapacidad"
+                                       type="radio" value="true" required>
+                                <span>Sí, tengo discapacidad</span>
+                            </label>
+                            <label class="check" for="modal-tieneDiscapacidad-no">
+                                <input id="modal-tieneDiscapacidad-no" name="tieneDiscapacidad"
+                                       type="radio" value="false" required>
+                                <span>No tengo discapacidad</span>
+                            </label>
+                        </div>
+                        <p class="field-error" id="modal-tieneDiscapacidad-error" role="alert" hidden></p>
                     </fieldset>
 
                     <div class="auth-terms">

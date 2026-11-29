@@ -3,6 +3,7 @@ package com.mundomanitas.api.dto;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -30,6 +31,7 @@ public class RegistroFormulario {
     private boolean acceptTerms;
 
     /** Audiencia de los videos; Boolean para distinguir «sin responder» de «No». */
+    @NotNull(message = "Indicá si tenés discapacidad.")
     private Boolean tieneDiscapacidad;
 
     public String getNombreCompleto() {
@@ -78,14 +80,5 @@ public class RegistroFormulario {
 
     public void setTieneDiscapacidad(Boolean tieneDiscapacidad) {
         this.tieneDiscapacidad = tieneDiscapacidad;
-    }
-
-    /** Alias temporal mientras se actualizan las plantillas; se retira con la Tarea 2. */
-    public boolean isQuiereLsp() {
-        return Boolean.TRUE.equals(tieneDiscapacidad);
-    }
-
-    public void setQuiereLsp(boolean quiereLsp) {
-        this.tieneDiscapacidad = quiereLsp;
     }
 }

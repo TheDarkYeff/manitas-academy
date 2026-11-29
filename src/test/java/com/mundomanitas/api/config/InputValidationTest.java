@@ -122,6 +122,31 @@ class InputValidationTest {
         }
 
         @Test
+        @DisplayName("un registro sin responder la discapacidad no crea la cuenta")
+        void missingDiscapacidadShowsError() throws Exception {
+            MvcResult resultado = registro("Ana Quispe", "discapacidad@ejemplo.test",
+                    "ClaveSegura2026!", "ClaveSegura2026!");
+
+            assertThat(resultado.getResponse().getStatus()).isEqualTo(200);
+            assertThat(resultado.getModelAndView().getViewName()).isEqualTo("auth/register");
+            assertThat(resultado.getResponse().getContentAsString())
+                    .contains("Indicá si tenés discapacidad.");
+        }
+
+        @Test
+        @DisplayName("el registro muestra los dos botones de discapacidad")
+        void discapacidadRendersRadios() throws Exception {
+            String html = mvc.perform(get("/registro"))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+
+            assertThat(html)
+                    .contains("name=\"tieneDiscapacidad\"")
+                    .contains("Sí, tengo discapacidad")
+                    .contains("No tengo discapacidad");
+        }
+
+        @Test
         @DisplayName("un restablecimiento sin contraseña muestra errores, no revienta")
         void missingRestablecerContrasenaRendersErrors() throws Exception {
             MvcResult resultado = restablecer(null, null);
