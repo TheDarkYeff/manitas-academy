@@ -116,6 +116,17 @@ class DatosExposureAndRateLimitTest {
         }
 
         @Test
+        @DisplayName("la privacidad explica el dato de discapacidad y para qué se usa")
+        void privacidadMencionaDiscapacidad() throws Exception {
+            String html = mvc.perform(get("/privacidad")).andReturn()
+                    .getResponse().getContentAsString();
+
+            assertThat(html).contains("si tenés discapacidad");
+            assertThat(html).contains("para mostrarte los videos correspondientes");
+            assertThat(html).doesNotContain("No pedimos datos de salud ni información sensible");
+        }
+
+        @Test
         @DisplayName("Actuator solo responde al usuario de monitoreo")
         void actuatorStaysPrivate() throws Exception {
             mvc.perform(get("/actuator/health")).andExpect(status().isUnauthorized());
