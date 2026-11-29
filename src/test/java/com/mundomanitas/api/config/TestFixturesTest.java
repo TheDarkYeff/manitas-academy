@@ -1,5 +1,6 @@
 package com.mundomanitas.api.config;
 
+import com.mundomanitas.api.FakeDatosContract;
 import com.mundomanitas.api.model.Curso;
 import com.mundomanitas.api.model.Inscripcion;
 import com.mundomanitas.api.model.Plan;
@@ -17,6 +18,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.stream.Stream;
+
+import static java.util.stream.Collectors.joining;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Verifica que el perfil de test deja una base determinista y distinta de la de la app. */
@@ -47,6 +52,27 @@ class TestFixturesTest {
 
     @Autowired
     private ItemProgresoRepository avanceItems;
+
+    @Test
+    @DisplayName("los fixtures no reviven los cursos falsos que borró V12 ni sus imágenes")
+    void fixturesNoRevivenDatosProhibidos() {
+        List<Curso> sembrados = courses.buscarAllPorOrdenarPorPosicionAsc();
+        String datos = Stream.concat(
+                        sembrados.stream().flatMap(c -> Stream.of(
+                                c.getSlug(), c.getTitulo(), c.getResumen(), c.getImagen())),
+                        Stream.of(users.buscarPorEmailIgnorandoMayusculas(EMAIL).orElseThrow()
+                                .getNombreCompleto()))
+                .collect(joining("\n"));
+
+        FakeDatosContract.TEXT.forEach(texto -> assertThat(datos).as("texto prohibido: " + texto)
+                .doesNotContain(texto));
+        sembrados.forEach(curso -> {
+            assertThat(FakeDatosContract.SLUGS).as("slug sembrado: " + curso.getSlug())
+                    .doesNotContain(curso.getSlug());
+            assertThat(FakeDatosContract.TITLES).as("título sembrado: " + curso.getTitulo())
+                    .doesNotContain(curso.getTitulo());
+        });
+    }
 
     @Test
     @DisplayName("siembra los datos que esperan las pruebas de render sin tocar la base de la aplicación")

@@ -1,5 +1,6 @@
 package com.mundomanitas.api.web;
 
+import com.mundomanitas.api.FakeDatosContract;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -15,28 +16,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("Limpieza de datos falsos")
 class FakeDatosCleanupTest {
 
-    private static final List<String> SLUGS = List.of(
-            "python-desde-cero",
-            "desarrollo-web-html-css",
-            "redes-y-soporte-tecnico",
-            "ciberseguridad-basica",
-            "bases-de-datos-sql",
-            "mantenimiento-de-hardware");
-
-    private static final List<String> FAKE_TEXT = List.of(
-            "Python desde cero",
-            "Rosa Quispe",
-            "Luis Mamani",
-            "Katherine Salazar",
-            "32 lecciones",
-            "20 lecciones",
-            "2 cursos gratuitos",
-            "Los 6 cursos del catálogo",
-            "100% de las clases",
-            "100% con intérprete",
-            "0 subtítulos automáticos",
-            "3 revisiones antes de publicar",
-            "/img/cursos/");
 
     @Test
     @DisplayName("la migración nueva borra solo los seis cursos sembrados")
@@ -45,7 +24,7 @@ class FakeDatosCleanupTest {
                 "V12__remove_seeded_courses.sql"));
 
         assertThat(sql).contains("delete from courses where slug in");
-        SLUGS.forEach(slug -> assertThat(sql).contains("'" + slug + "'"));
+        FakeDatosContract.SLUGS.forEach(slug -> assertThat(sql).contains("'" + slug + "'"));
         assertThat(sql).doesNotContain("truncate");
         assertThat(count(sql, "delete from courses")).isEqualTo(1);
     }
@@ -60,7 +39,7 @@ class FakeDatosCleanupTest {
             assertThat(templates).isNotEmpty();
             for (Path plantilla : templates) {
                 String html = read(plantilla);
-                FAKE_TEXT.forEach(text -> assertThat(html).as(plantilla.toString())
+                FakeDatosContract.TEXT.forEach(text -> assertThat(html).as(plantilla.toString())
                         .doesNotContain(text));
             }
         }

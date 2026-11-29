@@ -76,6 +76,7 @@ la anotación `@Scheduled` y la ausencia del bean en el perfil de prueba. Para
 correrlas:
 
 ```powershell
+$env:POSTGRES_PASSWORD = '<clave-de-postgres>'
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reset-test-db.ps1
 .\mvnw.cmd -B -Dtest=BackupSchedulerTest test
 ```

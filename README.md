@@ -13,7 +13,7 @@ Aprendé a tu ritmo, con intérprete y subtítulos en cada clase.
 ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3-0d0d0d)
 ![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-0d0d0d)
 ![Flyway](https://img.shields.io/badge/Flyway-migraciones-0d0d0d)
-![Tests](https://img.shields.io/badge/tests-342_en_verde-00a63e)
+![Tests](https://img.shields.io/badge/tests-343_en_verde-00a63e)
 
 </div>
 
@@ -124,7 +124,7 @@ un `fetch` a Actuator desde el navegador.
 | Base de datos | PostgreSQL 18 |
 | Migraciones | Flyway (`ddl-auto: validate`) |
 | Build | Maven con wrapper incluido |
-| Pruebas | JUnit 5 + AssertJ + Mockito (342 pruebas) |
+| Pruebas | JUnit 5 + AssertJ + Mockito (343 pruebas) |
 | Métricas | Spring Boot Actuator + Micrometer/Prometheus |
 | Iconos | Lucide local en `static/vendor/` |
 
@@ -223,7 +223,7 @@ Compilar, probar y ejecutar el JAR:
 
 ```powershell
 .\mvnw.cmd clean package      # jar en target\api-0.0.1-SNAPSHOT.jar
-.\mvnw.cmd test               # 342 pruebas
+.\mvnw.cmd test               # 343 pruebas
 java -jar target\api-0.0.1-SNAPSHOT.jar
 ```
 
@@ -395,7 +395,7 @@ Para empezar limpio, recrea esa base y corre las pruebas:
 ```powershell
 $env:POSTGRES_PASSWORD='<clave-de-postgres>'
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reset-test-db.ps1
-.\mvnw.cmd test               # 342 pruebas
+.\mvnw.cmd test               # 343 pruebas
 ```
 
 Flyway aplica `V1`→`V18` y, solo en este perfil, `V19__test_fixtures.sql` con
@@ -428,7 +428,7 @@ de render.
 | `RequestIdFilterTest`, `MonitorServiceTest`, `MonitorRequestFilterTest` | `X-Request-Id`, series reales, latencias y caídas |
 | `ActuatorSecurityTest`, `BusinessMetricsTest` | Acceso a Actuator y contadores `mundomanitas_*` |
 
-Resultado actual: **342 de 342 en verde** desde una base de prueba recién
+Resultado actual: **343 de 343 en verde** desde una base de prueba recién
 creada. El detalle de monitoreo está en
 [`docs/plan-de-monitoreo.md`](docs/plan-de-monitoreo.md).
 

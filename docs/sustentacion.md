@@ -2,7 +2,7 @@
 
 Este documento explica, en lenguaje simple, qué se hizo en cada fase, por qué
 se hizo y cómo se comprobó. Las cifras coinciden con el código de esta rama:
-Java 25, Spring Boot 4.1.2, PostgreSQL 18, Flyway `V1`→`V18` y **342 pruebas
+Java 25, Spring Boot 4.1.2, PostgreSQL 18, Flyway `V1`→`V18` y **343 pruebas
 en verde**. La migración `V19` existe solo en el perfil de prueba.
 
 ## Fase 1 — Arquitectura y contratos
@@ -64,14 +64,16 @@ sembrados a mano en la máquina de quien corre las pruebas.
 ### Cómo se probó
 
 `TestFixturesTest` comprueba que las pruebas de render y de seguridad tengan
-datos deterministas y que no se use la base de la aplicación. Primero falló
-por el usuario ausente; después de agregar los fixtures pasó. La suite completa
-termina en **342 pruebas, 0 fallos** desde una base recién creada.
+datos deterministas, que no se use la base de la aplicación y que los fixtures
+no revivan los cursos ni las imágenes prohibidas compartiendo la misma lista de
+textos con `FakeDatosCleanupTest`. Primero falló por el usuario ausente y, al
+reforzar la guarda, por `/img/cursos/`; pasó al corregir los fixtures. La suite
+completa termina en **343 pruebas, 0 fallos** desde una base recién creada.
 
 ### Qué se puede explicar en la demo
 
 1. Borrar y recrear `mundo_manitas_test` con `reset-test-db.ps1`.
-2. Correr `.\mvnw.cmd test` y mostrar el resultado: 342/342.
+2. Correr `.\mvnw.cmd test` y mostrar el resultado: 343/343.
 3. Mostrar que los siete ítems y la matrícula salen de Flyway, no de un script
    manual.
 

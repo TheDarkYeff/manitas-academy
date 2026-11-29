@@ -22,16 +22,17 @@ where not exists (
 );
 
 -- Catálogo mínimo: python para el panel administrativo y redes para el panel
--- del alumno. Títulos distintos de los seis cursos falsos eliminados en V12.
+-- del alumno. Ni los títulos ni las imágenes son los de los seis cursos falsos
+-- que V12 borró: usamos el placeholder que ya sirven las plantillas.
 insert into courses (slug, title, level, lessons, free, category, summary, image, position, status)
 select v.slug, v.title, v.level, v.lessons, v.free, v.category, v.summary, v.image, v.position, v.status
 from (values
-    ('python', 'Programación con Python', 'Inicial', 0, true,
+    ('python', 'Fundamentos de programación', 'Inicial', 0, true,
      'Programación', 'Fundamentos de programación con ejercicios prácticos.',
-     '/img/cursos/python.jpg', 1, 'PUBLICADO'),
-    ('redes', 'Redes y soporte técnico', 'Inicial', 5, false,
+     '/img/course-placeholder.svg', 1, 'PUBLICADO'),
+    ('redes', 'Redes para principiantes', 'Inicial', 5, false,
      'Redes', 'Redes, direccionamiento y diagnóstico paso a paso.',
-     '/img/cursos/redes.jpg', 2, 'PUBLICADO')
+     '/img/course-placeholder.svg', 2, 'PUBLICADO')
 ) as v(slug, title, level, lessons, free, category, summary, image, position, status)
 where not exists (select 1 from courses c where c.slug = v.slug);
 
