@@ -119,7 +119,11 @@ class AdminContenidoPlantillaTest {
                 .andExpect(content().string(containsString("Nuevo documento")))
                 .andExpect(content().string(containsString("type=\"file\"")))
                 .andExpect(content().string(containsString("Sílabo")))
-                .andExpect(content().string(containsString("Saltar al contenido")));
+                .andExpect(content().string(containsString("Saltar al contenido")))
+                .andExpect(content().string(containsString("Audiencia del video")))
+                .andExpect(content().string(containsString("audiencia-switch")))
+                .andExpect(content().string(containsString("Elegí")))
+                .andExpect(content().string(not(containsString("Sin discapacidad"))));
     }
 
     @Test
@@ -152,6 +156,17 @@ class AdminContenidoPlantillaTest {
                 .andExpect(content().string(containsString("EJERCICIO")))
                 .andExpect(content().string(containsString("M3 3l18 18")))
                 .andExpect(content().string(not(containsString("M2 12s3.5-6"))));
+    }
+
+    @Test
+    @DisplayName("renderiza el interruptor de audiencia en el formulario de video")
+    void rendersVideoFormAudienciaSwitch() throws Exception {
+        mvc.perform(get("/admin/videos/nuevo"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/video-form"))
+                .andExpect(content().string(containsString("Audiencia del video")))
+                .andExpect(content().string(containsString("audiencia-switch")))
+                .andExpect(content().string(containsString("Elegí a quién va dirigido este video.")));
     }
 
     private UUID tempAdmin() {

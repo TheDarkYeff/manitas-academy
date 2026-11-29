@@ -229,20 +229,31 @@
                                 </small>
                                 <small class="admin-error" th:if="${#fields.hasErrors('youtubeUrl')}" th:errors="*{youtubeUrl}"></small>
                             </div>
-                            <fieldset id="item-audiencia" class="admin-field admin-span-2" data-item-audiencia
-                                      th:hidden="*{type} != 'VIDEO'">
+                            <fieldset id="item-audiencia" class="admin-field admin-span-2 audiencia-field"
+                                      data-item-audiencia th:hidden="*{type} != 'VIDEO'"
+                                      aria-describedby="hint-item-audiencia error-item-audiencia">
                                 <legend>Audiencia del video</legend>
-                                <small class="admin-hint">
-                                    Elegí quién puede ver esta clase. No guardamos diagnósticos ni detalles médicos.
-                                </small>
-                                <label class="check" for="item-audiencia-si">
-                                    <input id="item-audiencia-si" type="radio" th:field="*{paraDiscapacidad}" value="true">
-                                    <span>Para personas con discapacidad</span>
-                                </label>
-                                <label class="check" for="item-audiencia-no">
-                                    <input id="item-audiencia-no" type="radio" th:field="*{paraDiscapacidad}" value="false">
-                                    <span>Sin discapacidad</span>
-                                </label>
+                                <small id="hint-item-audiencia" class="admin-hint">Elegí a quién va dirigido este video.</small>
+                                <div class="audiencia-switch">
+                                    <input id="item-audiencia-no" class="audiencia-switch__input"
+                                           type="radio" th:field="*{paraDiscapacidad}" value="false"
+                                           th:attr="aria-invalid=${#fields.hasErrors('paraDiscapacidad')} ? 'true' : null,
+                                                    aria-describedby=${#fields.hasErrors('paraDiscapacidad')} ? 'error-item-audiencia' : 'hint-item-audiencia'">
+                                    <label class="audiencia-switch__face audiencia-switch__face--no"
+                                           for="item-audiencia-no">No</label>
+                                    <input id="item-audiencia-si" class="audiencia-switch__input"
+                                           type="radio" th:field="*{paraDiscapacidad}" value="true"
+                                           th:attr="aria-invalid=${#fields.hasErrors('paraDiscapacidad')} ? 'true' : null,
+                                                    aria-describedby=${#fields.hasErrors('paraDiscapacidad')} ? 'error-item-audiencia' : 'hint-item-audiencia'">
+                                    <label class="audiencia-switch__face audiencia-switch__face--si"
+                                           for="item-audiencia-si">Sí</label>
+                                    <span class="audiencia-switch__knob" aria-hidden="true">
+                                        <span class="audiencia-switch__empty">Elegí</span>
+                                    </span>
+                                </div>
+                                <small id="error-item-audiencia" class="admin-error"
+                                       th:if="${#fields.hasErrors('paraDiscapacidad')}"
+                                       th:errors="*{paraDiscapacidad}"></small>
                             </fieldset>
                             <div class="admin-field">
                                 <label for="item-url">Enlace</label>
