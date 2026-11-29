@@ -6,16 +6,16 @@ copiar datos a otro sistema.
 
 ## Acceso
 
-Entrá a `/admin`, abrí **Cursos** y tocá **Contenido** en el curso que querés
-armar. También podés ir directo a `/admin/cursos/{id}/contenido`, donde `{id}` es
+Entra a `/admin`, abrí **Cursos** y toca **Contenido** en el curso que quieres
+armar. También puedes ir directo a `/admin/cursos/{id}/contenido`, donde `{id}` es
 el identificador del curso. Las rutas del panel administrativo exigen
 `ROLE_ADMIN`.
 
 Antes de cargar contenido, el curso debe existir y tener al menos un módulo. Los
 módulos se crean desde **Cursos** con su título y posición; en el temario se
 muestran como “Módulo 1”, “Módulo 2” y así sucesivamente, seguidos del título
-real. En **Módulos** elegí primero el curso para ver y ordenar solo sus módulos;
-en **Videos** y **Ejercicios**, elegí primero el curso y después el módulo: la
+real. En **Módulos** elige primero el curso para ver y ordenar solo sus módulos;
+en **Videos** y **Ejercicios**, elige primero el curso y después el módulo: la
 lista de módulos se reduce al curso seleccionado.
 
 ## Cómo se organiza el contenido
@@ -34,13 +34,13 @@ temario del estudiante. No hace falta crear una sección para empezar.
 
 ### 1. Crear una sección
 
-En “Nueva sección” elegí el módulo, escribí un título, una posición y si querés
+En “Nueva sección” elige el módulo, escribe un título, una posición y si quieres
 que sea visible. Las secciones invisibles no aparecen en el temario del alumno;
 sí se ven en esta página para que puedas seguir trabajando.
 
 ### 2. Cargar ítems
 
-En “Nuevo ítem” completá:
+En “Nuevo ítem” completa:
 
 | Campo | Para qué sirve |
 |---|---|
@@ -61,7 +61,7 @@ PDF, DOC, DOCX, PPT, PPTX o TXT de hasta 10 MB y lo guarda con un nombre interno
 seguro. Los PDFs subidos se abren en el visor del panel del alumno desde “Ver
 material” y también se pueden descargar desde “Descargar documento”.
 
-Para cada clase cargada como `VIDEO`, agregá un `VIDEO_LSP` con el mismo título y
+Para cada clase cargada como `VIDEO`, agrega un `VIDEO_LSP` con el mismo título y
 posición. Las cuentas que marcaron **“Uso LSP”** al registrarse (o después en
 Accesibilidad) ven solo la versión en señas; las demás ven el video habitual.
 Clickear una sesión del temario abre su video a la izquierda.
@@ -69,7 +69,7 @@ Clickear una sesión del temario abre su video a la izquierda.
 Los ejercicios se corrigen con 10 preguntas de 2 puntos: con 20/20 quedan
 marcados como vistos, y con cualquier otro puntaje se pueden volver a rendir.
 En `/admin/ejercicios` se ve la cantidad de preguntas cargadas y el estado. Si
-un ejercicio se resuelve sin cuestionario, desmarcá **“Marcar al rendir”** para
+un ejercicio se resuelve sin cuestionario, desmarca **“Marcar al rendir”** para
 poder marcarlo como visto a mano desde el temario.
 
 ### 3. Ordenar y borrar
@@ -95,7 +95,7 @@ que también envía un POST con token CSRF.
 ### 5. Publicar
 
 Un curso en `BORRADOR` no se muestra en el catálogo ni se puede inscribir.
-Cuando el temario y el sílabo estén listos, cambiá el estado a `PUBLICADO` desde
+Cuando el temario y el sílabo estén listos, cambia el estado a `PUBLICADO` desde
 la ficha del curso en **Cursos**.
 
 ## Qué ve el estudiante
@@ -141,7 +141,7 @@ servidor y los conteos de negocio se leen de PostgreSQL con cache corta.
 ## Mi cuenta
 
 El menú de la derecha del encabezado muestra tu nombre, **Mi perfil**,
-**Configuración** y **Cerrar sesión**. En **Mi perfil** podés subir o quitar la
+**Configuración** y **Cerrar sesión**. En **Mi perfil** puedes subir o quitar la
 foto que aparece en la cabecera y en ese mismo menú. El archivo se elige desde
 un área con icono de cámara: también se puede arrastrar una imagen encima.
 Acepta JPG, PNG o WebP de hasta 2 MB; si no hay foto, se muestran tus iniciales.

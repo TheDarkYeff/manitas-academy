@@ -10,9 +10,9 @@
     <main id="contenido" class="page">
 
         <div class="catalog-head">
-            <h1>¿Qué querés aprender hoy?</h1>
+            <h1>¿Qué quieres aprender hoy?</h1>
             <p class="lead">
-                Elegí un curso y empezá cuando quieras. Todos tienen intérprete
+                Elige un curso y empieza cuando quieras. Todos tienen intérprete
                 en LSP y subtítulos revisados; varios son gratis.
             </p>
 
@@ -23,7 +23,7 @@
                     <path d="m16 16 4.5 4.5"></path>
                 </svg>
                 <input id="buscar-catalogo" name="q" type="search"
-                       placeholder="¿Qué querés aprender?" th:value="${query}"
+                       placeholder="¿Qué quieres aprender?" th:value="${query}"
                        autocomplete="off">
                 <button class="btn btn-solid" type="submit">Buscar</button>
             </form>
@@ -73,7 +73,7 @@
         <div class="empty" th:if="${#lists.isEmpty(courses)}">
             <p class="empty-title">No encontramos cursos para
                 «<span th:text="${query}">…</span>»</p>
-            <p class="muted">Probá con otra palabra o mirá el catálogo completo.</p>
+            <p class="muted">Prueba con otra palabra o mira el catálogo completo.</p>
             <a class="btn btn-solid" th:href="@{/cursos}">Ver todos los cursos</a>
         </div>
 

@@ -38,7 +38,7 @@ public class LocalCursoPortadaStorage implements CursoPortadaStorage {
     @Override
     public String store(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elegí una portada");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elige una portada");
         }
         String extension = EXTENSIONS.get(file.getContentType());
         if (extension == null) {

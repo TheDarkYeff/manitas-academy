@@ -121,7 +121,7 @@ class DatosExposureAndRateLimitTest {
             String html = mvc.perform(get("/privacidad")).andReturn()
                     .getResponse().getContentAsString();
 
-            assertThat(html).contains("si tenés discapacidad");
+            assertThat(html).contains("si tienes discapacidad");
             assertThat(html).contains("dato sensible que recogemos con tu consentimiento");
             assertThat(html).contains("No pedimos diagnósticos ni documentos médicos");
             assertThat(html).doesNotContain("No pedimos diagnósticos, documentos médicos ni información sensible");

@@ -70,7 +70,7 @@ class EstudianteContenidoServiceTest {
         Ejercicio ejercicio = mock(Ejercicio.class);
         when(ejercicio.getId()).thenReturn(UUID.randomUUID());
         when(ejercicio.getTitulo()).thenReturn("Práctica 1");
-        when(ejercicio.getPrompt()).thenReturn("Escribí una función.");
+        when(ejercicio.getPrompt()).thenReturn("Escribe una función.");
 
         when(modules.buscarPorCursoIdOrdenarPorPosicionAsc(cursoId)).thenReturn(List.of(modulo));
         when(videos.buscarPorModuloIdOrdenarPorPosicionAsc(moduloId)).thenReturn(List.of(one, two));
@@ -85,7 +85,7 @@ class EstudianteContenidoServiceTest {
                 .containsExactly("Clase 1", "Clase 2");
         assertThat(esquema.modules().get(0).exercises())
                 .extracting(EstudianteContenidoService.EjercicioEsquema::prompt)
-                .containsExactly("Escribí una función.");
+                .containsExactly("Escribe una función.");
     }
 
     @Test

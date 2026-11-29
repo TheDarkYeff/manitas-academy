@@ -361,7 +361,7 @@ public class AdminCursoContenidoServiceImpl implements AdminCursoContenidoServic
 
     private void requireAudiencia(ItemFormulario formulario) {
         if (formulario.paraDiscapacidad() == null) {
-            throw new IllegalArgumentException("Indicá si el video es para personas con discapacidad.");
+            throw new IllegalArgumentException("Indica si el video es para personas con discapacidad.");
         }
     }
 

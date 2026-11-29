@@ -339,7 +339,7 @@ public class AdminCursoEstructuraController extends AdminBaseController {
     }
 
     private String invalido(UUID cursoId, Model model) {
-        model.addAttribute("panelError", "Revisá los campos marcados.");
+        model.addAttribute("panelError", "Revisa los campos marcados.");
         forms(model, load(cursoId, model));
         return "admin/contenido";
     }

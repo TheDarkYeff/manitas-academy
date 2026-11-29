@@ -17,7 +17,7 @@
 
         <div class="auth-dialog-body">
 
-            <div class="auth-tabs" role="group" aria-label="Elegí el formulario">
+            <div class="auth-tabs" role="group" aria-label="Elige el formulario">
                 <button class="auth-tab" type="button" data-auth-tab="login"
                         aria-pressed="true">Entrar</button>
                 <button class="auth-tab" type="button" data-auth-tab="register"
@@ -28,9 +28,9 @@
 
                 <header class="auth-head">
                     <p class="section-kicker">Cuentas</p>
-                    <h2 id="auth-login-title">Entrá a tu cuenta</h2>
+                    <h2 id="auth-login-title">Entra a tu cuenta</h2>
                     <p class="auth-sub">
-                        Seguí tus cursos donde los dejaste, con tu progreso y tus
+                        Sigue tus cursos donde los dejaste, con tu progreso y tus
                         preferencias tal como los dejaste.
                     </p>
                 </header>
@@ -75,13 +75,13 @@
                 </form>
 
                 <p class="auth-alt">
-                    ¿Todavía no tenés cuenta?
+                    ¿Todavía no tienes cuenta?
                     <button class="auth-inline" type="button" data-auth-open="register">Creala gratis</button>
                 </p>
 
                 <p class="auth-note">
                     Tus datos se usan solo para tu cuenta.
-                    <a th:href="@{/privacidad}" target="_blank" rel="noopener">Mirá cómo los cuidamos</a>.
+                    <a th:href="@{/privacidad}" target="_blank" rel="noopener">Mira cómo los cuidamos</a>.
                 </p>
 
             </section>
@@ -91,8 +91,8 @@
 
                 <header class="auth-head">
                     <p class="section-kicker">Cuentas</p>
-                    <h2 id="auth-register-title">Creá tu cuenta</h2>
-                    <p class="auth-sub">Empezá gratis y sin tarjeta.</p>
+                    <h2 id="auth-register-title">Crea tu cuenta</h2>
+                    <p class="auth-sub">Empieza gratis y sin tarjeta.</p>
                 </header>
 
                 <div class="auth-alert auth-alert--error" data-auth-error role="alert" hidden></div>
@@ -136,15 +136,15 @@
                             </div>
                             <p class="field-hint" id="modal-password-hint" data-password-hint
                                aria-live="polite">
-                                Mínimo 8 caracteres. Mezclá letras y números.
+                                Mínimo 8 caracteres. Mezcla letras y números.
                             </p>
                             <p class="field-error" id="modal-password-error" role="alert" hidden></p>
                         </div>
 
                         <div class="field">
-                            <label for="modal-confirmPassword">Repetí la contraseña</label>
+                            <label for="modal-confirmPassword">Repite la contraseña</label>
                             <input id="modal-confirmPassword" name="confirmContrasena" type="password"
-                                   autocomplete="new-password" placeholder="Repetí la contraseña"
+                                   autocomplete="new-password" placeholder="Repite la contraseña"
                                    minlength="8" maxlength="72" required>
                             <p class="field-error" id="modal-confirmPassword-error" role="alert" hidden></p>
                         </div>
@@ -152,9 +152,9 @@
 
                     <fieldset class="field audiencia-field"
                               aria-describedby="modal-tieneDiscapacidad-hint modal-tieneDiscapacidad-error">
-                        <legend>¿Tenés discapacidad?</legend>
+                        <legend>¿Tienes discapacidad?</legend>
                         <p class="field-hint" id="modal-tieneDiscapacidad-hint">
-                            Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento.
+                            Elige qué videos ver. Es un dato sensible; se usa con tu consentimiento.
                             <a th:href="@{/privacidad}">Ver privacidad</a>.
                         </p>
                         <div class="audiencia-switch">
@@ -169,7 +169,7 @@
                             <label class="audiencia-switch__face audiencia-switch__face--si"
                                    for="modal-tieneDiscapacidad">Sí, tengo discapacidad</label>
                             <span class="audiencia-switch__knob" aria-hidden="true">
-                                <span class="audiencia-switch__empty">Elegí</span>
+                                <span class="audiencia-switch__empty">Elige</span>
                             </span>
                         </div>
                         <p class="field-error" id="modal-tieneDiscapacidad-error" role="alert" hidden></p>
@@ -194,12 +194,12 @@
                 </form>
 
                 <p class="auth-alt">
-                    ¿Ya tenés cuenta?
-                    <button class="auth-inline" type="button" data-auth-open="login">Iniciá sesión</button>
+                    ¿Ya tienes cuenta?
+                    <button class="auth-inline" type="button" data-auth-open="login">Inicia sesión</button>
                 </p>
 
                 <p class="auth-note">
-                    No pedimos tarjeta. Podés empezar por los cursos gratis.
+                    No pedimos tarjeta. Puedes empezar por los cursos gratis.
                 </p>
 
             </section>

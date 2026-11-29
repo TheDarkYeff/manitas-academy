@@ -122,7 +122,7 @@ class AdminContenidoPlantillaTest {
                 .andExpect(content().string(containsString("Saltar al contenido")))
                 .andExpect(content().string(containsString("¿A quién va dirigido este video?")))
                 .andExpect(content().string(containsString("audiencia-switch")))
-                .andExpect(content().string(containsString("Elegí")))
+                .andExpect(content().string(containsString("Elige")))
                 .andExpect(content().string(containsString("Para personas con discapacidad")))
                 .andExpect(content().string(containsString("Sin discapacidad")));
     }
@@ -169,7 +169,7 @@ class AdminContenidoPlantillaTest {
                 .andExpect(content().string(containsString("audiencia-switch")))
                 .andExpect(content().string(containsString(">Para personas con discapacidad</label>")))
                 .andExpect(content().string(containsString(">Sin discapacidad</label>")))
-                .andExpect(content().string(containsString("Elegí a quién va dirigido este video.")));
+                .andExpect(content().string(containsString("Elige a quién va dirigido este video.")));
     }
 
     private UUID tempAdmin() {

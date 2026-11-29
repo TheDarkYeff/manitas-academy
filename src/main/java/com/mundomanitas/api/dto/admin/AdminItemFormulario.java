@@ -11,15 +11,15 @@ import java.util.UUID;
 
 /** Alta de un video, material o ejercicio dentro de un módulo. */
 public record AdminItemFormulario(
-        @NotNull(message = "Elegí un módulo.") UUID moduloId,
+        @NotNull(message = "Elige un módulo.") UUID moduloId,
 
         UUID seccionId,
 
-        @NotBlank(message = "Elegí el tipo de ítem.")
+        @NotBlank(message = "Elige el tipo de ítem.")
         @Pattern(regexp = "^(VIDEO|VIDEO_LSP|MATERIAL|EJERCICIO)$", message = "El tipo de ítem no es válido.")
         String type,
 
-        @NotBlank(message = "Ingresá el título del ítem.")
+        @NotBlank(message = "Ingresa el título del ítem.")
         @Size(max = 140, message = "El título no puede superar los 140 caracteres.")
         String titulo,
 

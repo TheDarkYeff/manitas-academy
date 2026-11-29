@@ -10,17 +10,17 @@ La lógica ya está cerrada: `users.tiene_discapacidad` y `videos.para_discapaci
 
 ## Decisión
 
-Reemplazar los radios visibles por un único control deslizante con tres estados visuales: **Elegí** (inicial) y dos opciones con etiquetas explícitas (apagado / encendido). Detrás siguen existiendo dos radios nativos con `required` y valores `false`/`true`, para conservar la elección obligatoria y el envío del formulario sin JavaScript.
+Reemplazar los radios visibles por un único control deslizante con tres estados visuales: **Elige** (inicial) y dos opciones con etiquetas explícitas (apagado / encendido). Detrás siguen existiendo dos radios nativos con `required` y valores `false`/`true`, para conservar la elección obligatoria y el envío del formulario sin JavaScript.
 
-- Orden visual: la opción "sin discapacidad" a la izquierda, la de "con discapacidad" a la derecha; el knob arranca centrado con la palabra `Elegí`.
+- Orden visual: la opción "sin discapacidad" a la izquierda, la de "con discapacidad" a la derecha; el knob arranca centrado con la palabra `Elige`.
 - Al elegir la izquierda el knob va a la izquierda; al elegir la derecha, a la derecha. El lado activo usa `--accent` (#00ff00) con `--on-accent` (negro); el lado inactivo usa `--field` y `--line-strong`.
 - Sin selección, ningún lado se resalta. El foco se muestra con `--focus`: negro en modo claro y verde en modo oscuro.
-- Las etiquetas dentro del control son explícitas y responden a la pregunta del `legend`; `Elegí` aparece solo en el knob inicial. El control se ajusta en ancho y tipografía para que no se corten.
+- Las etiquetas dentro del control son explícitas y responden a la pregunta del `legend`; `Elige` aparece solo en el knob inicial. El control se ajusta en ancho y tipografía para que no se corten.
 
 ## Texto en los formularios
 
-- Estudiante (`/registro` y modal): la pregunta `¿Tenés discapacidad?` en el `legend` y una sola línea: `Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento. Ver privacidad.` El enlace apunta a `/privacidad`. Las opciones del interruptor son `Sí, tengo discapacidad` / `No tengo discapacidad`.
-- Administrador (Admin → Videos y ítem `VIDEO`): la pregunta `¿A quién va dirigido este video?` en el `legend` y una sola línea: `Elegí a quién va dirigido este video.` Las opciones del interruptor son `Para personas con discapacidad` / `Sin discapacidad`. No se repite en el formulario el texto sobre diagnósticos.
+- Estudiante (`/registro` y modal): la pregunta `¿Tienes discapacidad?` en el `legend` y una sola línea: `Elige qué videos ver. Es un dato sensible; se usa con tu consentimiento. Ver privacidad.` El enlace apunta a `/privacidad`. Las opciones del interruptor son `Sí, tengo discapacidad` / `No tengo discapacidad`.
+- Administrador (Admin → Videos y ítem `VIDEO`): la pregunta `¿A quién va dirigido este video?` en el `legend` y una sola línea: `Elige a quién va dirigido este video.` Las opciones del interruptor son `Para personas con discapacidad` / `Sin discapacidad`. No se repite en el formulario el texto sobre diagnósticos.
 
 `/privacidad` se ajusta para afirmar explícitamente que la respuesta de discapacidad sí es un dato sensible recogido con consentimiento, y que no se piden diagnósticos ni documentos médicos. Eso cierra el finding *Required 3* de la revisión anterior.
 
@@ -52,7 +52,7 @@ Reemplazar los radios visibles por un único control deslizante con tres estados
 ## Verificación
 
 - Tests focalizados: `.\mvnw.cmd -B "-Dtest=DatosExposureAndRateLimitTest,AdminCatalogServiceTest,AdminPanelFlujoTest,CursoContenidoServiceTest,LeccionProgresoServiceTest,EstudianteContenidoServiceTest" test`; después suite completa.
-- Revisión visual en `/registro`, modal de registro, `/admin/videos/nuevo` y Admin → Contenido con ítem `VIDEO`, en claro y oscuro: estado `Elegí`, selección de cada opción, foco con teclado y que las etiquetas no se corten.
+- Revisión visual en `/registro`, modal de registro, `/admin/videos/nuevo` y Admin → Contenido con ítem `VIDEO`, en claro y oscuro: estado `Elige`, selección de cada opción, foco con teclado y que las etiquetas no se corten.
 - Confirmar que un POST de admin sin `paraDiscapacidad` sigue siendo rechazado por el servidor.
 
 ## Aprobación

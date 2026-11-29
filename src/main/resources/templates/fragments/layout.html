@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#FFFFFF">
     <meta name="description"
-          content="Cursos de tecnología en Lengua de Señas Peruana, con intérprete y subtítulos en cada clase. Empezá gratis y avanzá a tu ritmo.">
+          content="Cursos de tecnología en Lengua de Señas Peruana, con intérprete y subtítulos en cada clase. Empieza gratis y avanza a tu ritmo.">
     <title th:text="${title} + ' · Mundo Manitas'">Mundo Manitas</title>
     <link rel="icon" type="image/png" th:href="@{/img/brand/favicon.png}">
     <script th:src="@{/js/theme.js}"></script>
@@ -51,7 +51,7 @@
                 <span class="sr-only">Buscar cursos</span>
             </label>
             <input class="nav-search-input" id="buscador" name="q" type="search"
-                   placeholder="¿Qué querés aprender?" th:value="${query}"
+                   placeholder="¿Qué quieres aprender?" th:value="${query}"
                    autocomplete="off">
             <button class="nav-search-btn" type="submit" aria-label="Buscar cursos">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -117,7 +117,7 @@
         </div>
 
         <nav class="footer-col" aria-labelledby="pie-aprender">
-            <h2 id="pie-aprender">Aprendé</h2>
+            <h2 id="pie-aprender">Aprende</h2>
             <ul>
                 <li><a th:href="@{/cursos}">Catálogo</a></li>
                 <li><a th:href="@{/cursos/python-desde-cero}">Python</a></li>
@@ -145,7 +145,7 @@
                     <a th:href="@{/} + '?login'" data-auth-open="login">Iniciar sesión</a>
                 </li>
                 <li th:if="${usuarioActual != null}">
-                    <a href="mailto:hola@mundomanitas.com">Escribinos</a>
+                    <a href="mailto:hola@mundomanitas.com">Escríbenos</a>
                 </li>
             </ul>
         </nav>

@@ -21,7 +21,7 @@
                         <div class="admin-field">
                             <label for="video-curso">Curso</label>
                             <select id="video-curso" name="curso" data-course-select>
-                                <option value="">Elegí un curso</option>
+                                <option value="">Elige un curso</option>
                                 <option th:each="o : ${cursoOptions}" th:value="${o.id()}" th:text="${o.label()}"></option>
                             </select>
                         </div>
@@ -30,7 +30,7 @@
                             <select id="video-modulo" th:field="*{moduloId}" data-module-select required
                                     th:attr="aria-invalid=${#fields.hasErrors('moduloId')} ? 'true' : null,
                                              aria-describedby=${#fields.hasErrors('moduloId')} ? 'error-video-modulo' : null">
-                                <option value="">Elegí un módulo</option>
+                                <option value="">Elige un módulo</option>
                                 <option th:each="o : ${options}" th:value="${o.id()}" th:text="${o.nombre()}"
                                         th:attr="data-curso=${o.cursoId()}, data-nombre=${o.nombre()}, data-label=${o.label()}"></option>
                             </select>
@@ -62,7 +62,7 @@
                     </div>
                     <fieldset class="admin-field admin-span-2 audiencia-field" aria-describedby="hint-video-audiencia error-video-audiencia">
                         <legend>¿A quién va dirigido este video?</legend>
-                        <small id="hint-video-audiencia" class="admin-hint">Elegí a quién va dirigido este video.</small>
+                        <small id="hint-video-audiencia" class="admin-hint">Elige a quién va dirigido este video.</small>
                         <div class="audiencia-switch">
                             <input id="video-audiencia-no" class="audiencia-switch__input"
                                    type="radio" th:field="*{paraDiscapacidad}" value="false"
@@ -79,7 +79,7 @@
                             <label class="audiencia-switch__face audiencia-switch__face--si"
                                    for="video-audiencia-si">Para personas con discapacidad</label>
                             <span class="audiencia-switch__knob" aria-hidden="true">
-                                <span class="audiencia-switch__empty">Elegí</span>
+                                <span class="audiencia-switch__empty">Elige</span>
                             </span>
                         </div>
                         <small id="error-video-audiencia" class="admin-error"

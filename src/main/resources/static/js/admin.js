@@ -70,7 +70,7 @@
     for (const input of document.querySelectorAll(".admin-file-input")) {
         const drop = input.closest(".admin-file-drop");
         const name = drop?.querySelector("[data-file-name]");
-        const hint = name?.textContent?.trim() || "Elegí un archivo";
+        const hint = name?.textContent?.trim() || "Elige un archivo";
 
         const sync = () => {
             if (!name) return;

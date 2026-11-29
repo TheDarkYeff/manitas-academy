@@ -76,7 +76,7 @@ Expected: fallo de compilación por `setTieneDiscapacidad` / `isTieneDiscapacida
 
 `Usuario`: campo `@Column(name = "tiene_discapacidad", nullable = false) private boolean tieneDiscapacidad;` con getter `isTieneDiscapacidad()` y método `changeTieneDiscapacidad(boolean)`.
 
-`RegistroFormulario`: sacar `quiereLsp` y sus accessorios; agregar `Boolean tieneDiscapacidad` con `@NotNull(message = "Indicá si tenés discapacidad.")` y getter/setter.
+`RegistroFormulario`: sacar `quiereLsp` y sus accessorios; agregar `Boolean tieneDiscapacidad` con `@NotNull(message = "Indica si tienes discapacidad.")` y getter/setter.
 
 `AuthServiceImpl`: en `registro(...)`, `usuario.changeTieneDiscapacidad(Boolean.TRUE.equals(formulario.getTieneDiscapacidad()))` y `usuario.changeUsaLsp(usuario.isTieneDiscapacidad())`.
 
@@ -103,11 +103,11 @@ git commit -m "feat: guardar la discapacidad declarada al crear la cuenta"
 
 **Interfaces:**
 - Consumes: `tieneDiscapacidad` del formulario (Tarea 1).
-- Produces: POST `/registro` con `tieneDiscapacidad=true|false`; mensaje `Indicá si tenés discapacidad.`; radios `name="tieneDiscapacidad"`.
+- Produces: POST `/registro` con `tieneDiscapacidad=true|false`; mensaje `Indica si tienes discapacidad.`; radios `name="tieneDiscapacidad"`.
 
 - [ ] **Step 1: Write the failing test**
 
-En `InputValidationTest`, agregar `missingDiscapacidadShowsError` usando el helper `registro(...)` sin el parámetro nuevo y afirmar que el HTML contiene `Indicá si tenés discapacidad.` y que el view es `auth/register`. Agregar `discapacidadRendersRadios` sobre `GET /registro` afirmando que el HTML contiene `name="tieneDiscapacidad"` y `Sí, tengo discapacidad`.
+En `InputValidationTest`, agregar `missingDiscapacidadShowsError` usando el helper `registro(...)` sin el parámetro nuevo y afirmar que el HTML contiene `Indica si tienes discapacidad.` y que el view es `auth/register`. Agregar `discapacidadRendersRadios` sobre `GET /registro` afirmando que el HTML contiene `name="tieneDiscapacidad"` y `Sí, tengo discapacidad`.
 
 En `SoftwareFlujoTest`, agregar `signUpConDiscapacidad` que llame a un helper `signUp(email, boolean tieneDiscapacidad)` con `.param("tieneDiscapacidad", "true")` y afirme que existe el usuario con `isTieneDiscapacidad()` en `true`.
 
@@ -170,7 +170,7 @@ Crear V21 con `alter table videos add column para_discapacidad boolean not null 
 
 `Video`: campo `@Column(name = "para_discapacidad", nullable = false) private boolean paraDiscapacidad;`, constructor y `update(...)` con el nuevo argumento, getter `isParaDiscapacidad()`. Actualizar todas las llamadas existentes a `new Video(...)` y `video.update(...)` en `main` y `test` pasando `false` donde no se indique lo contrario.
 
-`AdminVideoFormulario`: agregar `Boolean paraDiscapacidad` con `@NotNull(message = "Indicá si el video es para personas con discapacidad.")`; actualizar los `new AdminVideoFormulario(...)` existentes con `false` y todos los POST a `/admin/videos` y `/admin/videos/{id}` en tests para enviar `.param("paraDiscapacidad", "true|false")`.
+`AdminVideoFormulario`: agregar `Boolean paraDiscapacidad` con `@NotNull(message = "Indica si el video es para personas con discapacidad.")`; actualizar los `new AdminVideoFormulario(...)` existentes con `false` y todos los POST a `/admin/videos` y `/admin/videos/{id}` en tests para enviar `.param("paraDiscapacidad", "true|false")`.
 
 `AdminCatalogServiceImpl`: pasar `Boolean.TRUE.equals(formulario.paraDiscapacidad())` en `createVideo`/`updateVideo` y devolver el valor en `videoFormulario`.
 
@@ -203,7 +203,7 @@ git commit -m "feat: elegir la audiencia al crear videos desde administración"
 - [ ] **Step 1: Write the failing test**
 
 En `AdminCursoContenidoServiceTest`:
-- `requiresAudienciaEnItemVideo`: `new AdminItemFormulario(..., "VIDEO", ..., false, null)` debe lanzar `IllegalArgumentException` con `Indicá si el video es para personas con discapacidad.`
+- `requiresAudienciaEnItemVideo`: `new AdminItemFormulario(..., "VIDEO", ..., false, null)` debe lanzar `IllegalArgumentException` con `Indica si el video es para personas con discapacidad.`
 - `createItemVideoConAudiencia`: con `true`, capturar el `Video` guardado y afirmar `isParaDiscapacidad()`.
 - `updateItemVideoConservaAudiencia`: cambiar el flag a `false` y afirmarlo en el video capturado.
 
@@ -214,7 +214,7 @@ Expected: fallo de compilación por el nuevo componente del record.
 
 - [ ] **Step 3: Implementar el campo condicional**
 
-`AdminItemFormulario`: agregar `Boolean paraDiscapacidad` al final del record. En `AdminCursoContenidoServiceImpl`, `createItem` y `updateItem` exigen el valor cuando `"VIDEO".equals(type)` y lanzan `IllegalArgumentException("Indicá si el video es para personas con discapacidad.")` si está vacío; los demás tipos lo ignoran. Actualizar los constructores existentes en tests con `false` para ítems `VIDEO` y `null` para los demás, y los POST a `/admin/contenido` con tipo `VIDEO` para enviar `.param("paraDiscapacidad", "true|false")`.
+`AdminItemFormulario`: agregar `Boolean paraDiscapacidad` al final del record. En `AdminCursoContenidoServiceImpl`, `createItem` y `updateItem` exigen el valor cuando `"VIDEO".equals(type)` y lanzan `IllegalArgumentException("Indica si el video es para personas con discapacidad.")` si está vacío; los demás tipos lo ignoran. Actualizar los constructores existentes en tests con `false` para ítems `VIDEO` y `null` para los demás, y los POST a `/admin/contenido` con tipo `VIDEO` para enviar `.param("paraDiscapacidad", "true|false")`.
 
 `AdminCursoContenidoServiceImpl.createItem/updateItem`: pasar `Boolean.TRUE.equals(formulario.paraDiscapacidad())` al constructor y a `update(...)` de `Video` en la rama `VIDEO`; no tocar la rama `VIDEO_LSP`.
 
@@ -329,7 +329,7 @@ git commit -m "fix: bloquear la reproducción de videos de otra audiencia"
 
 - [ ] **Step 1: Write the failing test**
 
-En `DatosExposureAndRateLimitTest`, `privacidadMencionaDiscapacidad`: `GET /privacidad` devuelve HTML que contiene `si tenés discapacidad` y no contiene `No pedimos datos de salud ni información sensible`.
+En `DatosExposureAndRateLimitTest`, `privacidadMencionaDiscapacidad`: `GET /privacidad` devuelve HTML que contiene `si tienes discapacidad` y no contiene `No pedimos datos de salud ni información sensible`.
 
 - [ ] **Step 2: Run test to verify it fails**
 
@@ -338,7 +338,7 @@ Expected: FAIL por el texto actual.
 
 - [ ] **Step 3: Actualizar los textos**
 
-`accesibilidad.html`: reemplazar «No guardamos datos médicos ni discapacidades» por «Guardamos solo si tenés discapacidad, para mostrarte los videos correspondientes; no guardamos ningún detalle médico».
+`accesibilidad.html`: reemplazar «No guardamos datos médicos ni discapacidades» por «Guardamos solo si tienes discapacidad, para mostrarte los videos correspondientes; no guardamos ningún detalle médico».
 
 `privacidad.html`: agregar a «Qué datos pedimos» el bit de discapacidad declarado al registrarse; reemplazar el párrafo «No pedimos datos de salud ni información sensible» por uno que explique que no se pide diagnóstico ni documentos, solo esa respuesta; agregar la finalidad de elegir videos.
 

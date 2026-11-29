@@ -24,7 +24,7 @@
             <section class="panel-card admin-card admin-structure" id="temario" aria-labelledby="temario-titulo">
                 <div class="admin-structure-head">
                     <h2 id="temario-titulo">Temario</h2>
-                    <p>Ordená secciones y clases.</p>
+                    <p>Ordena secciones y clases.</p>
                 </div>
 
                 <article class="admin-module" th:each="modulo, i : ${esquema.modules()}"
@@ -136,7 +136,7 @@
 
             <section class="panel-card admin-card admin-structure" aria-labelledby="altas-titulo">
                 <h2 id="altas-titulo">Cargar contenido</h2>
-                <p class="admin-muted">Agregá secciones, clases y documentos.</p>
+                <p class="admin-muted">Agrega secciones, clases y documentos.</p>
 
                 <details class="admin-inline-form">
                     <summary>Nueva sección</summary>
@@ -149,7 +149,7 @@
                                 <select id="seccion-modulo" th:field="*{moduloId}" required
                                         th:attr="aria-invalid=${#fields.hasErrors('moduloId')} ? 'true' : null,
                                                  aria-describedby=${#fields.hasErrors('moduloId')} ? 'error-seccion-modulo' : null">
-                                    <option value="">Elegí un módulo</option>
+                                    <option value="">Elige un módulo</option>
                                     <option th:each="o : ${moduloOptions}" th:value="${o.id()}" th:text="${o.label()}"></option>
                                 </select>
                                 <small id="error-seccion-modulo" class="admin-error" th:if="${#fields.hasErrors('moduloId')}" th:errors="*{moduloId}"></small>
@@ -187,7 +187,7 @@
                                 <select id="item-modulo" th:field="*{moduloId}" required
                                         th:attr="aria-invalid=${#fields.hasErrors('moduloId')} ? 'true' : null,
                                                  aria-describedby=${#fields.hasErrors('moduloId')} ? 'error-item-modulo' : null">
-                                    <option value="">Elegí un módulo</option>
+                                    <option value="">Elige un módulo</option>
                                     <option th:each="o : ${moduloOptions}" th:value="${o.id()}" th:text="${o.label()}"></option>
                                 </select>
                                 <small id="error-item-modulo" class="admin-error" th:if="${#fields.hasErrors('moduloId')}" th:errors="*{moduloId}"></small>
@@ -233,7 +233,7 @@
                                       data-item-audiencia th:hidden="*{type} != 'VIDEO'"
                                       aria-describedby="hint-item-audiencia error-item-audiencia">
                                 <legend>¿A quién va dirigido este video?</legend>
-                                <small id="hint-item-audiencia" class="admin-hint">Elegí a quién va dirigido este video.</small>
+                                <small id="hint-item-audiencia" class="admin-hint">Elige a quién va dirigido este video.</small>
                                 <div class="audiencia-switch">
                                     <input id="item-audiencia-no" class="audiencia-switch__input"
                                            type="radio" th:field="*{paraDiscapacidad}" value="false"
@@ -248,7 +248,7 @@
                                     <label class="audiencia-switch__face audiencia-switch__face--si"
                                            for="item-audiencia-si">Para personas con discapacidad</label>
                                     <span class="audiencia-switch__knob" aria-hidden="true">
-                                        <span class="audiencia-switch__empty">Elegí</span>
+                                        <span class="audiencia-switch__empty">Elige</span>
                                     </span>
                                 </div>
                                 <small id="error-item-audiencia" class="admin-error"
@@ -259,7 +259,7 @@
                                 <label for="item-url">Enlace</label>
                                 <input id="item-url" type="url" th:field="*{url}" maxlength="300"
                                        placeholder="https://ejemplo.org/guia">
-                                <small class="admin-hint">Solo para materiales. Usá https.</small>
+                                <small class="admin-hint">Solo para materiales. Usa https.</small>
                                 <small class="admin-error" th:if="${#fields.hasErrors('url')}" th:errors="*{url}"></small>
                             </div>
                             <div class="admin-field">
@@ -291,7 +291,7 @@
                                 <select id="documento-modulo" th:field="*{moduloId}" required
                                         th:attr="aria-invalid=${#fields.hasErrors('moduloId')} ? 'true' : null,
                                                  aria-describedby=${#fields.hasErrors('moduloId')} ? 'error-documento-modulo' : null">
-                                    <option value="">Elegí un módulo</option>
+                                    <option value="">Elige un módulo</option>
                                     <option th:each="o : ${moduloOptions}" th:value="${o.id()}" th:text="${o.label()}"></option>
                                 </select>
                                 <small id="error-documento-modulo" class="admin-error" th:if="${#fields.hasErrors('moduloId')}" th:errors="*{moduloId}"></small>

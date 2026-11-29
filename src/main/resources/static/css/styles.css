@@ -2691,7 +2691,7 @@ html[data-theme="dark"] .field select {
     gap: .45rem 1.2rem;
 }
 
-/* Interruptor de audiencia: Elegí / etiquetas explícitas, sin opción preseleccionada. */
+/* Interruptor de audiencia: Elige / etiquetas explícitas, sin opción preseleccionada. */
 .audiencia-field {
     gap: .55rem;
 }

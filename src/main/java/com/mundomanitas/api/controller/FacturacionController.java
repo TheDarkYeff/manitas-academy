@@ -139,7 +139,7 @@ public class FacturacionController {
                     "panelOk", "Estamos confirmando tu pago. El plan se activa apenas llegue la confirmación.");
         } catch (RuntimeException exception) {
             redirect.addFlashAttribute(
-                    "panelError", "No pudimos confirmar el pago con Stripe. Revisá el historial.");
+                    "panelError", "No pudimos confirmar el pago con Stripe. Revisa el historial.");
         }
         return "redirect:/panel/facturacion";
     }

@@ -60,7 +60,7 @@
             }
         }
         if (data && data.event === "onStateChange" && data.info === 0) {
-            hint.textContent = "El video terminó. Si lo viste, marcá la clase como vista.";
+            hint.textContent = "El video terminó. Si lo viste, marca la clase como vista.";
         }
     });
 })();
@@ -98,7 +98,7 @@
             say("Documento listo para leer.");
         })
         .catch(() => {
-            say("No se pudo abrir el documento. Probá descargarlo.");
+            say("No se pudo abrir el documento. Prueba descargarlo.");
         });
 
     window.addEventListener("pagehide", () => {

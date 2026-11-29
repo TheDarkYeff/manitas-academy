@@ -476,7 +476,7 @@ public class AdminCatalogServiceImpl implements AdminCatalogService {
 
     private String requireText(String value, String field) {
         String clean = StringUtils.trimToNull(value);
-        checkArgument(clean != null, "Ingresá el " + field + ".");
+        checkArgument(clean != null, "Ingresa el " + field + ".");
         return clean;
     }
 

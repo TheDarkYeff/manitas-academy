@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Reemplazar los radios extensos de audiencia por un interruptor compacto con estados visuales `Elegí` / `No` / `Sí` en registro, modal y formularios de administración, sin cambiar la lógica de filtrado de videos.
+**Goal:** Reemplazar los radios extensos de audiencia por un interruptor compacto con estados visuales `Elige` / `No` / `Sí` en registro, modal y formularios de administración, sin cambiar la lógica de filtrado de videos.
 
 **Architecture:** Se mantiene un `fieldset` con dos radios nativos `required` (valores `false` y `true`) y se ocultan visualmente detrás de un componente CSS reutilizable `.audiencia-switch`. El estado neutro se detecta con `:has(input:checked)`, así que ninguna opción queda preseleccionada y la validación existente (`@NotNull` / mensaje de servicio) sigue siendo la autoridad. Los tokens de la paleta (`--field`, `--line-strong`, `--accent`, `--on-accent`, `--focus`) garantizan contraste en claro, oscuro y panel admin.
 
@@ -14,9 +14,9 @@
 
 - No cambiar servicios, repositorios, DTOs, migraciones ni reglas de filtrado por audiencia.
 - No cambiar `uses_lsp` ni el flujo de progreso.
-- Los únicos textos visibles dentro del control son `No`, `Elegí` y `Sí`.
-- Texto exacto del hint de estudiante: `Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento. Ver privacidad.` (`Ver privacidad` enlaza a `/privacidad`).
-- Texto exacto del hint de administrador: `Elegí a quién va dirigido este video.`
+- Los únicos textos visibles dentro del control son `No`, `Elige` y `Sí`.
+- Texto exacto del hint de estudiante: `Elige qué videos ver. Es un dato sensible; se usa con tu consentimiento. Ver privacidad.` (`Ver privacidad` enlaza a `/privacidad`).
+- Texto exacto del hint de administrador: `Elige a quién va dirigido este video.`
 - El estado inicial debe ser inválido: sin `Sí` o `No`, el formulario muestra el error correspondiente.
 - Contraste: lado activo con `var(--accent)` (#00ff00) y texto `var(--on-accent)` (negro); nunca verde sobre blanco. Foco con `var(--focus)`.
 - No hacer `merge`, PR ni `push` a `origin/main` salvo pedido explícito.
@@ -25,9 +25,9 @@
 
 ## Review Focus
 
-- Registro enviado sin elegir audiencia → debe mostrar `Indicá si tenés discapacidad.` y no crear cuenta; test `InputValidationTest.missingDiscapacidadShowsError`, Task 2.
-- Admin → Videos enviado sin `paraDiscapacidad` → debe volver al formulario con `Indicá si el video es para personas con discapacidad.` y no llamar a `createVideo`; test `AdminPanelFlujoTest.createVideoSinAudienciaEsRechazado`, Task 3.
-- Estado inicial sin preselección → debe verse `Elegí` centrado y ningún lado resaltado; tests `discapacidadRendersAudienciaSwitch` y `rendersPage` con `audiencia-switch` + `Elegí`, Tasks 2 y 3.
+- Registro enviado sin elegir audiencia → debe mostrar `Indica si tienes discapacidad.` y no crear cuenta; test `InputValidationTest.missingDiscapacidadShowsError`, Task 2.
+- Admin → Videos enviado sin `paraDiscapacidad` → debe volver al formulario con `Indica si el video es para personas con discapacidad.` y no llamar a `createVideo`; test `AdminPanelFlujoTest.createVideoSinAudienciaEsRechazado`, Task 3.
+- Estado inicial sin preselección → debe verse `Elige` centrado y ningún lado resaltado; tests `discapacidadRendersAudienciaSwitch` y `rendersPage` con `audiencia-switch` + `Elige`, Tasks 2 y 3.
 - Envío explícito de `false` y `true` → debe llegar intacto al servidor; tests existentes `SoftwareFlujoTest.signUp` y `AdminPanelFlujoTest.createVideoConAudiencia`, Tasks 2 y 3.
 - Contraste y foco en claro/oscuro → knob activo verde con texto negro y `:focus-visible` con `--focus`; test `AudienciaSwitchCssTest`, Task 2, más revisión visual en Task 5.
 
@@ -83,7 +83,7 @@ Expected: `git status --short` queda vacío.
 - Create: `src/test/java/com/mundomanitas/api/config/AudienciaSwitchCssTest.java`
 
 **Interfaces:**
-- Consumes: estados `Elegí` / `No` / `Sí` y textos exactos del spec.
+- Consumes: estados `Elige` / `No` / `Sí` y textos exactos del spec.
 - Produces: clases `.audiencia-switch`, `.audiencia-switch__input`, `.audiencia-switch__face`, `.audiencia-switch__face--no`, `.audiencia-switch__face--si`, `.audiencia-switch__knob`, `.audiencia-switch__empty`; ids `tieneDiscapacidad-no` / `tieneDiscapacidad-si` y `modal-tieneDiscapacidad-no` / `modal-tieneDiscapacidad`; valores `false` / `true`.
 
 - [ ] **Step 1: Escribir los tests que fallan**
@@ -97,8 +97,8 @@ assertThat(html)
         .contains(">No</label>")
         .contains("audiencia-switch__face--si")
         .contains(">Sí</label>")
-        .contains(">Elegí<")
-        .contains("Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento.")
+        .contains(">Elige<")
+        .contains("Elige qué videos ver. Es un dato sensible; se usa con tu consentimiento.")
         .doesNotContain("Sí, tengo discapacidad")
         .doesNotContain("No tengo discapacidad");
 ```
@@ -109,7 +109,7 @@ En `LoginModalOnlyTest.homeWithFlagRendersDialog`, agregar aserciones sobre el H
 .andExpect(content().string(containsString("id=\"modal-tieneDiscapacidad\"")))
 .andExpect(content().string(containsString("id=\"modal-tieneDiscapacidad-no\"")))
 .andExpect(content().string(containsString("audiencia-switch")))
-.andExpect(content().string(containsString(">Elegí<")));
+.andExpect(content().string(containsString(">Elige<")));
 ```
 
 Crear `AudienciaSwitchCssTest` con un test `cssUsaTokensDeContrasteYFoco` que lea `classpath:static/css/styles.css` y afirme que el bloque `.audiencia-switch__knob` contiene `var(--accent)` y `var(--on-accent)`, y que `.audiencia-switch__input:focus-visible + .audiencia-switch__face` contiene `var(--focus)`.
@@ -141,7 +141,7 @@ Usar este esqueleto, conservando `th:field="*{tieneDiscapacidad}"`, `required`, 
           aria-describedby="tieneDiscapacidad-hint tieneDiscapacidad-error">
     <legend>Videos que vas a ver</legend>
     <p class="field-hint" id="tieneDiscapacidad-hint">
-        Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento.
+        Elige qué videos ver. Es un dato sensible; se usa con tu consentimiento.
         <a th:href="@{/privacidad}">Ver privacidad</a>.
     </p>
     <div class="audiencia-switch">
@@ -154,7 +154,7 @@ Usar este esqueleto, conservando `th:field="*{tieneDiscapacidad}"`, `required`, 
         <label class="audiencia-switch__face audiencia-switch__face--si"
                for="tieneDiscapacidad-si">Sí</label>
         <span class="audiencia-switch__knob" aria-hidden="true">
-            <span class="audiencia-switch__empty">Elegí</span>
+            <span class="audiencia-switch__empty">Elige</span>
         </span>
     </div>
     <p class="field-error" id="tieneDiscapacidad-error"
@@ -163,11 +163,11 @@ Usar este esqueleto, conservando `th:field="*{tieneDiscapacidad}"`, `required`, 
 </fieldset>
 ```
 
-Además acortar el `auth-sub` de la línea 19-22 a `Empezá gratis y sin tarjeta.`.
+Además acortar el `auth-sub` de la línea 19-22 a `Empieza gratis y sin tarjeta.`.
 
 - [ ] **Step 5: Reemplazar el fieldset de `auth-dialog.html`**
 
-Mismo esqueleto con `name="tieneDiscapacidad"` en vez de `th:field`, ids `modal-tieneDiscapacidad-no` y `modal-tieneDiscapacidad` (el id actual del radio `true`, que `auth-modal.js:34` usa para errores), hints/errores `modal-tieneDiscapacidad-hint` / `modal-tieneDiscapacidad-error`, y `aria-describedby` equivalente. No cambiar `auth-modal.js` ni su `fieldNames`. Acortar también el `auth-sub` del modal a `Empezá gratis y sin tarjeta.`.
+Mismo esqueleto con `name="tieneDiscapacidad"` en vez de `th:field`, ids `modal-tieneDiscapacidad-no` y `modal-tieneDiscapacidad` (el id actual del radio `true`, que `auth-modal.js:34` usa para errores), hints/errores `modal-tieneDiscapacidad-hint` / `modal-tieneDiscapacidad-error`, y `aria-describedby` equivalente. No cambiar `auth-modal.js` ni su `fieldNames`. Acortar también el `auth-sub` del modal a `Empieza gratis y sin tarjeta.`.
 
 - [ ] **Step 6: Ejecutar los tests focalizados**
 
@@ -201,13 +201,13 @@ En `AdminContenidoPlantillaTest.rendersPage`, agregar:
 ```java
 .andExpect(content().string(containsString("Audiencia del video")))
 .andExpect(content().string(containsString("audiencia-switch")))
-.andExpect(content().string(containsString("Elegí")))
+.andExpect(content().string(containsString("Elige")))
 .andExpect(content().string(not(containsString("Sin discapacidad"))));
 ```
 
-En `AdminPanelFlujoTest`, ampliar la comprobación de `GET /admin/videos/nuevo` con `content().string(containsString("audiencia-switch"))` y `content().string(containsString("Elegí a quién va dirigido este video."))` (usa `MockMvcResultMatchers.content`).
+En `AdminPanelFlujoTest`, ampliar la comprobación de `GET /admin/videos/nuevo` con `content().string(containsString("audiencia-switch"))` y `content().string(containsString("Elige a quién va dirigido este video."))` (usa `MockMvcResultMatchers.content`).
 
-Crear `createVideoSinAudienciaEsRechazado` en `AdminPanelFlujoTest`: mismo POST de `createVideoConAudiencia` pero sin `.param("paraDiscapacidad", ...)`, esperando `view().name("admin/video-form")`, contenido con `Indicá si el video es para personas con discapacidad.` y `verify(catalog, never()).createVideo(any(AdminVideoFormulario.class), eq(actor))`.
+Crear `createVideoSinAudienciaEsRechazado` en `AdminPanelFlujoTest`: mismo POST de `createVideoConAudiencia` pero sin `.param("paraDiscapacidad", ...)`, esperando `view().name("admin/video-form")`, contenido con `Indica si el video es para personas con discapacidad.` y `verify(catalog, never()).createVideo(any(AdminVideoFormulario.class), eq(actor))`.
 
 - [ ] **Step 2: Ejecutar y confirmar que fallan**
 
@@ -217,7 +217,7 @@ Expected: FAIL; los fieldsets siguen con radios largos y el POST sin audiencia h
 
 - [ ] **Step 3: Reemplazar el fieldset de `video-form.html`**
 
-Usar `fieldset class="admin-field admin-span-2 audiencia-field"` con `legend` `Audiencia del video`, `<small id="hint-video-audiencia" class="admin-hint">Elegí a quién va dirigido este video.</small>`, radios `th:field="*{paraDiscapacidad}"` con `value="false"` / `value="true"` y `required`, caras `No` / `Sí`, knob con `Elegí`, y `<small id="error-video-audiencia" class="admin-error" th:if="..." th:errors="*{paraDiscapacidad}">`. Conservar `aria-invalid` y `aria-describedby` actuales. No tocar DTO ni servicio: `@NotNull` en `AdminVideoFormulario` ya produce el mensaje esperado.
+Usar `fieldset class="admin-field admin-span-2 audiencia-field"` con `legend` `Audiencia del video`, `<small id="hint-video-audiencia" class="admin-hint">Elige a quién va dirigido este video.</small>`, radios `th:field="*{paraDiscapacidad}"` con `value="false"` / `value="true"` y `required`, caras `No` / `Sí`, knob con `Elige`, y `<small id="error-video-audiencia" class="admin-error" th:if="..." th:errors="*{paraDiscapacidad}">`. Conservar `aria-invalid` y `aria-describedby` actuales. No tocar DTO ni servicio: `@NotNull` en `AdminVideoFormulario` ya produce el mensaje esperado.
 
 - [ ] **Step 4: Reemplazar el fieldset de `contenido.html`**
 
@@ -251,7 +251,7 @@ git commit -m "feat: interruptor de audiencia en formularios de admin"
 En `privacidadMencionaDiscapacidad`, reemplazar las aserciones por:
 
 ```java
-assertThat(html).contains("si tenés discapacidad");
+assertThat(html).contains("si tienes discapacidad");
 assertThat(html).contains("dato sensible que recogemos con tu consentimiento");
 assertThat(html).contains("No pedimos diagnósticos ni documentos médicos");
 assertThat(html).doesNotContain("No pedimos diagnósticos, documentos médicos ni información sensible");
@@ -269,7 +269,7 @@ Reemplazar el `<p>` de las líneas 78-83 por:
 
 ```html
 <p>
-    Tu respuesta sobre si tenés discapacidad es un dato sensible que recogemos
+    Tu respuesta sobre si tienes discapacidad es un dato sensible que recogemos
     con tu consentimiento al crear la cuenta y usamos solo para mostrarte los
     videos de tu audiencia. No pedimos diagnósticos ni documentos médicos.
 </p>
@@ -317,7 +317,7 @@ Run: use el procedimiento ya conocido con `DATABASE_URL=jdbc:postgresql://localh
 
 Expected en `http://localhost:8080/`:
 
-- `/registro`: `Elegí` centrado, sin resaltado; clic en `No` desliza a la izquierda; clic en `Sí` desliza a la derecha con texto negro sobre verde; enviar sin elegir muestra `Indicá si tenés discapacidad.`
+- `/registro`: `Elige` centrado, sin resaltado; clic en `No` desliza a la izquierda; clic en `Sí` desliza a la derecha con texto negro sobre verde; enviar sin elegir muestra `Indica si tienes discapacidad.`
 - Modal de registro (portada con `?login`): mismo comportamiento y mismos ids.
 - `/admin/videos/nuevo`: mismo control y error al guardar sin audiencia.
 - Admin → Contenido con ítem `VIDEO`: mismo control, oculto al cambiar el tipo a `MATERIAL`.

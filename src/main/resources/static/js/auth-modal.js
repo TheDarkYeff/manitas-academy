@@ -147,7 +147,7 @@
             return;
         }
 
-        showAlert(form, "El correo o la contraseña no coinciden. Revisalos y probá de nuevo.");
+        showAlert(form, "El correo o la contraseña no coinciden. Revísalos y prueba de nuevo.");
         form.querySelector("input[name='username']")?.focus();
     };
 
@@ -176,7 +176,7 @@
         if (username) username.value = email;
         showAlert(
             loginForm,
-            "Tu cuenta quedó creada. Escribí tu contraseña para entrar.",
+            "Tu cuenta quedó creada. Escribe tu contraseña para entrar.",
         );
     };
 
@@ -196,7 +196,7 @@
         const text = await response.text();
 
         if (!response.ok) {
-            showAlert(form, "No pudimos crear tu cuenta ahora. Probá de nuevo en un momento.");
+            showAlert(form, "No pudimos crear tu cuenta ahora. Prueba de nuevo en un momento.");
             return;
         }
 
@@ -253,10 +253,10 @@
     if (params.has("login") || params.has("registro")) {
         open(params.has("registro") ? "register" : "login");
         if (params.has("error")) {
-            showAlert(loginForm, "El correo o la contraseña no coinciden. Revisalos y probá de nuevo.");
+            showAlert(loginForm, "El correo o la contraseña no coinciden. Revísalos y prueba de nuevo.");
         }
         if (params.has("reset")) {
-            showAlert(loginForm, "Tu contraseña se actualizó. Ya podés entrar.");
+            showAlert(loginForm, "Tu contraseña se actualizó. Ya puedes entrar.");
         }
         window.history.replaceState({}, "", window.location.pathname);
     }
@@ -293,7 +293,7 @@
         try {
             await sendLogin(loginForm);
         } catch {
-            showAlert(loginForm, "No pudimos conectar. Revisá tu conexión y probá de nuevo.");
+            showAlert(loginForm, "No pudimos conectar. Revisa tu conexión y prueba de nuevo.");
         } finally {
             setBusy(loginForm, false);
         }
@@ -307,7 +307,7 @@
         try {
             await sendRegister(registerForm);
         } catch {
-            showAlert(registerForm, "No pudimos conectar. Revisá tu conexión y probá de nuevo.");
+            showAlert(registerForm, "No pudimos conectar. Revisa tu conexión y prueba de nuevo.");
         } finally {
             setBusy(registerForm, false);
         }

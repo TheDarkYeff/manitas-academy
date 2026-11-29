@@ -17,7 +17,7 @@
                 <div>
                     <p class="panel-eyebrow">Tu experiencia</p>
                     <h1>Accesibilidad</h1>
-                    <p>Elegí cómo ver las clases.</p>
+                    <p>Elige cómo ver las clases.</p>
                 </div>
             </div>
 
@@ -38,7 +38,7 @@
                                 Quiero contenido en Lengua de Señas
                             </label>
                             <p class="field-hint">
-                                Activá esta opción si preferís las clases con intérprete en LSP.
+                                Activa esta opción si prefieres las clases con intérprete en LSP.
                             </p>
                         </div>
 
@@ -48,7 +48,7 @@
                                    th:field="*{signLanguageVariant}" maxlength="60"
                                    placeholder="Por ejemplo, Lengua de Señas Peruana">
                             <p class="field-error" th:if="${#fields.hasErrors('signLanguageVariant')}"
-                               th:errors="*{signLanguageVariant}">Revisá este dato.</p>
+                               th:errors="*{signLanguageVariant}">Revisa este dato.</p>
                         </div>
 
                         <div class="field field--check">
@@ -70,7 +70,7 @@
                                 </option>
                             </select>
                             <p class="field-error" th:if="${#fields.hasErrors('captionSize')}"
-                               th:errors="*{captionSize}">Revisá este dato.</p>
+                               th:errors="*{captionSize}">Revisa este dato.</p>
                         </div>
 
                         <div class="field">
@@ -81,7 +81,7 @@
                                         th:text="${speed + '×'}">1×</option>
                             </select>
                             <p class="field-error" th:if="${#fields.hasErrors('reproduccionSpeed')}"
-                               th:errors="*{reproduccionSpeed}">Revisá este dato.</p>
+                               th:errors="*{reproduccionSpeed}">Revisa este dato.</p>
                         </div>
 
                         <button class="btn btn-dark" type="submit">Guardar preferencias</button>
@@ -90,12 +90,12 @@
                     <aside class="panel-card">
                         <h2>Sobre tus preferencias</h2>
                         <p class="panel-note">
-                            Guardamos solo si tenés discapacidad, para mostrarte los videos
+                            Guardamos solo si tienes discapacidad, para mostrarte los videos
                             correspondientes; no guardamos ningún detalle médico. Estas
-                            preferencias son aparte y podés cambiarlas las veces que quieras.
+                            preferencias son aparte y puedes cambiarlas las veces que quieras.
                         </p>
                         <p class="panel-note">
-                            También podés elegir el tema claro, oscuro o del sistema en
+                            También puedes elegir el tema claro, oscuro o del sistema en
                             <a th:href="@{/panel/preferencias}">Preferencias de la cuenta</a>.
                         </p>
                         <dl class="panel-data panel-data--compact">

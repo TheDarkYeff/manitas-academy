@@ -37,7 +37,7 @@
                         <div class="admin-field">
                             <label for="ejercicio-curso">Curso</label>
                             <select id="ejercicio-curso" name="curso" data-course-select>
-                                <option value="">Elegí un curso</option>
+                                <option value="">Elige un curso</option>
                                 <option th:each="o : ${cursoOptions}" th:value="${o.id()}" th:text="${o.label()}"></option>
                             </select>
                         </div>
@@ -46,7 +46,7 @@
                             <select id="ejercicio-modulo" th:field="*{moduloId}" data-module-select required
                                     th:attr="aria-invalid=${#fields.hasErrors('moduloId')} ? 'true' : null,
                                              aria-describedby=${#fields.hasErrors('moduloId')} ? 'error-ejercicio-modulo' : null">
-                                <option value="">Elegí un módulo</option>
+                                <option value="">Elige un módulo</option>
                                 <option th:each="o : ${options}" th:value="${o.id()}" th:text="${o.nombre()}"
                                         th:attr="data-curso=${o.cursoId()}, data-nombre=${o.nombre()}, data-label=${o.label()}"></option>
                             </select>

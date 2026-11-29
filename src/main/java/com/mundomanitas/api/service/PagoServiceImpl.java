@@ -87,7 +87,7 @@ public class PagoServiceImpl implements PagoService {
         }
         if (!properties.isEnabled()) {
             throw new PagoNoDisponibleException(
-                    "El cobro todavía no está habilitado. Volvé a intentarlo cuando esté disponible.");
+                    "El cobro todavía no está habilitado. Vuelve a intentarlo cuando esté disponible.");
         }
 
         StripeClient.Sesion session;
@@ -96,7 +96,7 @@ public class PagoServiceImpl implements PagoService {
         } catch (RuntimeException exception) {
             log.warn("No se pudo iniciar el checkout para usuario={}", usuario.getId());
             throw new PagoNoDisponibleException(
-                    "No se pudo iniciar el pago. Intentá de nuevo en unos minutos.");
+                    "No se pudo iniciar el pago. Intenta de nuevo en unos minutos.");
         }
 
         Pago pago = new Pago(usuario, plan);
@@ -129,7 +129,7 @@ public class PagoServiceImpl implements PagoService {
         } catch (RuntimeException exception) {
             log.warn("No se pudo iniciar el checkout embebido para usuario={}", usuario.getId());
             throw new PagoNoDisponibleException(
-                    "No se pudo iniciar el pago. Intentá de nuevo en unos minutos.");
+                    "No se pudo iniciar el pago. Intenta de nuevo en unos minutos.");
         }
 
         Pago pago = new Pago(usuario, plan);

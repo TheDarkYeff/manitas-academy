@@ -338,7 +338,7 @@ class AdminPanelFlujoTest {
         BindingResult errores = (BindingResult) resultado.getModelAndView().getModel()
                 .get(BindingResult.MODEL_KEY_PREFIX + "adminVideoFormulario");
         assertThat(errores.getFieldError("paraDiscapacidad").getDefaultMessage())
-                .isEqualTo("Indicá si el video es para personas con discapacidad.");
+                .isEqualTo("Indica si el video es para personas con discapacidad.");
         verify(catalog, never()).createVideo(any(AdminVideoFormulario.class), eq(actor));
     }
 

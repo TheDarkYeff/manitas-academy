@@ -11,27 +11,27 @@ import jakarta.validation.constraints.Size;
  */
 public class RegistroFormulario {
 
-    @NotBlank(message = "Escribí tu nombre completo.")
-    @Size(max = 120, message = "Usá menos de 120 caracteres.")
+    @NotBlank(message = "Escribe tu nombre completo.")
+    @Size(max = 120, message = "Usa menos de 120 caracteres.")
     private String nombreCompleto;
 
-    @NotBlank(message = "Escribí tu correo.")
+    @NotBlank(message = "Escribe tu correo.")
     @Email(message = "Ese correo no parece válido.")
     @Size(max = 254, message = "Ese correo es demasiado largo.")
     private String email;
 
-    @NotBlank(message = "Elegí una contraseña.")
-    @Size(min = 8, max = 72, message = "Usá entre 8 y 72 caracteres.")
+    @NotBlank(message = "Elige una contraseña.")
+    @Size(min = 8, max = 72, message = "Usa entre 8 y 72 caracteres.")
     private String contrasena;
 
-    @NotBlank(message = "Repetí la contraseña.")
+    @NotBlank(message = "Repite la contraseña.")
     private String confirmContrasena;
 
-    @AssertTrue(message = "Tenés que aceptar los términos para continuar.")
+    @AssertTrue(message = "Tienes que aceptar los términos para continuar.")
     private boolean acceptTerms;
 
     /** Audiencia de los videos; Boolean para distinguir «sin responder» de «No». */
-    @NotNull(message = "Indicá si tenés discapacidad.")
+    @NotNull(message = "Indica si tienes discapacidad.")
     private Boolean tieneDiscapacidad;
 
     public String getNombreCompleto() {

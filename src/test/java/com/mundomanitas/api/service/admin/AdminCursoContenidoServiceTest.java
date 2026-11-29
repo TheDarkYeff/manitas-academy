@@ -115,7 +115,7 @@ class AdminCursoContenidoServiceTest {
 
         assertThatThrownBy(() -> service.createItem(formulario, actor))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Indicá si el video es para personas con discapacidad.");
+                .hasMessageContaining("Indica si el video es para personas con discapacidad.");
     }
 
     @Test

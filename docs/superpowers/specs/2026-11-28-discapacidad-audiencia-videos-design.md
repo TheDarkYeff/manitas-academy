@@ -12,7 +12,7 @@ Hoy ya existe una separación parecida con otro nombre: `users.uses_lsp` (la cas
 
 ## Objetivos
 
-1. El registro —tanto la página `/registro` como el modal— pide de forma obligatoria `¿Tenés discapacidad? Sí / No`.
+1. El registro —tanto la página `/registro` como el modal— pide de forma obligatoria `¿Tienes discapacidad? Sí / No`.
 2. La respuesta se guarda como un bit en la cuenta y se usa como criterio de audiencia.
 3. Cada video guarda si es `Para personas con discapacidad` o `Para personas sin discapacidad`, elegido al crearlo y editable al editarlo.
 4. El estudiante solo ve, reproduce y marca como visto videos de su audiencia; los ítems `VIDEO_LSP` siguen reservados a cuentas con discapacidad.
@@ -53,7 +53,7 @@ Hoy ya existe una separación parecida con otro nombre: `users.uses_lsp` (la cas
 
 ### Registro
 
-- `RegistroFormulario`: se saca `quiereLsp`; se agrega `Boolean tieneDiscapacidad` con `@NotNull(message = "Indicá si tenés discapacidad.")`. Se usa `Boolean` (no `boolean`) para que no responder sea un error y no se interprete como «No».
+- `RegistroFormulario`: se saca `quiereLsp`; se agrega `Boolean tieneDiscapacidad` con `@NotNull(message = "Indica si tienes discapacidad.")`. Se usa `Boolean` (no `boolean`) para que no responder sea un error y no se interprete como «No».
 - `AuthServiceImpl.registro`: escribe el valor en `Usuario.tieneDiscapacidad` y mantiene `usaLsp` igual a esa respuesta, para que las cuentas nuevas sigan teniendo la experiencia en señas que ya ofrecía el registro.
 - `auth/register.html`: reemplaza el fieldset de LSP por dos radios (`true`/`false`) con el texto de la opción A; incluye `id="tieneDiscapacidad-error"` para el error de validación y un aviso que explica que solo se guarda ese dato para elegir los videos.
 - `fragments/auth-dialog.html`: mismo par de radios con `name="tieneDiscapacidad"`; `static/js/auth-modal.js` agrega `tieneDiscapacidad` a `fieldNames`. Los ids de los radios son distintos entre sí; el elemento de error se llama `modal-tieneDiscapacidad-error` para que el JS encuentre el mensaje del servidor.
@@ -62,7 +62,7 @@ Hoy ya existe una separación parecida con otro nombre: `users.uses_lsp` (la cas
 ### Videos y audiencia
 
 - `Video`: campo `paraDiscapacidad` mapeado a `videos.para_discapacidad`, pasado por el constructor y por `update(...)`.
-- `AdminVideoFormulario`: `Boolean paraDiscapacidad` con `@NotNull(message = "Indicá si el video es para personas con discapacidad.")`.
+- `AdminVideoFormulario`: `Boolean paraDiscapacidad` con `@NotNull(message = "Indica si el video es para personas con discapacidad.")`.
 - `AdminCatalogServiceImpl`: propaga el valor en `createVideo`, `updateVideo` y `videoFormulario`; `admin/video-form.html` muestra los dos radios y su error; `admin/videos.html` muestra una etiqueta de audiencia por fila.
 - La otra pantalla que crea videos (`admin/contenido.html`, tipo `VIDEO`) también pide la audiencia: `AdminItemFormulario` agrega `Boolean paraDiscapacidad`, exigido solo cuando `type = VIDEO` y ignorado en los demás tipos; `AdminCursoContenidoServiceImpl.createItem/updateItem` lo pasan al constructor y a `update(...)` de `Video`. El tipo `VIDEO_LSP` sigue siendo un ítem aparte y no usa este campo. Así ningún video entra sin destino declarado.
 - `CursoContenidoServiceImpl`: la regla de audiencia pasa a usar `usuario.isTieneDiscapacidad()`:

@@ -4,7 +4,7 @@
 
 ### Cursos de tecnología en Lengua de Señas Peruana
 
-Aprendé a tu ritmo, con intérprete y subtítulos en cada clase.
+Aprende a tu ritmo, con intérprete y subtítulos en cada clase.
 
 <br>
 

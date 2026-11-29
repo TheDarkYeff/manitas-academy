@@ -38,12 +38,12 @@ class PanelDialogsRenderTest {
     @DisplayName("el error se renderiza en su propio modal con aviso asertivo")
     void errorDialogRendersRealMessage() {
         Context context = new Context();
-        context.setVariable("panelError", "Elegí una persona y un curso válidos.");
+        context.setVariable("panelError", "Elige una persona y un curso válidos.");
 
         String html = engine.process("fragments/panel-dialogs", Set.of("notices"), context);
 
         assertThat(html).contains("id=\"error-dialog\"")
-                .contains("Elegí una persona y un curso válidos.")
+                .contains("Elige una persona y un curso válidos.")
                 .contains("role=\"alert\"")
                 .contains("aria-live=\"assertive\"")
                 .doesNotContain("id=\"success-dialog\"");

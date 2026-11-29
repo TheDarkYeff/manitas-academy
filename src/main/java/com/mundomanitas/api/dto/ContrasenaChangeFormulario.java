@@ -6,14 +6,14 @@ import jakarta.validation.constraints.Size;
 /** Cambio de contraseña desde el perfil. */
 public class ContrasenaChangeFormulario {
 
-    @NotBlank(message = "Escribí tu contraseña actual.")
+    @NotBlank(message = "Escribe tu contraseña actual.")
     private String actualContrasena;
 
-    @NotBlank(message = "Escribí la contraseña nueva.")
-    @Size(min = 8, max = 72, message = "Usá entre 8 y 72 caracteres.")
+    @NotBlank(message = "Escribe la contraseña nueva.")
+    @Size(min = 8, max = 72, message = "Usa entre 8 y 72 caracteres.")
     private String newContrasena;
 
-    @NotBlank(message = "Repetí la contraseña nueva.")
+    @NotBlank(message = "Repite la contraseña nueva.")
     private String confirmContrasena;
 
     public String getActualContrasena() {

@@ -10,9 +10,9 @@ import java.util.UUID;
 
 /** Alta de una sección dentro de un módulo. */
 public record AdminSeccionFormulario(
-        @NotNull(message = "Elegí un módulo.") UUID moduloId,
+        @NotNull(message = "Elige un módulo.") UUID moduloId,
 
-        @NotBlank(message = "Ingresá el título de la sección.")
+        @NotBlank(message = "Ingresa el título de la sección.")
         @Size(max = 140, message = "El título no puede superar los 140 caracteres.")
         String titulo,
 

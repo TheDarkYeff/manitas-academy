@@ -7,11 +7,11 @@ import jakarta.validation.constraints.Size;
 /** Datos editables del perfil. */
 public class PerfilFormulario {
 
-    @NotBlank(message = "Escribí tu nombre completo.")
-    @Size(max = 120, message = "Usá menos de 120 caracteres.")
+    @NotBlank(message = "Escribe tu nombre completo.")
+    @Size(max = 120, message = "Usa menos de 120 caracteres.")
     private String nombreCompleto;
 
-    @NotBlank(message = "Escribí tu correo.")
+    @NotBlank(message = "Escribe tu correo.")
     @Email(message = "Ese correo no parece válido.")
     @Size(max = 254, message = "Ese correo es demasiado largo.")
     private String email;

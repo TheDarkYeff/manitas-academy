@@ -38,7 +38,7 @@ public class LocalAvatarStorage implements AvatarStorage {
     @Override
     public String store(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elegí una imagen");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elige una imagen");
         }
         String extension = EXTENSIONS.get(file.getContentType());
         if (extension == null) {
