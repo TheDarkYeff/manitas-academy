@@ -12,27 +12,27 @@ public record AdminCursoFormulario(
                 message = "El identificador usa minúsculas y guiones.")
         String slug,
 
-        @NotBlank(message = "Ingresá el título.")
+        @NotBlank(message = "Ingresa el título.")
         @Size(max = 140, message = "El título no puede superar los 140 caracteres.")
         String titulo,
 
-        @NotBlank(message = "Ingresá el nivel.")
+        @NotBlank(message = "Ingresa el nivel.")
         @Size(max = 60, message = "El nivel no puede superar los 60 caracteres.")
         String nivel,
 
         boolean free,
 
-        @NotBlank(message = "Ingresá la categoría.")
+        @NotBlank(message = "Ingresa la categoría.")
         @Size(max = 60, message = "La categoría no puede superar los 60 caracteres.")
         String categoria,
 
-        @NotBlank(message = "Ingresá el resumen.")
+        @NotBlank(message = "Ingresa el resumen.")
         @Size(max = 320, message = "El resumen no puede superar los 320 caracteres.")
         String resumen,
 
         @Pattern(regexp = "^$|(/img/[A-Za-z0-9/_-]+\\.(jpg|jpeg|png|webp))"
                         + "|(/uploads/covers/[0-9a-f-]+\\.(jpg|png|webp))",
-                message = "Usá una portada local real.")
+                message = "Usa una portada local real.")
         String imagen,
 
         @Min(value = 0, message = "La posición no puede ser negativa.")

@@ -9,11 +9,11 @@ import jakarta.validation.constraints.Size;
 
 /** Enlace complementario del sílabo; solo se acepta https. */
 public record AdminRecursoFormulario(
-        @NotBlank(message = "Ingresá el título del recurso.")
+        @NotBlank(message = "Ingresa el título del recurso.")
         @Size(max = 140, message = "El título no puede superar los 140 caracteres.")
         String titulo,
 
-        @NotBlank(message = "Ingresá el enlace del recurso.")
+        @NotBlank(message = "Ingresa el enlace del recurso.")
         @Size(max = 300, message = "El enlace no puede superar los 300 caracteres.")
         @Pattern(regexp = "^https://.+$", message = "El enlace debe usar https.")
         String url,

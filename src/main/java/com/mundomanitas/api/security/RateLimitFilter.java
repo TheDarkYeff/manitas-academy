@@ -56,7 +56,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             response.setStatus(429);
             response.setHeader("Retry-After", Long.toString(decision.retryDespuesSegundos()));
             response.setContentType("text/plain;charset=UTF-8");
-            response.getWriter().write("Demasiados intentos. Probá de nuevo en unos segundos.");
+            response.getWriter().write("Demasiados intentos. Prueba de nuevo en unos segundos.");
             return;
         }
 

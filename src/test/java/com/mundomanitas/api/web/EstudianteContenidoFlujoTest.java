@@ -169,13 +169,13 @@ class EstudianteContenidoFlujoTest {
         UUID videoId = UUID.randomUUID();
         VideoReproduccionService.Reproduccion player = new VideoReproduccionService.Reproduccion(
                 "Clase 1", "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
-        when(reproduccion.play(videoId, inscripcion)).thenReturn(player);
+        when(reproduccion.play(videoId, inscripcion, estudiante)).thenReturn(player);
 
         mvc.perform(get("/panel/cursos/{slug}", slug).param("video", videoId.toString()))
                 .andExpect(model().attribute("player", player))
                 .andExpect(model().attribute("selectedId", videoId));
 
-        verify(reproduccion).play(videoId, inscripcion);
+        verify(reproduccion).play(videoId, inscripcion, estudiante);
     }
 
     @Test

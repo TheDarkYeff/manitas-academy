@@ -12,7 +12,7 @@
         <main id="panel-main" class="panel-main admin-main">
             <section id="confirm-panel" class="panel-card admin-card admin-confirm-page" aria-labelledby="confirm-title">
                 <h1 id="confirm-dialog-title" th:text="${confirmTitulo}">Confirmar acción</h1>
-                <p id="confirm-dialog-message" th:text="${confirmMessage}">Revisá los datos antes de continuar.</p>
+                <p id="confirm-dialog-message" th:text="${confirmMessage}">Revisa los datos antes de continuar.</p>
                 <ul class="admin-confirm-details"
                     th:if="${confirmDetails != null and !#lists.isEmpty(confirmDetails)}">
                     <li th:each="detail : ${confirmDetails}" th:text="${detail}"></li>

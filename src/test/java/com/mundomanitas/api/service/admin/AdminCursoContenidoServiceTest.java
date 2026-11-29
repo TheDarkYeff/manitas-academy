@@ -62,7 +62,7 @@ class AdminCursoContenidoServiceTest {
         when(modules.findById(moduloId)).thenReturn(Optional.of(modulo()));
 
         service.createItem(new AdminCursoContenidoService.ItemFormulario(moduloId, null, "MATERIAL",
-                "Guía de estilo", "Lectura breve", "https://example.org/guia", null, null, 0, true),
+                "Guía de estilo", "Lectura breve", "https://example.org/guia", null, null, 0, true, null),
                 actor);
 
         ArgumentCaptor<ContenidoItem> captor = ArgumentCaptor.forClass(ContenidoItem.class);
@@ -77,14 +77,14 @@ class AdminCursoContenidoServiceTest {
     void rejectsInvalidoEnlaces() {
         AdminCursoContenidoService.ItemFormulario insecure = new AdminCursoContenidoService.ItemFormulario(
                 moduloId, null, "MATERIAL", "Guía", "Lectura", "http://example.org/guia",
-                null, null, 0, true);
+                null, null, 0, true, null);
         assertThatThrownBy(() -> service.createItem(insecure, actor))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("https");
 
         AdminCursoContenidoService.ItemFormulario fakeVideo = new AdminCursoContenidoService.ItemFormulario(
                 moduloId, null, "VIDEO", "Clase", null, null, "https://example.org/video",
-                null, 0, true);
+                null, 0, true, false);
         assertThatThrownBy(() -> service.createItem(fakeVideo, actor))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("YouTube");
@@ -98,12 +98,62 @@ class AdminCursoContenidoServiceTest {
         when(items.buscarPorOrigenTipoAndOrigenId(eq("VIDEO"), any())).thenReturn(creado);
 
         service.createItem(new AdminCursoContenidoService.ItemFormulario(moduloId, null, "VIDEO",
-                "Clase 1", null, null, "https://youtu.be/dQw4w9WgXcQ", 600, 0, true), actor);
+                "Clase 1", null, null, "https://youtu.be/dQw4w9WgXcQ", 600, 0, true, false), actor);
 
         ArgumentCaptor<Video> captor = ArgumentCaptor.forClass(Video.class);
         verify(videos).save(captor.capture());
         assertThat(captor.getValue().getYoutubeId()).isEqualTo("dQw4w9WgXcQ");
         assertThat(captor.getValue().getTitulo()).isEqualTo("Clase 1");
+    }
+
+    @Test
+    @DisplayName("exige la audiencia al crear un VIDEO del temario")
+    void requiresAudienciaEnItemVideo() {
+        AdminCursoContenidoService.ItemFormulario formulario =
+                new AdminCursoContenidoService.ItemFormulario(moduloId, null, "VIDEO", "Clase 1",
+                        null, null, "https://youtu.be/dQw4w9WgXcQ", 600, 0, true, null);
+
+        assertThatThrownBy(() -> service.createItem(formulario, actor))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Indica si el video es para personas con discapacidad.");
+    }
+
+    @Test
+    @DisplayName("guarda la audiencia declarada al crear un VIDEO del temario")
+    void createItemVideoConAudiencia() {
+        when(modules.findById(moduloId)).thenReturn(Optional.of(modulo()));
+        when(items.buscarPorOrigenTipoAndOrigenId(eq("VIDEO"), any()))
+                .thenReturn(material(UUID.randomUUID(), moduloId, 0));
+
+        service.createItem(new AdminCursoContenidoService.ItemFormulario(moduloId, null, "VIDEO",
+                "Clase 1", null, null, "https://youtu.be/dQw4w9WgXcQ", 600, 0, true, true), actor);
+
+        ArgumentCaptor<Video> captor = ArgumentCaptor.forClass(Video.class);
+        verify(videos).save(captor.capture());
+        assertThat(captor.getValue().isParaDiscapacidad()).isTrue();
+    }
+
+    @Test
+    @DisplayName("cambia la audiencia al editar un VIDEO del temario")
+    void updateItemVideoConservaAudiencia() {
+        UUID itemId = UUID.randomUUID();
+        UUID videoId = UUID.randomUUID();
+        Video video = new Video(moduloId, "Clase 1", "dQw4w9WgXcQ", 0, true);
+        ContenidoItem item = new ContenidoItem(moduloId, null, "VIDEO", videoId, "Clase 1",
+                null, null, "dQw4w9WgXcQ", 600, 0, true);
+        ReflectionTestUtils.setField(item, "id", itemId);
+        when(modules.findById(moduloId)).thenReturn(Optional.of(modulo()));
+        when(items.findById(itemId)).thenReturn(Optional.of(item));
+        when(items.buscarPorOrigenTipoAndOrigenId("VIDEO", videoId)).thenReturn(item);
+        when(videos.findById(videoId)).thenReturn(Optional.of(video));
+
+        service.updateItem(itemId, new AdminCursoContenidoService.ItemFormulario(moduloId, null,
+                "VIDEO", "Clase 1", null, null, "https://youtu.be/dQw4w9WgXcQ", 600, 0, true, false),
+                actor);
+
+        ArgumentCaptor<Video> captor = ArgumentCaptor.forClass(Video.class);
+        verify(videos).save(captor.capture());
+        assertThat(captor.getValue().isParaDiscapacidad()).isFalse();
     }
 
     @Test
@@ -113,7 +163,7 @@ class AdminCursoContenidoServiceTest {
 
         service.createItem(new AdminCursoContenidoService.ItemFormulario(moduloId, null, "VIDEO_LSP",
                 "Clase 1 en señas", "Versión en LSP", null, "https://youtu.be/dQw4w9WgXcQ",
-                600, 0, true), actor);
+                600, 0, true, null), actor);
 
         ArgumentCaptor<ContenidoItem> captor = ArgumentCaptor.forClass(ContenidoItem.class);
         verify(items).save(captor.capture());
@@ -135,7 +185,7 @@ class AdminCursoContenidoServiceTest {
 
         service.updateItem(itemId, new AdminCursoContenidoService.ItemFormulario(moduloId, null,
                 "VIDEO_LSP", "Clase 2 en señas", "Versión actualizada", null,
-                "https://youtu.be/dQw4w9WgXcQ", 700, 1, false), actor);
+                "https://youtu.be/dQw4w9WgXcQ", 700, 1, false, null), actor);
         assertThat(lsp.getTitulo()).isEqualTo("Clase 2 en señas");
         assertThat(lsp.getDescripcion()).isEqualTo("Versión actualizada");
         assertThat(lsp.getYoutubeId()).isEqualTo("dQw4w9WgXcQ");

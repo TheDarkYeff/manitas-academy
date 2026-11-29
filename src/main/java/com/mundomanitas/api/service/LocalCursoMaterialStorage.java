@@ -49,7 +49,7 @@ public class LocalCursoMaterialStorage implements CursoMaterialStorage {
     @Override
     public String store(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elegí un documento");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Elige un documento");
         }
         String extension = extensionOf(file);
         if (extension == null) {

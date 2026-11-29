@@ -57,7 +57,7 @@ public class CorreoService {
                 """
                 <h1 style="margin:0 0 16px;font-size:28px;line-height:1.15;color:#000000;">¡Hola, {{NAME}}!</h1>
                 <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#000000;">
-                  Tu cuenta en Mundo Manitas quedó creada. Ya podés entrar a tu panel,
+                  Tu cuenta en Mundo Manitas quedó creada. Ya puedes entrar a tu panel,
                   ver tus cursos y empezar cuando quieras.
                 </p>
                 <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#000000;">
@@ -79,10 +79,10 @@ public class CorreoService {
         String text = """
                 ¡Hola, %s!
 
-                Tu cuenta en Mundo Manitas quedó creada. Ya podés entrar a tu panel,
+                Tu cuenta en Mundo Manitas quedó creada. Ya puedes entrar a tu panel,
                 ver tus cursos y empezar cuando quieras.
 
-                Entrá desde acá: %s
+                Entra desde acá: %s
 
                 Los cursos gratuitos no vencen y cada clase tiene intérprete en
                 Lengua de Señas Peruana y subtítulos revisados.
@@ -102,7 +102,7 @@ public class CorreoService {
                 <h1 style="margin:0 0 16px;font-size:28px;line-height:1.15;color:#000000;">Hola, {{NAME}}</h1>
                 <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#000000;">
                   Recibimos un pedido para cambiar la contraseña de tu cuenta.
-                  Elegí una nueva desde este enlace:
+                  Elige una nueva desde este enlace:
                 </p>
                 <p style="margin:0 0 24px;">
                   <a href="{{RESET}}" style="display:inline-block;padding:14px 26px;border-radius:999px;background:#00FF00;color:#000000;font-weight:700;text-decoration:none;">Elegir contraseña nueva</a>
@@ -123,7 +123,7 @@ public class CorreoService {
                 Hola, %s
 
                 Recibimos un pedido para cambiar la contraseña de tu cuenta.
-                Elegí una nueva desde este enlace:
+                Elige una nueva desde este enlace:
 
                 %s
 

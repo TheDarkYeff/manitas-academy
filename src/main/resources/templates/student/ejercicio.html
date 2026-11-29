@@ -42,8 +42,8 @@
                         20/20: el ejercicio quedó marcado como visto. Este es el resultado definitivo.
                     </p>
                     <p class="quiz-submitted-hint" th:unless="${cuestionario.aprobado()}">
-                        Este fue tu último intento. Necesitás 20/20 para marcar el ejercicio
-                        como visto; podés volver a rendirlo.
+                        Este fue tu último intento. Necesitas 20/20 para marcar el ejercicio
+                        como visto; puedes volver a rendirlo.
                     </p>
                     <p class="quiz-score" th:text="'Resultado: ' + ${cuestionario.intento().score()} + ' / 20'"></p>
                     <ol class="quiz-answers">
@@ -63,8 +63,8 @@
                       th:action="@{/panel/cursos/{slug}/ejercicios/{itemId}/enviar(slug=${slug},itemId=${itemId})}"
                       method="post">
                     <p class="quiz-warning">
-                        <strong>Necesitás 20/20.</strong> Son diez preguntas de dos puntos cada una.
-                        Si no llegás al puntaje completo, podés volver a intentarlo; el ejercicio
+                        <strong>Necesitas 20/20.</strong> Son diez preguntas de dos puntos cada una.
+                        Si no llegas al puntaje completo, puedes volver a intentarlo; el ejercicio
                         se marca como visto solo con todas las respuestas correctas.
                     </p>
                     <fieldset class="quiz-question" th:each="pregunta : ${cuestionario.questions()}">

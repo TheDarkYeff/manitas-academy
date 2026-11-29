@@ -10,6 +10,7 @@ import com.mundomanitas.api.model.ItemProgreso;
 import com.mundomanitas.api.model.LeccionProgreso;
 import com.mundomanitas.api.model.CuestionarioIntento;
 import com.mundomanitas.api.model.Usuario;
+import com.mundomanitas.api.model.Video;
 import com.mundomanitas.api.repository.ContenidoItemRepository;
 import com.mundomanitas.api.repository.CursoModuloRepository;
 import com.mundomanitas.api.repository.CursoRepository;
@@ -106,6 +107,8 @@ class CursoContenidoServiceTest {
         when(leccionProgreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
                 .thenReturn(List.of(new LeccionProgreso(inscripcionId, videoId)));
         when(itemProgreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId)).thenReturn(List.of());
+        lenient().when(videos.findAllById(any()))
+                .thenReturn(List.of(video(videoId, moduloId, "Clase 1", false)));
 
         CursoContenidoService.Esquema esquema = service.esquema(cursoId, inscripcionId, null, false);
 
@@ -227,6 +230,8 @@ class CursoContenidoServiceTest {
         when(items.buscarPorModuloIdOrdenarPorPosicionAsc(moduloId)).thenReturn(List.of(video));
         when(leccionProgreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId)).thenReturn(List.of());
         when(itemProgreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId)).thenReturn(List.of());
+        lenient().when(videos.findAllById(any()))
+                .thenReturn(List.of(video(videoId, moduloId, "Clase 1", false)));
 
         CursoContenidoService.Esquema esquema = service.esquema(cursoId, inscripcionId, null, false);
 
@@ -414,8 +419,8 @@ class CursoContenidoServiceTest {
     }
 
     @Test
-    @DisplayName("una cuenta con LSP ve la clase en señas y no el video habitual")
-    void esquemaFiltraVideoSegunLsp() {
+    @DisplayName("una cuenta con discapacidad ve la clase señas y no el video habitual")
+    void esquemaFiltraVideoSegunDiscapacidad() {
         UUID inscripcionId = UUID.randomUUID();
         UUID moduloId = UUID.randomUUID();
         UUID videoId = UUID.randomUUID();
@@ -434,18 +439,166 @@ class CursoContenidoServiceTest {
                 .thenReturn(List.of());
         when(itemProgreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
                 .thenReturn(List.of());
+        lenient().when(videos.findAllById(any()))
+                .thenReturn(List.of(video(videoId, moduloId, "Clase 1", false)));
 
-        Usuario conLsp = new Usuario("lsp@example.com", "hash", "Ana Lsp");
-        conLsp.changeUsaLsp(true);
-        CursoContenidoService.Esquema paraLsp = service.esquema(cursoId, inscripcionId, conLsp, false);
-        assertThat(paraLsp.modules().get(0).items())
+        Usuario conDiscapacidad = new Usuario("disc@example.com", "hash", "Ana Disc");
+        conDiscapacidad.changeTieneDiscapacidad(true);
+        CursoContenidoService.Esquema paraDiscapacidad =
+                service.esquema(cursoId, inscripcionId, conDiscapacidad, false);
+        assertThat(paraDiscapacidad.modules().get(0).items())
                 .extracting(CursoContenidoService.ItemVista::id).containsExactly(lspItemId);
 
-        Usuario sinLsp = new Usuario("oyente@example.com", "hash", "Ana Oyente");
+        Usuario sinDiscapacidad = new Usuario("oyente@example.com", "hash", "Ana Oyente");
         CursoContenidoService.Esquema sinIdentificador =
-                service.esquema(cursoId, inscripcionId, sinLsp, false);
+                service.esquema(cursoId, inscripcionId, sinDiscapacidad, false);
         assertThat(sinIdentificador.modules().get(0).items())
                 .extracting(CursoContenidoService.ItemVista::id).containsExactly(videoItemId);
+    }
+
+    @Test
+    @DisplayName("el temario muestra un video por audiencia y la versión en señas")
+    void esquemaPorDiscapacidad() {
+        UUID inscripcionId = UUID.randomUUID();
+        UUID moduloId = UUID.randomUUID();
+        UUID videoDiscapacidadId = UUID.randomUUID();
+        UUID videoNormalId = UUID.randomUUID();
+        UUID itemDiscapacidadId = UUID.randomUUID();
+        UUID itemNormalId = UUID.randomUUID();
+        UUID lspItemId = UUID.randomUUID();
+        ContenidoItem paraDiscapacidad = item(itemDiscapacidadId, moduloId, null, "VIDEO",
+                videoDiscapacidadId, "Clase en señas", "dQw4w9WgXcQ", 0);
+        ContenidoItem normal = item(itemNormalId, moduloId, null, "VIDEO", videoNormalId,
+                "Clase 1", "dQw4w9WgXcQ", 1);
+        ContenidoItem lsp = item(lspItemId, moduloId, null, "VIDEO_LSP", null,
+                "Clase 1 en señas", "dQw4w9WgXcQ", 2);
+
+        when(courses.findById(cursoId)).thenReturn(Optional.of(curso(true)));
+        when(modules.buscarPorCursoIdOrdenarPorPosicionAsc(cursoId)).thenReturn(List.of(modulo(moduloId)));
+        when(sections.buscarPorModuloIdOrdenarPorPosicionAsc(moduloId)).thenReturn(List.of());
+        when(items.buscarPorModuloIdOrdenarPorPosicionAsc(moduloId))
+                .thenReturn(List.of(paraDiscapacidad, normal, lsp));
+        when(leccionProgreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
+                .thenReturn(List.of());
+        when(itemProgreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
+                .thenReturn(List.of());
+        lenient().when(videos.findAllById(any())).thenReturn(List.of(
+                video(videoDiscapacidadId, moduloId, "Clase en señas", true),
+                video(videoNormalId, moduloId, "Clase 1", false)));
+
+        Usuario conDiscapacidad = new Usuario("disc@example.com", "hash", "Ana Disc");
+        conDiscapacidad.changeTieneDiscapacidad(true);
+        assertThat(service.esquema(cursoId, inscripcionId, conDiscapacidad, false).modules().get(0).items())
+                .extracting(CursoContenidoService.ItemVista::id)
+                .containsExactly(itemDiscapacidadId, lspItemId);
+
+        Usuario sinDiscapacidad = new Usuario("sin@example.com", "hash", "Luis Oyente");
+        assertThat(service.esquema(cursoId, inscripcionId, sinDiscapacidad, false).modules().get(0).items())
+                .extracting(CursoContenidoService.ItemVista::id)
+                .containsExactly(itemNormalId);
+    }
+
+    @Test
+    @DisplayName("el LSP depende de la discapacidad, no de la preferencia de accesibilidad")
+    void videoLspSiguePorDiscapacidad() {
+        UUID inscripcionId = UUID.randomUUID();
+        UUID moduloId = UUID.randomUUID();
+        UUID lspItemId = UUID.randomUUID();
+        ContenidoItem lsp = item(lspItemId, moduloId, null, "VIDEO_LSP", null,
+                "Clase 1 en señas", "dQw4w9WgXcQ", 0);
+
+        when(courses.findById(cursoId)).thenReturn(Optional.of(curso(true)));
+        when(modules.buscarPorCursoIdOrdenarPorPosicionAsc(cursoId)).thenReturn(List.of(modulo(moduloId)));
+        when(sections.buscarPorModuloIdOrdenarPorPosicionAsc(moduloId)).thenReturn(List.of());
+        when(items.buscarPorModuloIdOrdenarPorPosicionAsc(moduloId)).thenReturn(List.of(lsp));
+        when(leccionProgreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
+                .thenReturn(List.of());
+        when(itemProgreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId))
+                .thenReturn(List.of());
+
+        Usuario conDiscapacidad = new Usuario("disc@example.com", "hash", "Ana Disc");
+        conDiscapacidad.changeTieneDiscapacidad(true);
+        conDiscapacidad.changeUsaLsp(false);
+        assertThat(service.esquema(cursoId, inscripcionId, conDiscapacidad, false).modules().get(0).items())
+                .extracting(CursoContenidoService.ItemVista::id).containsExactly(lspItemId);
+
+        Usuario sinDiscapacidad = new Usuario("lsp@example.com", "hash", "Ana Lsp");
+        sinDiscapacidad.changeUsaLsp(true);
+        assertThat(service.esquema(cursoId, inscripcionId, sinDiscapacidad, false).modules().get(0).items())
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("abre un video solo si es de la audiencia de la cuenta")
+    void videoItemOtraAudiencia() {
+        Usuario estudiante = new Usuario("alumno@test.local", "hash", "Alumno");
+        Inscripcion inscripcion = inscripcion(estudiante);
+        UUID moduloId = UUID.randomUUID();
+        UUID videoId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        ContenidoItem video = item(itemId, moduloId, null, "VIDEO", videoId,
+                "Clase en señas", "dQw4w9WgXcQ", 0);
+
+        when(enrollments.buscarPorUsuarioAndCursoSlug(estudiante, "python"))
+                .thenReturn(Optional.of(inscripcion));
+        when(items.findById(itemId)).thenReturn(Optional.of(video));
+        when(modules.findById(moduloId)).thenReturn(Optional.of(modulo(moduloId)));
+        when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
+        lenient().when(videos.findById(videoId))
+                .thenReturn(Optional.of(video(videoId, moduloId, "Clase en señas", true)));
+
+        assertThatThrownBy(() -> service.videoItem(estudiante, "python", itemId))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("La clase no está disponible para esta cuenta")
+                .extracting("statusCode").isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    @DisplayName("no guarda avance de un video de otra audiencia")
+    void noMarcaVideoOtraAudiencia() {
+        Usuario estudiante = new Usuario("alumno@test.local", "hash", "Alumno");
+        Inscripcion inscripcion = inscripcion(estudiante);
+        UUID moduloId = UUID.randomUUID();
+        UUID videoId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        ContenidoItem video = item(itemId, moduloId, null, "VIDEO", videoId,
+                "Clase en señas", "dQw4w9WgXcQ", 0);
+
+        when(enrollments.buscarPorUsuarioAndCursoSlug(estudiante, "python"))
+                .thenReturn(Optional.of(inscripcion));
+        when(items.findById(itemId)).thenReturn(Optional.of(video));
+        when(modules.findById(moduloId)).thenReturn(Optional.of(modulo(moduloId)));
+        when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
+        lenient().when(videos.findById(videoId))
+                .thenReturn(Optional.of(video(videoId, moduloId, "Clase en señas", true)));
+
+        assertThatThrownBy(() -> service.markVisto(estudiante, "python", itemId, true))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("La clase no está disponible para esta cuenta")
+                .extracting("statusCode").isEqualTo(HttpStatus.NOT_FOUND);
+        verify(leccionProgreso, never()).save(any(LeccionProgreso.class));
+    }
+
+    @Test
+    @DisplayName("no guarda avance de una clase en señas con una cuenta sin discapacidad")
+    void noMarcaVideoLspOtraAudiencia() {
+        Usuario estudiante = new Usuario("alumno@test.local", "hash", "Alumno");
+        Inscripcion inscripcion = inscripcion(estudiante);
+        UUID moduloId = UUID.randomUUID();
+        UUID itemId = UUID.randomUUID();
+        ContenidoItem lsp = item(itemId, moduloId, null, "VIDEO_LSP", null,
+                "Clase 1 en señas", "dQw4w9WgXcQ", 0);
+
+        when(enrollments.buscarPorUsuarioAndCursoSlug(estudiante, "python"))
+                .thenReturn(Optional.of(inscripcion));
+        when(items.findById(itemId)).thenReturn(Optional.of(lsp));
+        when(modules.findById(moduloId)).thenReturn(Optional.of(modulo(moduloId)));
+
+        assertThatThrownBy(() -> service.markVisto(estudiante, "python", itemId, true))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("La versión en lengua de señas no está disponible para esta cuenta")
+                .extracting("statusCode").isEqualTo(HttpStatus.NOT_FOUND);
+        verify(itemProgreso, never()).save(any(ItemProgreso.class));
     }
 
     @Test
@@ -493,6 +646,12 @@ class CursoContenidoServiceTest {
                 .extracting("statusCode").isEqualTo(HttpStatus.BAD_REQUEST);
 
         verify(itemProgreso, never()).save(any(ItemProgreso.class));
+    }
+
+    private Video video(UUID id, UUID moduloId, String titulo, boolean paraDiscapacidad) {
+        Video video = new Video(moduloId, titulo, "dQw4w9WgXcQ", 0, paraDiscapacidad);
+        ReflectionTestUtils.setField(video, "id", id);
+        return video;
     }
 
     private CursoContenidoService.ItemVista withDuracion(Integer segundos) {

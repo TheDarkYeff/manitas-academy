@@ -75,7 +75,7 @@ public class AdminCertificadoController extends AdminBaseController {
                         @AuthenticationPrincipal AutenticadoUsuario principal,
                         RedirectAttributes redirect) {
         if (resultado.hasErrors()) {
-            redirect.addFlashAttribute("panelError", "Elegí una persona y un curso válidos.");
+            redirect.addFlashAttribute("panelError", "Elige una persona y un curso válidos.");
             return "redirect:/admin/certificados";
         }
         try {

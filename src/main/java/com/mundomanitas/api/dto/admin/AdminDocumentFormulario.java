@@ -11,18 +11,18 @@ import java.util.UUID;
 
 /** Alta de un documento descargable dentro de una sección del temario. */
 public record AdminDocumentFormulario(
-        @NotNull(message = "Elegí un módulo.") UUID moduloId,
+        @NotNull(message = "Elige un módulo.") UUID moduloId,
 
         UUID seccionId,
 
-        @NotBlank(message = "Ingresá el título del documento.")
+        @NotBlank(message = "Ingresa el título del documento.")
         @Size(max = 140, message = "El título no puede superar los 140 caracteres.")
         String titulo,
 
         @Size(max = 4000, message = "La descripción no puede superar los 4000 caracteres.")
         String descripcion,
 
-        @NotNull(message = "Elegí un archivo.")
+        @NotNull(message = "Elige un archivo.")
         MultipartFile file,
 
         @Min(value = 0, message = "La posición no puede ser negativa.")

@@ -113,7 +113,7 @@ class CuestionarioFlujoTest {
                 admin.getId());
         itemId = adminContenido.createItem(new AdminCursoContenidoService.ItemFormulario(moduloId, null,
                 "EJERCICIO", "Practica 1", "Consigna del cuestionario.", null, null, null,
-                0, true), admin.getId());
+                0, true, null), admin.getId());
         ejercicioId = items.findById(itemId).orElseThrow().getOrigenId();
 
         estudiante = users.save(new Usuario("alumno-quiz-" + UUID.randomUUID() + "@test.local",
@@ -164,7 +164,7 @@ class CuestionarioFlujoTest {
                 .andExpect(view().name("student/ejercicio"))
                 .andExpect(content().string(containsString("Enviar respuestas")))
                 .andExpect(content().string(containsString("Pregunta 10")))
-                .andExpect(content().string(containsString("Necesitás 20/20")));
+                .andExpect(content().string(containsString("Necesitas 20/20")));
 
         mvc.perform(answers(ejercicioPath + "/enviar"))
                 .andExpect(redirectedUrl(ejercicioPath));
@@ -174,7 +174,7 @@ class CuestionarioFlujoTest {
                 .andExpect(content().string(containsString("Resultado: 14 / 20")))
                 .andExpect(content().string(containsString("Respuesta correcta")))
                 .andExpect(content().string(containsString("aria-live=\"polite\"")))
-                .andExpect(content().string(containsString("podés volver a intentarlo")))
+                .andExpect(content().string(containsString("puedes volver a intentarlo")))
                 .andExpect(content().string(containsString("Enviar respuestas")));
 
         assertThat(intentoContar()).isEqualTo(1);

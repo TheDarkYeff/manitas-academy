@@ -22,7 +22,7 @@
                         <select id="modulo-curso" th:field="*{cursoId}" required
                                 th:attr="aria-invalid=${#fields.hasErrors('cursoId')} ? 'true' : null,
                                          aria-describedby=${#fields.hasErrors('cursoId')} ? 'error-modulo-curso' : null">
-                            <option value="">Elegí un curso</option>
+                            <option value="">Elige un curso</option>
                             <option th:each="o : ${options}" th:value="${o.id()}" th:text="${o.label()}"></option>
                         </select>
                         <small id="error-modulo-curso" class="admin-error" th:if="${#fields.hasErrors('cursoId')}" th:errors="*{cursoId}"></small>

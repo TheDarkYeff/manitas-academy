@@ -39,6 +39,12 @@ server:
         same-site: lax
 
 app:
+  backup:
+    # Desactivado por defecto: requiere APP_BACKUP_ENABLED=true y DB_PASSWORD.
+    enabled: ${APP_BACKUP_ENABLED:false}
+    cron: ${BACKUP_CRON:0 0 3 * * *}
+    script: ${BACKUP_SCRIPT:./scripts/backup-db.ps1}
+    backup-dir: ${BACKUP_DIR:./backups}
   admin:
     email: ${ADMIN_EMAIL:admin@damianprint.com}
     password: ${ADMIN_PASSWORD:}

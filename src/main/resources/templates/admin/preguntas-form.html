@@ -21,7 +21,7 @@
             <form class="admin-form" th:action="@{/admin/ejercicios/{id}/preguntas(id=${itemId})}"
                   th:object="${adminCuestionarioFormulario}" method="post" novalidate data-confirm-form
                   data-confirm-message="¿Reemplazar cuestionario?">
-                <p class="admin-hint">Diez preguntas, cuatro opciones. Marcá la correcta.</p>
+                <p class="admin-hint">Diez preguntas, cuatro opciones. Marca la correcta.</p>
                 <p class="admin-error" role="alert" th:if="${#fields.hasErrors('questions')}" th:errors="*{questions}"></p>
 
                 <section class="panel-card admin-card quiz-admin-question"

@@ -16,7 +16,7 @@
 
             <div class="panel-welcome-alert" th:if="${welcome}" role="status">
                 <strong>Tu cuenta está lista.</strong>
-                <span>Inscribite a un curso.</span>
+                <span>Inscríbete a un curso.</span>
             </div>
 
             <section class="panel-welcome" aria-labelledby="titulo-panel">
@@ -29,7 +29,7 @@
                            th:text="${'Plan ' + usuarioActual.planLabel()}"
                            title="Ver mi tipo de cuenta">Plan gratis</a>
                     </div>
-                    <p>Aprendé a tu ritmo.</p>
+                    <p>Aprende a tu ritmo.</p>
                 </div>
             </section>
 
@@ -117,7 +117,7 @@
                         </span>
                         <div>
                             <h3>Sin cursos inscritos</h3>
-                            <p>Elegí un curso gratis y empezá cuando quieras.</p>
+                            <p>Elige un curso gratis y empieza cuando quieras.</p>
                         </div>
                         <a class="btn btn-ghost" th:href="@{/panel/explorar}">Explorar cursos</a>
                     </div>
@@ -129,14 +129,14 @@
                          role="img" th:attr="aria-label=${'Cursos terminados: ' + progreso + ' por ciento'}">
                         <span th:text="${progreso + '%'}"></span>
                     </div>
-                    <p class="panel-progress-title" th:text="${inscripto == 0 ? 'Empezá con un curso' : 'Vas avanzando'}">
-                        Empezá con un curso
+                    <p class="panel-progress-title" th:text="${inscripto == 0 ? 'Empieza con un curso' : 'Vas avanzando'}">
+                        Empieza con un curso
                     </p>
                     <p class="panel-progress-copy"
                        th:text="${inscripto == 0
-                           ? 'Buscá un curso en el panel e inscribite para verlo acá.'
+                           ? 'Busca un curso en el panel e inscríbete para verlo acá.'
                            : finalizado + ' de ' + inscripto + ' cursos terminados.'}">
-                        Buscá un curso en el panel e inscribite para verlo acá.
+                        Busca un curso en el panel e inscríbete para verlo acá.
                     </p>
                     <a class="btn btn-ghost panel-progress-action"
                        th:href="@{/panel/explorar}">Buscar cursos</a>
@@ -146,7 +146,7 @@
             <section class="panel-section" th:if="${!#lists.isEmpty(recommended)}"
                      aria-labelledby="titulo-recomendados">
                 <div class="panel-section-head">
-                    <h2 id="titulo-recomendados">Sumá un curso</h2>
+                    <h2 id="titulo-recomendados">Suma un curso</h2>
                     <span class="panel-rule" aria-hidden="true"></span>
                     <a th:href="@{/panel/explorar}">Ver el catálogo <span aria-hidden="true">→</span></a>
                 </div>
@@ -179,7 +179,7 @@
                          width="1400" height="1050" loading="lazy">
                 </div>
                 <div class="panel-lsp-copy">
-                    <h2 id="titulo-lsp">Aprendé en LSP</h2>
+                    <h2 id="titulo-lsp">Aprende en LSP</h2>
                     <p>Clases con intérprete en Lengua de Señas Peruana y subtítulos revisados.</p>
                 </div>
                 <div class="panel-lsp-badge" aria-hidden="true">

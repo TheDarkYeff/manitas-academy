@@ -57,7 +57,7 @@ public class CertificadoEmisorServiceImpl implements CertificadoEmisorService {
                 usuario,
                 NotificacionService.CERTIFICATE,
                 "Certificado emitido",
-                "Ya tenés el certificado de «" + inscripcion.getCurso().getTitulo() + "».",
+                "Ya tienes el certificado de «" + inscripcion.getCurso().getTitulo() + "».",
                 "/panel/certificados"
         );
         log.info("Certificado emitido para usuario {} en curso {}",

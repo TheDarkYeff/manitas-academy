@@ -94,9 +94,9 @@
                     <span class="admin-status" th:classappend="${cursoEstado == 'PUBLICADO'} ? ' is-ok' : ' is-bad'"
                           th:text="${cursoEstado == 'PUBLICADO'} ? 'Publicado' : 'Borrador'">Borrador</span>
                 </p>
-                <p id="checklist-help" class="admin-muted">El curso se publica al crearse. Podés completar estos datos después.</p>
+                <p id="checklist-help" class="admin-muted">El curso se publica al crearse. Puedes completar estos datos después.</p>
                 <ul id="checklist" class="admin-checklist">
-                    <li th:each="missing : ${lista.missing()}" th:text="'Podés agregar ' + ${missing}"></li>
+                    <li th:each="missing : ${lista.missing()}" th:text="'Puedes agregar ' + ${missing}"></li>
                     <li th:if="${lista.canPublicar() and #lists.isEmpty(lista.missing())}">Sin mejoras pendientes.</li>
                 </ul>
                 <div class="admin-form-actions">

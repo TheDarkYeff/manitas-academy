@@ -42,8 +42,10 @@ public class AuthServiceImpl implements AuthService {
                 contrasenaEncoder.encode(formulario.getContrasena()),
                 StringUtils.trimToEmpty(formulario.getNombreCompleto())
         );
-        // Identificador LSP de la cuenta, elegido en el formulario de registro.
-        usuario.changeUsaLsp(formulario.isQuiereLsp());
+        boolean tieneDiscapacidad = Boolean.TRUE.equals(formulario.getTieneDiscapacidad());
+        usuario.changeTieneDiscapacidad(tieneDiscapacidad);
+        // Las cuentas nuevas con discapacidad arrancan con la experiencia en señas.
+        usuario.changeUsaLsp(tieneDiscapacidad);
 
         Usuario saved = users.save(usuario);
         log.info("Cuenta registrada id={}", saved.getId());

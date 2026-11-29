@@ -32,17 +32,21 @@ public class Video {
     @Column(name = "position", nullable = false)
     private int posicion;
 
+    @Column(name = "para_discapacidad", nullable = false)
+    private boolean paraDiscapacidad;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private OffsetDateTime fechaCreacion;
 
     protected Video() {
     }
 
-    public Video(UUID moduloId, String titulo, String youtubeId, int posicion) {
+    public Video(UUID moduloId, String titulo, String youtubeId, int posicion, boolean paraDiscapacidad) {
         this.moduloId = moduloId;
         this.titulo = titulo;
         this.youtubeId = youtubeId;
         this.posicion = posicion;
+        this.paraDiscapacidad = paraDiscapacidad;
     }
 
     public UUID getId() {
@@ -69,10 +73,15 @@ public class Video {
         return fechaCreacion;
     }
 
-    public void update(String titulo, String youtubeId, int posicion) {
+    public boolean isParaDiscapacidad() {
+        return paraDiscapacidad;
+    }
+
+    public void update(String titulo, String youtubeId, int posicion, boolean paraDiscapacidad) {
         this.titulo = titulo;
         this.youtubeId = youtubeId;
         this.posicion = posicion;
+        this.paraDiscapacidad = paraDiscapacidad;
     }
 
     public void moveTo(UUID moduloId) {

@@ -16,7 +16,7 @@
                     <h1>Módulos</h1>
                     <p th:if="${cursoId != null}"
                        th:text="${(cursoTitulo != null ? cursoTitulo : 'Curso') + ' · ' + (page.totalElements == 1 ? '1 módulo' : page.totalElements + ' módulos')}">Curso · 0 módulos</p>
-                    <p th:if="${cursoId == null}">Elegí un curso para ver y ordenar sus módulos.</p>
+                    <p th:if="${cursoId == null}">Elige un curso para ver y ordenar sus módulos.</p>
                 </div>
                 <div class="admin-actions">
                     <a class="btn btn-admin"
@@ -32,7 +32,7 @@
             <form class="admin-filters admin-filters--full admin-modules-filter" method="get" th:action="@{/admin/modulos}">
                 <label for="filtro-curso">Curso</label>
                 <select id="filtro-curso" name="curso" required>
-                    <option value="" disabled th:selected="${cursoId == null}">Elegí un curso…</option>
+                    <option value="" disabled th:selected="${cursoId == null}">Elige un curso…</option>
                     <option th:each="o : ${options}" th:value="${o.id()}" th:text="${o.label()}"
                             th:selected="${cursoId != null and cursoId.toString() == o.id().toString()}"></option>
                 </select>
@@ -43,8 +43,8 @@
             </form>
 
             <section class="panel-card admin-card admin-modules-empty" th:if="${cursoId == null}" aria-labelledby="modulos-elegir">
-                <h2 id="modulos-elegir">Elegí un curso</h2>
-                <p class="admin-muted">Los módulos se ordenan dentro de cada curso. Seleccioná uno para ver solo su temario.</p>
+                <h2 id="modulos-elegir">Elige un curso</h2>
+                <p class="admin-muted">Los módulos se ordenan dentro de cada curso. Selecciona uno para ver solo su temario.</p>
                 <ul class="admin-modules-courses">
                     <li th:each="o : ${options}">
                         <a class="btn btn-ghost" th:href="@{/admin/modulos(curso=${o.id()})}" th:text="${o.label()}">Curso</a>

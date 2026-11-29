@@ -107,10 +107,10 @@ public class PerfilController {
                 return "redirect:/panel/perfil#contrasena";
             } catch (IncorrectaContrasenaException exception) {
                 resultado.rejectValue(
-                        "currentPassword", "wrong", "La contraseña actual no es correcta.");
+                        "actualContrasena", "wrong", "La contraseña actual no es correcta.");
             } catch (ContrasenaNoCoincideException exception) {
                 resultado.rejectValue(
-                        "confirmPassword", "mismatch", "Las contraseñas nuevas no coinciden.");
+                        "confirmContrasena", "mismatch", "Las contraseñas nuevas no coinciden.");
             }
         }
         model.addAttribute("perfilFormulario", formularioFor(usuario));

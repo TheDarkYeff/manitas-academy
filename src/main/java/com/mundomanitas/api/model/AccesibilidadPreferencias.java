@@ -10,10 +10,11 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 /**
- * Preferencias de accesibilidad de una cuenta (tabla creada en V1).
+ * Preferencias de visualización de una cuenta (tabla creada en V1).
  *
- * <p>No guarda discapacidades ni datos médicos: solo cómo quiere ver el
- * contenido la persona.</p>
+ * <p>Guarda solo cómo quiere ver el contenido la persona. El bit que indica
+ * si tiene discapacidad vive en {@code users}, no aquí, y no se guardan
+ * detalles médicos.</p>
  */
 @Entity
 @Table(name = "accessibility_preferences")

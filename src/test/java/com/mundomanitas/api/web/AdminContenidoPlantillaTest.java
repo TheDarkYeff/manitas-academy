@@ -119,7 +119,12 @@ class AdminContenidoPlantillaTest {
                 .andExpect(content().string(containsString("Nuevo documento")))
                 .andExpect(content().string(containsString("type=\"file\"")))
                 .andExpect(content().string(containsString("Sílabo")))
-                .andExpect(content().string(containsString("Saltar al contenido")));
+                .andExpect(content().string(containsString("Saltar al contenido")))
+                .andExpect(content().string(containsString("¿A quién va dirigido este video?")))
+                .andExpect(content().string(containsString("audiencia-switch")))
+                .andExpect(content().string(containsString("Elige")))
+                .andExpect(content().string(containsString("Para personas con discapacidad")))
+                .andExpect(content().string(containsString("Sin discapacidad")));
     }
 
     @Test
@@ -134,7 +139,7 @@ class AdminContenidoPlantillaTest {
         UUID moduloId = catalog.createModulo(
                 new AdminModuloFormulario(cursoId, "Unidad render", 0), actor);
         catalog.createVideo(new AdminVideoFormulario(moduloId, "Clase render", 0,
-                "https://youtu.be/dQw4w9WgXcQ"), actor);
+                "https://youtu.be/dQw4w9WgXcQ", false), actor);
         catalog.createEjercicio(new AdminEjercicioFormulario(moduloId, "Ejercicio render",
                 "Consigna render.", 0), actor);
         adminContenido.createSeccion(moduloId,
@@ -152,6 +157,19 @@ class AdminContenidoPlantillaTest {
                 .andExpect(content().string(containsString("EJERCICIO")))
                 .andExpect(content().string(containsString("M3 3l18 18")))
                 .andExpect(content().string(not(containsString("M2 12s3.5-6"))));
+    }
+
+    @Test
+    @DisplayName("renderiza el interruptor de audiencia en el formulario de video")
+    void rendersVideoFormAudienciaSwitch() throws Exception {
+        mvc.perform(get("/admin/videos/nuevo"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/video-form"))
+                .andExpect(content().string(containsString("¿A quién va dirigido este video?")))
+                .andExpect(content().string(containsString("audiencia-switch")))
+                .andExpect(content().string(containsString(">Para personas con discapacidad</label>")))
+                .andExpect(content().string(containsString(">Sin discapacidad</label>")))
+                .andExpect(content().string(containsString("Elige a quién va dirigido este video.")));
     }
 
     private UUID tempAdmin() {
