@@ -3,6 +3,7 @@ package com.mundomanitas.api.service;
 import com.mundomanitas.api.model.ContenidoItem;
 import com.mundomanitas.api.model.CursoModulo;
 import com.mundomanitas.api.model.Inscripcion;
+import com.mundomanitas.api.model.Usuario;
 import com.mundomanitas.api.model.Video;
 import com.mundomanitas.api.repository.ContenidoItemRepository;
 import com.mundomanitas.api.repository.CursoModuloRepository;
@@ -40,7 +41,7 @@ public class VideoReproduccionService {
     }
 
     @Transactional(readOnly = true)
-    public Reproduccion play(UUID videoId, Inscripcion inscripcion) {
+    public Reproduccion play(UUID videoId, Inscripcion inscripcion, Usuario usuario) {
         if (inscripcion == null || inscripcion.getCurso() == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Matrícula no encontrada");
         }
@@ -55,6 +56,10 @@ public class VideoReproduccionService {
         if (origen != null && !origen.isVisible()) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "La clase no está disponible");
+        }
+        if (usuario == null || video.isParaDiscapacidad() != usuario.isTieneDiscapacidad()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "La clase no está disponible para esta cuenta");
         }
         String url = YouTubeLink.embedUrl(video.getYoutubeId());
         if (url == null) {

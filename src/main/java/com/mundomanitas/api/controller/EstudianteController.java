@@ -196,7 +196,7 @@ public class EstudianteController {
             }
         } else if (videoId != null) {
             try {
-                player = reproduccion.play(videoId, inscripcion);
+                player = reproduccion.play(videoId, inscripcion, usuario);
                 selectedVideoId = videoId;
                 selectedDone = doneVideos.contains(videoId);
             } catch (ResponseStatusException exception) {

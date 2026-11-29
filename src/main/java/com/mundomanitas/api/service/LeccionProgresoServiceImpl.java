@@ -5,6 +5,7 @@ import com.mundomanitas.api.model.ContenidoItem;
 import com.mundomanitas.api.model.Inscripcion;
 import com.mundomanitas.api.model.LeccionProgreso;
 import com.mundomanitas.api.model.Usuario;
+import com.mundomanitas.api.model.Video;
 import com.mundomanitas.api.repository.ContenidoItemRepository;
 import com.mundomanitas.api.repository.InscripcionRepository;
 import com.mundomanitas.api.repository.LeccionProgresoRepository;
@@ -21,8 +22,10 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -112,10 +115,14 @@ public class LeccionProgresoServiceImpl implements LeccionProgresoService {
                         HttpStatus.NOT_FOUND, "No estás inscripto en ese curso"));
         UUID cursoId = inscripcion.getCurso().getId();
 
-        if (!videos.findById(videoId).isPresent()
-                || !videos.existeInCurso(videoId, cursoId)) {
+        Optional<Video> encontrado = videos.findById(videoId);
+        if (encontrado.isEmpty() || !videos.existeInCurso(videoId, cursoId)) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "El video no pertenece a este curso");
+        }
+        if (encontrado.get().isParaDiscapacidad() != usuario.isTieneDiscapacidad()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "La clase no está disponible para esta cuenta");
         }
         ContenidoItem origen = items.buscarPorOrigenTipoAndOrigenId("VIDEO", videoId);
         if (origen != null && !origen.isVisible()) {
@@ -140,20 +147,26 @@ public class LeccionProgresoServiceImpl implements LeccionProgresoService {
         return finalizado;
     }
 
-    /** Marca todos los videos cuando se usa el acceso directo "Ya terminé". */
+    /** Marca los videos de la audiencia de la cuenta al usar "Ya terminé". */
     @Override
     @Transactional
     public void completeAll(Inscripcion inscripcion) {
         checkNotNull(inscripcion, "enrollment");
         Set<UUID> existing = finalizadoVideos(inscripcion.getId());
         List<UUID> cursoVideos = videos.buscarIdsPorCursoId(inscripcion.getCurso().getId());
+        boolean tieneDiscapacidad = inscripcion.getUsuario() != null
+                && inscripcion.getUsuario().isTieneDiscapacidad();
+        Set<UUID> deLaAudiencia = videos.findAllById(cursoVideos).stream()
+                .filter(video -> video.isParaDiscapacidad() == tieneDiscapacidad)
+                .map(Video::getId)
+                .collect(Collectors.toSet());
         for (UUID videoId : cursoVideos) {
-            if (!existing.contains(videoId)) {
+            if (deLaAudiencia.contains(videoId) && !existing.contains(videoId)) {
                 progreso.save(new LeccionProgreso(inscripcion.getId(), videoId));
             }
         }
         log.debug("Matrícula {} completada con {} videos",
-                inscripcion.getId(), cursoVideos.size());
+                inscripcion.getId(), deLaAudiencia.size());
     }
 
     /** Total de videos terminados por la cuenta, sobre sus matrículas. */

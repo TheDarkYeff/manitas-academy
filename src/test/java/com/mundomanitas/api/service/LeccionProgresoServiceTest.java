@@ -91,6 +91,25 @@ class LeccionProgresoServiceTest {
     }
 
     @Test
+    @DisplayName("no guarda avance de un video de otra audiencia")
+    void noGuardaAvanceDeOtraAudiencia() {
+        Video videoDiscapacidad = new Video(UUID.randomUUID(), "Clase en señas", "dQw4w9WgXcQ", 1, true);
+        when(enrollments.buscarPorUsuarioAndCursoSlug(usuario, "python")).thenReturn(Optional.of(inscripcion));
+        when(inscripcion.getCurso()).thenReturn(curso);
+        when(videos.findById(videoId)).thenReturn(Optional.of(videoDiscapacidad));
+        when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.toggle(usuario, "python", videoId))
+                .isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
+                    assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+                    assertThat(exception.getReason())
+                            .contains("La clase no está disponible para esta cuenta");
+                });
+
+        verify(progreso, never()).save(any(LeccionProgreso.class));
+    }
+
+    @Test
     @DisplayName("no guarda avance de un video oculto")
     void hiddenVideoCannotBeToggled() {
         ContenidoItem hidden = new ContenidoItem(UUID.randomUUID(), null, "VIDEO", videoId,
@@ -209,8 +228,11 @@ class LeccionProgresoServiceTest {
         UUID third = UUID.randomUUID();
         UUID fourth = UUID.randomUUID();
         when(inscripcion.getId()).thenReturn(inscripcionId);
+        when(inscripcion.getUsuario()).thenReturn(mock(Usuario.class));
         when(inscripcion.getCurso()).thenReturn(curso);
         when(videos.buscarIdsPorCursoId(cursoId)).thenReturn(List.of(first, second, third, fourth));
+        when(videos.findAllById(any())).thenReturn(List.of(
+                video(first, false), video(second, false), video(third, false), video(fourth, false)));
         when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId)).thenReturn(List.of(
                 new LeccionProgreso(inscripcionId, first),
                 new LeccionProgreso(inscripcionId, third)
@@ -219,6 +241,36 @@ class LeccionProgresoServiceTest {
         service.completeAll(inscripcion);
 
         verify(progreso, times(2)).save(any(LeccionProgreso.class));
+    }
+
+    private Video video(UUID id, boolean paraDiscapacidad) {
+        Video video = new Video(UUID.randomUUID(), "Clase", "dQw4w9WgXcQ", 0, paraDiscapacidad);
+        org.springframework.test.util.ReflectionTestUtils.setField(video, "id", id);
+        return video;
+    }
+
+    @Test
+    @DisplayName("el acceso directo ya terminé solo marca videos de la audiencia de la cuenta")
+    void completeAllOnlyMarksOwnAudience() {
+        UUID inscripcionId = UUID.randomUUID();
+        UUID propio = UUID.randomUUID();
+        UUID ajeno = UUID.randomUUID();
+        Usuario conDiscapacidad = mock(Usuario.class);
+        when(conDiscapacidad.isTieneDiscapacidad()).thenReturn(true);
+        when(inscripcion.getId()).thenReturn(inscripcionId);
+        when(inscripcion.getUsuario()).thenReturn(conDiscapacidad);
+        when(inscripcion.getCurso()).thenReturn(curso);
+        when(videos.buscarIdsPorCursoId(cursoId)).thenReturn(List.of(propio, ajeno));
+        when(progreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId)).thenReturn(List.of());
+        when(videos.findAllById(any())).thenReturn(List.of(
+                video(propio, true), video(ajeno, false)));
+
+        service.completeAll(inscripcion);
+
+        org.mockito.ArgumentCaptor<LeccionProgreso> captor =
+                org.mockito.ArgumentCaptor.forClass(LeccionProgreso.class);
+        verify(progreso, times(1)).save(captor.capture());
+        assertThat(captor.getValue().getVideoId()).isEqualTo(propio);
     }
 
     @Test

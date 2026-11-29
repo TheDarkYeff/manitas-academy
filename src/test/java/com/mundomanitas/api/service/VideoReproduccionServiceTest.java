@@ -4,6 +4,7 @@ import com.mundomanitas.api.model.ContenidoItem;
 import com.mundomanitas.api.model.Curso;
 import com.mundomanitas.api.model.CursoModulo;
 import com.mundomanitas.api.model.Inscripcion;
+import com.mundomanitas.api.model.Usuario;
 import com.mundomanitas.api.model.Video;
 import com.mundomanitas.api.repository.ContenidoItemRepository;
 import com.mundomanitas.api.repository.CursoModuloRepository;
@@ -38,6 +39,7 @@ class VideoReproduccionServiceTest {
     private UUID videoId;
     private UUID cursoId;
     private Inscripcion inscripcion;
+    private Usuario sinDiscapacidad;
 
     @BeforeEach
     void setUp() {
@@ -48,6 +50,13 @@ class VideoReproduccionServiceTest {
         lenient().when(curso.getId()).thenReturn(cursoId);
         inscripcion = mock(Inscripcion.class);
         lenient().when(inscripcion.getCurso()).thenReturn(curso);
+        sinDiscapacidad = new Usuario("alumno@test.local", "hash", "Alumno");
+    }
+
+    private Usuario conDiscapacidad() {
+        Usuario usuario = new Usuario("alumno@test.local", "hash", "Alumno");
+        usuario.changeTieneDiscapacidad(true);
+        return usuario;
     }
 
     @Test
@@ -57,7 +66,33 @@ class VideoReproduccionServiceTest {
         when(videos.findById(videoId)).thenReturn(Optional.of(video));
         when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
 
-        VideoReproduccionService.Reproduccion reproduccion = service.play(videoId, inscripcion);
+        VideoReproduccionService.Reproduccion reproduccion = service.play(videoId, inscripcion, sinDiscapacidad);
+
+        assertThat(reproduccion.url())
+                .isEqualTo("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&enablejsapi=1");
+    }
+
+    @Test
+    @DisplayName("rechaza un video marcado para la otra audiencia")
+    void rejectsVideoOtraAudiencia() {
+        Video video = new Video(UUID.randomUUID(), "Clase en señas", "dQw4w9WgXcQ", 1, true);
+        when(videos.findById(videoId)).thenReturn(Optional.of(video));
+        when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.play(videoId, inscripcion, sinDiscapacidad))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("La clase no está disponible para esta cuenta");
+    }
+
+    @Test
+    @DisplayName("reproduce un video de la audiencia de la cuenta")
+    void playsVideoDeSuAudiencia() {
+        Video video = new Video(UUID.randomUUID(), "Clase en señas", "dQw4w9WgXcQ", 1, true);
+        when(videos.findById(videoId)).thenReturn(Optional.of(video));
+        when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
+
+        VideoReproduccionService.Reproduccion reproduccion =
+                service.play(videoId, inscripcion, conDiscapacidad());
 
         assertThat(reproduccion.url())
                 .isEqualTo("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&enablejsapi=1");
@@ -70,7 +105,7 @@ class VideoReproduccionServiceTest {
         when(videos.findById(videoId)).thenReturn(Optional.of(video));
         when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
 
-        assertThatThrownBy(() -> service.play(videoId, inscripcion))
+        assertThatThrownBy(() -> service.play(videoId, inscripcion, sinDiscapacidad))
                 .isInstanceOf(ResponseStatusException.class);
     }
 
@@ -84,7 +119,7 @@ class VideoReproduccionServiceTest {
         when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
         when(items.buscarPorOrigenTipoAndOrigenId("VIDEO", videoId)).thenReturn(hidden);
 
-        assertThatThrownBy(() -> service.play(videoId, inscripcion))
+        assertThatThrownBy(() -> service.play(videoId, inscripcion, sinDiscapacidad))
                 .isInstanceOf(ResponseStatusException.class);
     }
 
