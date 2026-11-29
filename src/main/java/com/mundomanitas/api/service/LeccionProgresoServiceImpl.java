@@ -129,8 +129,9 @@ public class LeccionProgresoServiceImpl implements LeccionProgresoService {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "El video no está disponible");
         }
-        int total = videos.contarPorCursoIdYDiscapacidad(cursoId, usuario.isTieneDiscapacidad());
-        if (total == 0) {
+        List<UUID> deLaAudiencia = videos.buscarIdsPorCursoIdYDiscapacidad(
+                cursoId, usuario.isTieneDiscapacidad());
+        if (deLaAudiencia.isEmpty()) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Este curso todavía no tiene videos");
         }
@@ -141,7 +142,8 @@ public class LeccionProgresoServiceImpl implements LeccionProgresoService {
                 () -> progreso.save(new LeccionProgreso(inscripcion.getId(), videoId))
         );
 
-        boolean finalizado = progreso.contarPorInscripcionId(inscripcion.getId()) == total;
+        Set<UUID> done = finalizadoVideos(inscripcion.getId());
+        boolean finalizado = deLaAudiencia.stream().allMatch(done::contains);
         log.info("Video actualizado en matrícula {}; curso completo={}",
                 inscripcion.getId(), finalizado);
         return finalizado;
@@ -176,9 +178,11 @@ public class LeccionProgresoServiceImpl implements LeccionProgresoService {
         int finalizadoVideos = 0;
         int totalVideos = 0;
         for (Inscripcion inscripcion : mine) {
-            totalVideos += videos.contarPorCursoIdYDiscapacidad(
+            List<UUID> deLaAudiencia = videos.buscarIdsPorCursoIdYDiscapacidad(
                     inscripcion.getCurso().getId(), tieneDiscapacidad(inscripcion));
-            finalizadoVideos += finalizado(inscripcion.getId());
+            Set<UUID> done = finalizadoVideos(inscripcion.getId());
+            totalVideos += deLaAudiencia.size();
+            finalizadoVideos += deLaAudiencia.stream().filter(done::contains).count();
         }
         int percent = totalVideos == 0
                 ? 0
