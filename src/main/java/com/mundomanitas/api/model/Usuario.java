@@ -71,6 +71,10 @@ public class Usuario {
     @Column(name = "uses_lsp", nullable = false)
     private boolean usaLsp;
 
+    /** Criterio de audiencia de videos; no guarda ningún detalle médico (V20). */
+    @Column(name = "tiene_discapacidad", nullable = false)
+    private boolean tieneDiscapacidad;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private OffsetDateTime fechaCreacion;
 
@@ -183,6 +187,15 @@ public class Usuario {
     /** Identificador LSP de la cuenta; lo elige la persona al registrarse o en accesibilidad. */
     public void changeUsaLsp(boolean usaLsp) {
         this.usaLsp = usaLsp;
+    }
+
+    public boolean isTieneDiscapacidad() {
+        return tieneDiscapacidad;
+    }
+
+    /** Se responde una sola vez, al crear la cuenta. */
+    public void changeTieneDiscapacidad(boolean tieneDiscapacidad) {
+        this.tieneDiscapacidad = tieneDiscapacidad;
     }
 
     public void changePreferencias(String theme, boolean notifyEmail) {

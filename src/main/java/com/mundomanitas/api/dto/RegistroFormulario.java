@@ -29,8 +29,8 @@ public class RegistroFormulario {
     @AssertTrue(message = "Tenés que aceptar los términos para continuar.")
     private boolean acceptTerms;
 
-    /** Identificador LSP: la persona necesita los videos en lengua de señas. */
-    private boolean quiereLsp;
+    /** Audiencia de los videos; Boolean para distinguir «sin responder» de «No». */
+    private Boolean tieneDiscapacidad;
 
     public String getNombreCompleto() {
         return nombreCompleto;
@@ -72,11 +72,20 @@ public class RegistroFormulario {
         this.acceptTerms = acceptTerms;
     }
 
+    public Boolean getTieneDiscapacidad() {
+        return tieneDiscapacidad;
+    }
+
+    public void setTieneDiscapacidad(Boolean tieneDiscapacidad) {
+        this.tieneDiscapacidad = tieneDiscapacidad;
+    }
+
+    /** Alias temporal mientras se actualizan las plantillas; se retira con la Tarea 2. */
     public boolean isQuiereLsp() {
-        return quiereLsp;
+        return Boolean.TRUE.equals(tieneDiscapacidad);
     }
 
     public void setQuiereLsp(boolean quiereLsp) {
-        this.quiereLsp = quiereLsp;
+        this.tieneDiscapacidad = quiereLsp;
     }
 }

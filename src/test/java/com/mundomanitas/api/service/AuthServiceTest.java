@@ -57,16 +57,31 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("guarda el identificador LSP elegido en el registro")
-    void registersLspAccount() {
+    @DisplayName("guarda la discapacidad declarada y la refleja en el identificador LSP")
+    void registersDiscapacidad() {
         RegistroFormulario formulario = formulario("ana@correo.com", "Ana Quispe");
-        formulario.setQuiereLsp(true);
+        formulario.setTieneDiscapacidad(true);
         when(contrasenaEncoder.encode("ClaveSegura2026")).thenReturn("bcrypt-nuevo");
         when(users.save(any(Usuario.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Usuario saved = service.registro(formulario);
 
+        assertThat(saved.isTieneDiscapacidad()).isTrue();
         assertThat(saved.isUsaLsp()).isTrue();
+    }
+
+    @Test
+    @DisplayName("guarda una cuenta sin discapacidad")
+    void registersSinDiscapacidad() {
+        RegistroFormulario formulario = formulario("ana@correo.com", "Ana Quispe");
+        formulario.setTieneDiscapacidad(false);
+        when(contrasenaEncoder.encode("ClaveSegura2026")).thenReturn("bcrypt-nuevo");
+        when(users.save(any(Usuario.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Usuario saved = service.registro(formulario);
+
+        assertThat(saved.isTieneDiscapacidad()).isFalse();
+        assertThat(saved.isUsaLsp()).isFalse();
     }
 
     @Test
