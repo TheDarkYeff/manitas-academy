@@ -122,8 +122,9 @@ class DatosExposureAndRateLimitTest {
                     .getResponse().getContentAsString();
 
             assertThat(html).contains("si tenés discapacidad");
-            assertThat(html).contains("para mostrarte los videos correspondientes");
-            assertThat(html).doesNotContain("No pedimos datos de salud ni información sensible");
+            assertThat(html).contains("dato sensible que recogemos con tu consentimiento");
+            assertThat(html).contains("No pedimos diagnósticos ni documentos médicos");
+            assertThat(html).doesNotContain("No pedimos diagnósticos, documentos médicos ni información sensible");
         }
 
         @Test
