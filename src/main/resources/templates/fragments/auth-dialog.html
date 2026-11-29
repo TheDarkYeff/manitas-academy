@@ -92,10 +92,7 @@
                 <header class="auth-head">
                     <p class="section-kicker">Cuentas</p>
                     <h2 id="auth-register-title">Creá tu cuenta</h2>
-                    <p class="auth-sub">
-                        Empezá gratis y sin tarjeta. Al crear tu cuenta nos decís
-                        si tenés discapacidad para acceder a los videos adecuados.
-                    </p>
+                    <p class="auth-sub">Empezá gratis y sin tarjeta.</p>
                 </header>
 
                 <div class="auth-alert auth-alert--error" data-auth-error role="alert" hidden></div>
@@ -153,25 +150,27 @@
                         </div>
                     </div>
 
-                    <fieldset class="auth-accesibilidad"
+                    <fieldset class="field audiencia-field"
                               aria-describedby="modal-tieneDiscapacidad-hint modal-tieneDiscapacidad-error">
-                        <legend>Accesibilidad</legend>
+                        <legend>Videos que vas a ver</legend>
                         <p class="field-hint" id="modal-tieneDiscapacidad-hint">
-                            ¿Tenés discapacidad? Elegí una opción para mostrarte
-                            los videos correspondientes. Solo guardamos esa respuesta:
-                            no pedimos diagnósticos ni detalles médicos.
+                            Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento.
+                            <a th:href="@{/privacidad}">Ver privacidad</a>.
                         </p>
-                        <div class="auth-radio-row">
-                            <label class="check" for="modal-tieneDiscapacidad">
-                                <input id="modal-tieneDiscapacidad" name="tieneDiscapacidad"
-                                       type="radio" value="true" required>
-                                <span>Sí, tengo discapacidad</span>
-                            </label>
-                            <label class="check" for="modal-tieneDiscapacidad-no">
-                                <input id="modal-tieneDiscapacidad-no" name="tieneDiscapacidad"
-                                       type="radio" value="false" required>
-                                <span>No tengo discapacidad</span>
-                            </label>
+                        <div class="audiencia-switch">
+                            <input id="modal-tieneDiscapacidad-no" class="audiencia-switch__input"
+                                   name="tieneDiscapacidad" type="radio" value="false"
+                                   aria-describedby="modal-tieneDiscapacidad-hint" required>
+                            <label class="audiencia-switch__face audiencia-switch__face--no"
+                                   for="modal-tieneDiscapacidad-no">No</label>
+                            <input id="modal-tieneDiscapacidad" class="audiencia-switch__input"
+                                   name="tieneDiscapacidad" type="radio" value="true"
+                                   aria-describedby="modal-tieneDiscapacidad-hint" required>
+                            <label class="audiencia-switch__face audiencia-switch__face--si"
+                                   for="modal-tieneDiscapacidad">Sí</label>
+                            <span class="audiencia-switch__knob" aria-hidden="true">
+                                <span class="audiencia-switch__empty">Elegí</span>
+                            </span>
                         </div>
                         <p class="field-error" id="modal-tieneDiscapacidad-error" role="alert" hidden></p>
                     </fieldset>

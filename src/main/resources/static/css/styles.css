@@ -2691,6 +2691,98 @@ html[data-theme="dark"] .field select {
     gap: .45rem 1.2rem;
 }
 
+/* Interruptor de audiencia: Elegí / No / Sí, sin opción preseleccionada. */
+.audiencia-field {
+    gap: .55rem;
+}
+
+.audiencia-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-width: 220px;
+    max-width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--field);
+}
+
+.audiencia-switch__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.audiencia-switch__face {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 .9rem;
+    color: var(--muted);
+    font-size: .86rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+
+.audiencia-switch__knob {
+    position: absolute;
+    z-index: 1;
+    top: 3px;
+    left: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(50% - 4px);
+    height: calc(100% - 6px);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: .78rem;
+    font-weight: 700;
+    transform: translateX(50%);
+    transition: transform .2s var(--ease), background .2s ease, color .2s ease;
+}
+
+.audiencia-switch__empty {
+    display: none;
+}
+
+.audiencia-field:not(:has(.audiencia-switch__input:checked)) .audiencia-switch__empty {
+    display: inline;
+}
+
+.audiencia-switch:has(.audiencia-switch__input[value="false"]:checked) .audiencia-switch__knob,
+.audiencia-switch:has(.audiencia-switch__input[value="true"]:checked) .audiencia-switch__knob {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.audiencia-switch:has(.audiencia-switch__input[value="false"]:checked) .audiencia-switch__knob {
+    transform: translateX(0);
+}
+
+.audiencia-switch:has(.audiencia-switch__input[value="true"]:checked) .audiencia-switch__knob {
+    transform: translateX(100%);
+}
+
+.audiencia-switch__input[value="false"]:checked ~ .audiencia-switch__face--no,
+.audiencia-switch__input[value="true"]:checked ~ .audiencia-switch__face--si {
+    color: var(--on-accent);
+    font-weight: 700;
+}
+
+.audiencia-switch__input:focus-visible + .audiencia-switch__face {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
 .auth-terms {
     display: grid;
     gap: .4rem;

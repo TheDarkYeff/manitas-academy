@@ -16,10 +16,7 @@
                 <header class="auth-head">
                     <p class="section-kicker">Cuentas</p>
                     <h1 id="titulo-registro">Creá tu cuenta</h1>
-                    <p class="auth-sub">
-                        Empezá gratis y sin tarjeta. Al crear tu cuenta nos decís
-                        si tenés discapacidad para acceder a los videos adecuados.
-                    </p>
+                    <p class="auth-sub">Empezá gratis y sin tarjeta.</p>
                 </header>
 
                 <form class="auth-form" th:action="@{/registro}" method="post"
@@ -93,29 +90,31 @@
                            th:errors="*{confirmContrasena}" role="alert"></p>
                     </div>
 
-                    <fieldset class="auth-accesibilidad"
+                    <fieldset class="field audiencia-field"
                               aria-describedby="tieneDiscapacidad-hint tieneDiscapacidad-error">
-                        <legend>Accesibilidad</legend>
+                        <legend>Videos que vas a ver</legend>
                         <p class="field-hint" id="tieneDiscapacidad-hint">
-                            ¿Tenés discapacidad? Elegí una opción para mostrarte
-                            los videos correspondientes. Solo guardamos esa respuesta:
-                            no pedimos diagnósticos ni detalles médicos.
+                            Elegí qué videos ver. Es un dato sensible; se usa con tu consentimiento.
+                            <a th:href="@{/privacidad}">Ver privacidad</a>.
                         </p>
-                        <div class="auth-radio-row">
-                            <label class="check" for="tieneDiscapacidad-si">
-                                <input id="tieneDiscapacidad-si" type="radio"
-                                       th:field="*{tieneDiscapacidad}" value="true"
-                                       th:attr="aria-invalid=${#fields.hasErrors('tieneDiscapacidad')} ? 'true' : null,
-                                                aria-describedby=${#fields.hasErrors('tieneDiscapacidad')} ? 'tieneDiscapacidad-error' : 'tieneDiscapacidad-hint'"
-                                       required>
-                                <span>Sí, tengo discapacidad</span>
-                            </label>
-                            <label class="check" for="tieneDiscapacidad-no">
-                                <input id="tieneDiscapacidad-no" type="radio"
-                                       th:field="*{tieneDiscapacidad}" value="false"
-                                       required>
-                                <span>No tengo discapacidad</span>
-                            </label>
+                        <div class="audiencia-switch">
+                            <input id="tieneDiscapacidad-no" class="audiencia-switch__input"
+                                   type="radio" th:field="*{tieneDiscapacidad}" value="false"
+                                   th:attr="aria-invalid=${#fields.hasErrors('tieneDiscapacidad')} ? 'true' : null,
+                                            aria-describedby=${#fields.hasErrors('tieneDiscapacidad')} ? 'tieneDiscapacidad-error' : 'tieneDiscapacidad-hint'"
+                                   required>
+                            <label class="audiencia-switch__face audiencia-switch__face--no"
+                                   for="tieneDiscapacidad-no">No</label>
+                            <input id="tieneDiscapacidad-si" class="audiencia-switch__input"
+                                   type="radio" th:field="*{tieneDiscapacidad}" value="true"
+                                   th:attr="aria-invalid=${#fields.hasErrors('tieneDiscapacidad')} ? 'true' : null,
+                                            aria-describedby=${#fields.hasErrors('tieneDiscapacidad')} ? 'tieneDiscapacidad-error' : 'tieneDiscapacidad-hint'"
+                                   required>
+                            <label class="audiencia-switch__face audiencia-switch__face--si"
+                                   for="tieneDiscapacidad-si">Sí</label>
+                            <span class="audiencia-switch__knob" aria-hidden="true">
+                                <span class="audiencia-switch__empty">Elegí</span>
+                            </span>
                         </div>
                         <p class="field-error" id="tieneDiscapacidad-error"
                            th:if="${#fields.hasErrors('tieneDiscapacidad')}"

@@ -52,7 +52,11 @@ class LoginModalOnlyTest {
         mvc.perform(get("/?login"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
-                .andExpect(content().string(containsString("id=\"auth-dialog\"")));
+                .andExpect(content().string(containsString("id=\"auth-dialog\"")))
+                .andExpect(content().string(containsString("id=\"modal-tieneDiscapacidad\"")))
+                .andExpect(content().string(containsString("id=\"modal-tieneDiscapacidad-no\"")))
+                .andExpect(content().string(containsString("audiencia-switch")))
+                .andExpect(content().string(containsString(">Elegí<")));
     }
 
     @Test
