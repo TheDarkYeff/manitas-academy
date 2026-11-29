@@ -397,7 +397,8 @@ public class AdminCatalogServiceImpl implements AdminCatalogService {
                     curso == null ? "Curso eliminado" : curso.getTitulo(),
                     video.getTitulo(),
                     youtubeEnlace(video),
-                    video.getPosicion());
+                    video.getPosicion(),
+                    video.isParaDiscapacidad());
         });
     }
 
@@ -406,7 +407,7 @@ public class AdminCatalogServiceImpl implements AdminCatalogService {
     public AdminVideoFormulario videoFormulario(UUID id) {
         Video video = videos.findById(id).orElseThrow();
         return new AdminVideoFormulario(video.getModuloId(), video.getTitulo(), video.getPosicion(),
-                youtubeEnlace(video));
+                youtubeEnlace(video), video.isParaDiscapacidad());
     }
 
     @Override
@@ -414,7 +415,8 @@ public class AdminCatalogServiceImpl implements AdminCatalogService {
     public UUID createVideo(AdminVideoFormulario formulario, UUID actor) {
         requireModulo(formulario.moduloId());
         Video video = new Video(formulario.moduloId(), requireText(formulario.titulo(), "título"),
-                youtubeId(formulario.youtubeUrl()), formulario.posicion());
+                youtubeId(formulario.youtubeUrl()), formulario.posicion(),
+                Boolean.TRUE.equals(formulario.paraDiscapacidad()));
         videos.save(video);
         videos.flush();
         refreshLessons(video.getModuloId());
@@ -431,7 +433,8 @@ public class AdminCatalogServiceImpl implements AdminCatalogService {
         UUID previousModulo = video.getModuloId();
         requireModulo(formulario.moduloId());
         video.update(requireText(formulario.titulo(), "título"),
-                youtubeId(formulario.youtubeUrl()), formulario.posicion());
+                youtubeId(formulario.youtubeUrl()), formulario.posicion(),
+                Boolean.TRUE.equals(formulario.paraDiscapacidad()));
         video.moveTo(formulario.moduloId());
         if (!previousModulo.equals(formulario.moduloId())) {
             refreshLessons(previousModulo);

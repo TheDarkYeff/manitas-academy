@@ -276,7 +276,8 @@ class AdminPanelFlujoTest {
                         .param("moduloId", moduloId.toString())
                         .param("titulo", "Clase 1")
                         .param("posicion", "0")
-                        .param("youtubeUrl", youtube))
+                        .param("youtubeUrl", youtube)
+                        .param("paraDiscapacidad", "false"))
                 .andExpect(redirectedUrl("/admin/videos/" + videoId + "/editar"))
                 .andExpect(flash().attribute("panelOk", "El video se creó correctamente."));
 
@@ -300,6 +301,26 @@ class AdminPanelFlujoTest {
     }
 
     @Test
+    @DisplayName("crear un video declara si su audiencia tiene discapacidad")
+    void createVideoConAudiencia() throws Exception {
+        UUID moduloId = UUID.randomUUID();
+        UUID videoId = UUID.randomUUID();
+        when(catalog.createVideo(any(AdminVideoFormulario.class), eq(actor))).thenReturn(videoId);
+
+        mvc.perform(post("/admin/videos")
+                        .param("moduloId", moduloId.toString())
+                        .param("titulo", "Clase en señas")
+                        .param("posicion", "0")
+                        .param("youtubeUrl", "https://youtu.be/dQw4w9WgXcQ")
+                        .param("paraDiscapacidad", "true"))
+                .andExpect(redirectedUrl("/admin/videos/" + videoId + "/editar"));
+
+        ArgumentCaptor<AdminVideoFormulario> video = ArgumentCaptor.forClass(AdminVideoFormulario.class);
+        verify(catalog).createVideo(video.capture(), eq(actor));
+        assertThat(video.getValue().paraDiscapacidad()).isTrue();
+    }
+
+    @Test
     @DisplayName("reordenar y borrar módulos, videos y ejercicios pasa por el actor")
     void moveAndDeleteContenido() throws Exception {
         UUID moduloId = UUID.randomUUID();
@@ -309,7 +330,7 @@ class AdminPanelFlujoTest {
                 .thenReturn(new AdminModuloFormulario(UUID.randomUUID(), "Unidad 1", 0));
         when(catalog.videoFormulario(videoId))
                 .thenReturn(new AdminVideoFormulario(moduloId, "Clase 1", 0,
-                        "https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
+                        "https://www.youtube.com/watch?v=dQw4w9WgXcQ", false));
         when(catalog.ejercicioFormulario(ejercicioId))
                 .thenReturn(new AdminEjercicioFormulario(moduloId, "Práctica 1", "Consigna", 0));
 
@@ -477,7 +498,7 @@ class AdminPanelFlujoTest {
                 .thenReturn(new AdminCatalogService.PublicarLista(List.of("portada"), false));
         when(catalog.moduloFormulario(moduloId)).thenReturn(new AdminModuloFormulario(cursoId, "Unidad 1", 0));
         when(catalog.videoFormulario(videoId)).thenReturn(new AdminVideoFormulario(moduloId, "Clase 1", 0,
-                "https://youtu.be/dQw4w9WgXcQ"));
+                "https://youtu.be/dQw4w9WgXcQ", false));
         when(catalog.ejercicioFormulario(ejercicioId))
                 .thenReturn(new AdminEjercicioFormulario(moduloId, "Práctica 1", "Consigna", 0));
         when(catalog.usuarioFormulario(usuarioId)).thenReturn(new AdminUsuarioFormulario(
@@ -591,7 +612,8 @@ class AdminPanelFlujoTest {
                         .param("moduloId", moduloId.toString())
                         .param("titulo", "Clase 1")
                         .param("posicion", "0")
-                        .param("youtubeUrl", "https://youtu.be/dQw4w9WgXcQ"))
+                        .param("youtubeUrl", "https://youtu.be/dQw4w9WgXcQ")
+                        .param("paraDiscapacidad", "false"))
                 .andExpect(redirectedUrl("/admin/videos/" + videoId + "/editar"))
                 .andExpect(flash().attribute("panelOk", "El video se guardó."));
 

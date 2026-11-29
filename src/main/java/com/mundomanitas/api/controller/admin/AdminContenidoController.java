@@ -194,7 +194,7 @@ public class AdminContenidoController extends AdminBaseController {
     @GetMapping("/videos/nuevo")
     public String newVideo(Model model) {
         common(model, "videos", "Nuevo video");
-        model.addAttribute("adminVideoFormulario", new AdminVideoFormulario(null, "", 0, ""));
+        model.addAttribute("adminVideoFormulario", new AdminVideoFormulario(null, "", 0, "", null));
         model.addAttribute("options", catalog.moduloOptions());
         model.addAttribute("cursoOptions", catalog.cursoOptions());
         return "admin/video-form";

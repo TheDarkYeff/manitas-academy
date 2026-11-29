@@ -128,7 +128,7 @@ public class AdminCursoContenidoServiceImpl implements AdminCursoContenidoServic
                     formulario.duracionSegundos(), formulario.posicion(), formulario.visible());
             items.save(item);
         } else if ("VIDEO".equals(type)) {
-            Video video = new Video(formulario.moduloId(), titulo, youtubeId, formulario.posicion());
+            Video video = new Video(formulario.moduloId(), titulo, youtubeId, formulario.posicion(), false);
             videos.save(video);
             videos.flush();
             item = items.buscarPorOrigenTipoAndOrigenId(type, video.getId());
@@ -197,7 +197,7 @@ public class AdminCursoContenidoServiceImpl implements AdminCursoContenidoServic
         } else if ("VIDEO".equals(type)) {
             Video video = videos.findById(item.getOrigenId())
                     .orElseThrow(() -> new IllegalArgumentException("Video no encontrado"));
-            video.update(titulo, ContenidoEnlaces.youtubeId(formulario.youtubeUrl()), formulario.posicion());
+            video.update(titulo, ContenidoEnlaces.youtubeId(formulario.youtubeUrl()), formulario.posicion(), false);
             video.moveTo(formulario.moduloId());
             videos.save(video);
             videos.flush();

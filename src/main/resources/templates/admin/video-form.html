@@ -60,6 +60,26 @@
                                         aria-describedby=${#fields.hasErrors('posicion')} ? 'error-video-posicion' : null">
                         <small id="error-video-posicion" class="admin-error" th:if="${#fields.hasErrors('posicion')}" th:errors="*{posicion}"></small>
                     </div>
+                    <fieldset class="admin-field admin-span-2" aria-describedby="hint-video-audiencia error-video-audiencia">
+                        <legend>Audiencia del video</legend>
+                        <small id="hint-video-audiencia" class="admin-hint">
+                            Elegí quién puede ver esta clase. No guardamos diagnósticos ni detalles médicos.
+                        </small>
+                        <label class="check" for="video-audiencia-si">
+                            <input id="video-audiencia-si" type="radio" th:field="*{paraDiscapacidad}" value="true"
+                                   th:attr="aria-invalid=${#fields.hasErrors('paraDiscapacidad')} ? 'true' : null,
+                                            aria-describedby=${#fields.hasErrors('paraDiscapacidad')} ? 'error-video-audiencia' : 'hint-video-audiencia'"
+                                   required>
+                            <span>Para personas con discapacidad</span>
+                        </label>
+                        <label class="check" for="video-audiencia-no">
+                            <input id="video-audiencia-no" type="radio" th:field="*{paraDiscapacidad}" value="false" required>
+                            <span>Sin discapacidad</span>
+                        </label>
+                        <small id="error-video-audiencia" class="admin-error"
+                               th:if="${#fields.hasErrors('paraDiscapacidad')}"
+                               th:errors="*{paraDiscapacidad}"></small>
+                    </fieldset>
                 </div>
                 <div class="admin-form-actions">
                     <button class="btn btn-admin" type="submit" th:text="${itemId != null} ? 'Guardar cambios' : 'Crear video'">Guardar</button>

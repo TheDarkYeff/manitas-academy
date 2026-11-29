@@ -206,7 +206,7 @@ class SoftwareFlujoTest {
             UUID moduloId = catalog.createModulo(
                     new AdminModuloFormulario(cursoId, "Unidad 1", 0), actor);
             UUID videoId = catalog.createVideo(new AdminVideoFormulario(moduloId, "Clase 1", 0,
-                    "https://www.youtube.com/watch?v=dQw4w9WgXcQ"), actor);
+                    "https://www.youtube.com/watch?v=dQw4w9WgXcQ", false), actor);
             catalog.setPublished(cursoId, true, actor);
             return items.buscarPorOrigenTipoAndOrigenId("VIDEO", videoId).getId();
         } finally {

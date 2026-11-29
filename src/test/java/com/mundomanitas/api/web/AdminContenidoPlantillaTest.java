@@ -134,7 +134,7 @@ class AdminContenidoPlantillaTest {
         UUID moduloId = catalog.createModulo(
                 new AdminModuloFormulario(cursoId, "Unidad render", 0), actor);
         catalog.createVideo(new AdminVideoFormulario(moduloId, "Clase render", 0,
-                "https://youtu.be/dQw4w9WgXcQ"), actor);
+                "https://youtu.be/dQw4w9WgXcQ", false), actor);
         catalog.createEjercicio(new AdminEjercicioFormulario(moduloId, "Ejercicio render",
                 "Consigna render.", 0), actor);
         adminContenido.createSeccion(moduloId,

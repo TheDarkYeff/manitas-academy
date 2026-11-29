@@ -53,7 +53,7 @@ class VideoReproduccionServiceTest {
     @Test
     @DisplayName("arma el embed de YouTube desde el identificador guardado")
     void playsYouTube() {
-        Video video = new Video(UUID.randomUUID(), "Clase 1", "dQw4w9WgXcQ", 1);
+        Video video = new Video(UUID.randomUUID(), "Clase 1", "dQw4w9WgXcQ", 1, false);
         when(videos.findById(videoId)).thenReturn(Optional.of(video));
         when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
 
@@ -66,7 +66,7 @@ class VideoReproduccionServiceTest {
     @Test
     @DisplayName("rechaza un video sin identificador de YouTube")
     void rejectsVideoWithoutYouTubeId() {
-        Video video = new Video(UUID.randomUUID(), "Clase 1", null, 1);
+        Video video = new Video(UUID.randomUUID(), "Clase 1", null, 1, false);
         when(videos.findById(videoId)).thenReturn(Optional.of(video));
         when(videos.existeInCurso(videoId, cursoId)).thenReturn(true);
 
@@ -77,7 +77,7 @@ class VideoReproduccionServiceTest {
     @Test
     @DisplayName("no reproduce un video cuyo ítem está oculto")
     void hiddenVideoIsNotPlayable() {
-        Video video = new Video(UUID.randomUUID(), "Clase oculta", "dQw4w9WgXcQ", 1);
+        Video video = new Video(UUID.randomUUID(), "Clase oculta", "dQw4w9WgXcQ", 1, false);
         ContenidoItem hidden = new ContenidoItem(UUID.randomUUID(), null, "VIDEO", videoId,
                 "Clase oculta", "Borrador", null, "dQw4w9WgXcQ", 600, 0, false);
         when(videos.findById(videoId)).thenReturn(Optional.of(video));
@@ -94,7 +94,7 @@ class VideoReproduccionServiceTest {
         CursoModulo modulo = new CursoModulo(cursoId, "Unidad 1", 1);
         when(modules.buscarPorCursoIdOrdenarPorPosicionAsc(cursoId)).thenReturn(List.of(modulo));
         when(videos.buscarPorModuloIdOrdenarPorPosicionAsc(modulo.getId()))
-                .thenReturn(List.of(new Video(modulo.getId(), "Clase 1", "dQw4w9WgXcQ", 1)));
+                .thenReturn(List.of(new Video(modulo.getId(), "Clase 1", "dQw4w9WgXcQ", 1, false)));
 
         List<VideoReproduccionService.CursoVideo> cards = service.cursoVideos(cursoId);
 

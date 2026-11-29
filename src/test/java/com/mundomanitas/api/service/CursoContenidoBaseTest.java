@@ -62,7 +62,7 @@ class CursoContenidoBaseTest {
         UUID moduloId = catalog.createModulo(
                 new AdminModuloFormulario(cursoId, "Unidad 1", 0), actor);
         UUID videoId = catalog.createVideo(new AdminVideoFormulario(moduloId, "Clase 1",
-                0, "https://youtu.be/dQw4w9WgXcQ"), actor);
+                0, "https://youtu.be/dQw4w9WgXcQ", false), actor);
         UUID ejercicioId = catalog.createEjercicio(new AdminEjercicioFormulario(moduloId,
                 "Práctica 1", "Consigna real.", 0), actor);
 
