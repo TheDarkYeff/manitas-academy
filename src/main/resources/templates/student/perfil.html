@@ -138,7 +138,7 @@
                           th:object="${contrasenaFormulario}" method="post">
                         <div class="field">
                             <label for="currentPassword">Contraseña actual</label>
-                            <input id="currentPassword" name="currentPassword" type="password"
+                            <input id="currentPassword" name="actualContrasena" type="password"
                                    autocomplete="current-password"
                                    th:classappend="${#fields.hasErrors('actualContrasena')} ? 'is-invalid' : ''"
                                    th:attr="aria-invalid=${#fields.hasErrors('actualContrasena')} ? 'true' : null,
@@ -150,7 +150,7 @@
 
                         <div class="field">
                             <label for="newPassword">Contraseña nueva</label>
-                            <input id="newPassword" name="newPassword" type="password"
+                            <input id="newPassword" name="newContrasena" type="password"
                                    autocomplete="new-password"
                                    th:classappend="${#fields.hasErrors('newContrasena')} ? 'is-invalid' : ''"
                                    th:attr="aria-invalid=${#fields.hasErrors('newContrasena')} ? 'true' : null,
@@ -163,7 +163,7 @@
 
                         <div class="field">
                             <label for="confirmPassword">Repite la contraseña nueva</label>
-                            <input id="confirmPassword" name="confirmPassword" type="password"
+                            <input id="confirmPassword" name="confirmContrasena" type="password"
                                    autocomplete="new-password"
                                    th:classappend="${#fields.hasErrors('confirmContrasena')} ? 'is-invalid' : ''"
                                    th:attr="aria-invalid=${#fields.hasErrors('confirmContrasena')} ? 'true' : null,
