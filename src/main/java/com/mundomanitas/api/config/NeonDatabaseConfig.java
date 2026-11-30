@@ -73,7 +73,7 @@ public class NeonDatabaseConfig {
                     "Falta DATABASE_URL: ejecuta `neon deploy` o define la variable");
         }
         if (rawUrl.startsWith("jdbc:postgresql://")) {
-            return new ParsedDatabase(rawUrl, null, null);
+            return parseJdbc(rawUrl);
         }
 
         URI uri;
@@ -120,6 +120,39 @@ public class NeonDatabaseConfig {
             }
         }
         return new ParsedDatabase(jdbc.toString(), username, password);
+    }
+
+    /**
+     * Algunos Dockerfiles convierten DATABASE_URL a JDBC antes de arrancar y
+     * dejan usuario/contraseña dentro de la autoridad (lo que el driver JDBC
+     * rechaza). Los extraemos y construimos una URL JDBC válida.
+     */
+    static ParsedDatabase parseJdbc(String jdbcUrl) {
+        String prefix = "jdbc:postgresql://";
+        String rest = jdbcUrl.substring(prefix.length());
+        int slash = rest.indexOf('/');
+        if (slash < 0) {
+            throw new IllegalStateException("DATABASE_URL JDBC no incluye el nombre de la base");
+        }
+        String authority = rest.substring(0, slash);
+        String tail = rest.substring(slash + 1);
+
+        String username = null;
+        String password = null;
+        int at = authority.lastIndexOf('@');
+        if (at >= 0) {
+            String userInfo = authority.substring(0, at);
+            authority = authority.substring(at + 1);
+            int colon = userInfo.indexOf(':');
+            if (colon < 0) {
+                username = decode(userInfo);
+            } else {
+                username = decode(userInfo.substring(0, colon));
+                password = decode(userInfo.substring(colon + 1));
+            }
+        }
+
+        return new ParsedDatabase(prefix + authority + '/' + tail, username, password);
     }
 
     private static String decode(String value) {
