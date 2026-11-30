@@ -39,21 +39,14 @@ public class AdminBootstrapServiceImpl implements AdminBootstrapService {
         Optional<Usuario> existing = users.buscarPorEmailIgnorandoMayusculas(normalizedEmail);
         if (existing.isPresent()) {
             Usuario usuario = existing.get();
-            boolean cambiada = false;
+            // ADMIN_PASSWORD solo crea la cuenta si falta: nunca sobrescribe la
+            // clave de una cuenta existente. Si lo hiciera, cada arranque en
+            // Vercel revertiría el cambio hecho desde el perfil o la recuperación
+            // y el login daría "correo o contraseña incorrectos".
             if (!"ADMIN".equals(usuario.getRol())) {
                 usuario.changeRol("ADMIN");
-                log.info("Cuenta administradora promovida email={}", normalizedEmail);
-                cambiada = true;
-            }
-            // ADMIN_PASSWORD manda: si cambió en el entorno, la clave anterior
-            // dejaría de servir y el login daría "correo o contraseña incorrectos".
-            if (!encoder.matches(contrasena, usuario.getContrasenaHash())) {
-                usuario.changeContrasenaHash(encoder.encode(contrasena));
-                log.info("Clave administradora sincronizada desde ADMIN_PASSWORD email={}", normalizedEmail);
-                cambiada = true;
-            }
-            if (cambiada) {
                 users.save(usuario);
+                log.info("Cuenta administradora promovida email={}", normalizedEmail);
             } else {
                 log.info("Cuenta administradora ya disponible email={}", normalizedEmail);
             }
