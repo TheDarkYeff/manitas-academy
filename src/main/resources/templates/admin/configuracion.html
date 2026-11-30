@@ -26,11 +26,6 @@
                                 <span class="admin-config-copy"><strong>Correo</strong>
                                     <small th:text="${correoEnabled} ? 'Disponible' : 'Sin credenciales'">Estado</small></span>
                             </li>
-                            <li>
-                                <span class="admin-config-dot" th:classappend="${stripeEnabled} ? ' is-ok' : ' is-bad'" aria-hidden="true"></span>
-                                <span class="admin-config-copy"><strong>Cobros</strong>
-                                    <small th:text="${stripeEnabled} ? 'Disponible' : 'Sin credenciales'">Estado</small></span>
-                            </li>
                         </ul>
                     </section>
 

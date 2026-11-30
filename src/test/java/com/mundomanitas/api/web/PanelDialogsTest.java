@@ -85,10 +85,9 @@ class PanelDialogsTest {
     }
 
     @Test
-    @DisplayName("el alumno confirma al cerrar la cuenta, cancelar el plan y terminar un curso")
+    @DisplayName("el alumno confirma al cerrar la cuenta y terminar un curso")
     void estudianteIrreversibleActionsAskForConfirmation() throws IOException {
         for (String path : List.of("templates/student/preferencias.html",
-                "templates/student/facturacion.html",
                 "templates/student/curso.html",
                 "templates/student/cursos.html",
                 "templates/student/explorar.html",

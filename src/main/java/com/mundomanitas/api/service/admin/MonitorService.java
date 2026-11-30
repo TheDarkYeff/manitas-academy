@@ -271,8 +271,8 @@ public class MonitorService {
         return List.of(
                 new MonitorSnapshot.Servicio("Base de datos",
                         dbOk ? "PostgreSQL responde" : "PostgreSQL no responde", dbOk),
-                new MonitorSnapshot.Servicio("Checkout",
-                        pagos.isEnabled() ? "Stripe configurado" : "Stripe sin configurar", true),
+                new MonitorSnapshot.Servicio("Pasarela de pago",
+                        pagos.isEnabled() ? "Configurada" : "Sin configurar", true),
                 new MonitorSnapshot.Servicio("Correo",
                         correo.isEnabled() ? "Resend configurado" : "Resend sin configurar", true),
                 new MonitorSnapshot.Servicio("CPU del proceso",

@@ -34,8 +34,8 @@ import java.util.Locale;
 /**
  * Módulo de perfil: datos personales, foto, contraseña y tipo de cuenta.
  *
- * <p>El plan ya no se cambia a mano: solo se activa cuando Stripe confirma
- * el cobro. Los números de la sección salen de PostgreSQL.</p>
+ * <p>El plan ya no se cambia a mano: solo se activa cuando se confirma un
+ * cobro. Los números de la sección salen de PostgreSQL.</p>
  */
 @Controller
 @RequestMapping("/panel")

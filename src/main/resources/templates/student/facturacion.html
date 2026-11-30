@@ -17,12 +17,11 @@
                 <div>
                     <p class="panel-eyebrow">Tu suscripción</p>
                     <h1>Facturación</h1>
-                    <p>Plan, pagos y cancelación.</p>
+                    <p>Plan y movimientos de tu membresía.</p>
                 </div>
                 <span class="panel-plan panel-plan--static"
                       th:text="${'Plan ' + usuarioActual.planLabel()}">Plan gratis</span>
             </div>
-
 
             <ul class="panel-kpis" aria-label="Resumen de facturación">
                 <li class="panel-kpi">
@@ -53,23 +52,14 @@
                     <article class="panel-plan-card" th:each="opcion : ${planes}">
                         <h3 th:text="${opcion.label}">Mensual</h3>
                         <span class="panel-plan-price" th:text="${opcion.priceLabel()}">S/ 29 al mes</span>
-                        <p>Catálogo completo. Cancela cuando quieras.</p>
+                        <p>Catálogo completo durante todo el período pagado.</p>
                         <span class="panel-plan-tag" th:if="${usuarioActual.plan() == opcion}">Plan actual</span>
-
-                        <button class="btn btn-dark" type="button" th:if="${embeddedEnabled}"
-                                th:data-checkout-plan="${opcion.name()}">
-                            Pagar dentro del panel <span aria-hidden="true">→</span>
-                        </button>
                     </article>
                 </div>
 
-                <p class="panel-note" th:if="${pagoEnabled and !embeddedEnabled}">
-                    Falta la clave pública de Stripe para mostrar el pago embebido. El plan
-                    no se activa sin el cobro confirmado.
-                </p>
-                <p class="panel-note" th:unless="${pagoEnabled}">
-                    Los pagos todavía no están habilitados en este entorno: falta configurar Stripe.
-                    El plan no se puede activar sin el cobro confirmado.
+                <p class="panel-note">
+                    Los pagos online todavía no están disponibles. El plan se activa recién
+                    cuando se confirme un cargo; nunca se habilita a mano.
                 </p>
             </section>
 
@@ -126,55 +116,13 @@
                 </div>
             </section>
 
-            <section class="panel-section" th:if="${canCancel}" aria-labelledby="titulo-cancelar">
-                <div class="panel-section-head">
-                    <h2 id="titulo-cancelar">Cancelar suscripción</h2>
-                    <span class="panel-rule" aria-hidden="true"></span>
-                </div>
-                <p class="panel-progress-copy" th:if="${!cancelAtPeriodFin}">
-                    La cancelación rige al final del período pagado. Hasta entonces conservas
-                    el acceso completo y tus certificados.
-                </p>
-                <p class="panel-note" th:if="${cancelAtPeriodFin}">
-                    Ya pediste la cancelación. Tu acceso sigue activo hasta el final del período pagado.
-                </p>
-                <form th:action="@{/panel/facturacion/cancelar}" method="post"
-                      th:if="${!cancelAtPeriodFin and pagoEnabled}"
-                      data-confirm-form data-confirm-message="¿Cancelar la suscripción al final del período pagado?">
-                    <button class="btn btn-ghost" type="submit">Cancelar al final del período</button>
-                </form>
-                <a class="panel-inline-btn" th:if="${!portalUrl.isEmpty()}"
-                   th:href="${portalUrl}">Gestionar pago en Stripe <span aria-hidden="true">→</span></a>
-            </section>
-
             <p class="panel-note">
-                Los montos y estados se leen de Stripe. Nunca guardamos datos de tu tarjeta.
+                Nunca guardamos datos de tu tarjeta en este sitio.
             </p>
         </main>
     </div>
 </div>
 
-<input type="hidden" id="billing-csrf" th:value="${_csrf != null} ? ${_csrf.token} : ''">
-
-<div class="billing-checkout" id="billing-checkout"
-     th:if="${embeddedEnabled}"
-     th:attr="data-endpoint=@{/panel/facturacion/checkout/embebido},
-              data-publishable-key=${publishableClave}"
-     hidden role="dialog" aria-modal="true" aria-labelledby="billing-checkout-title">
-    <div class="billing-checkout-card">
-        <div class="billing-checkout-head">
-            <h2 id="billing-checkout-title">Finaliza tu suscripción</h2>
-            <button class="billing-checkout-close" type="button" data-billing-close
-                    aria-label="Cerrar pago">×</button>
-        </div>
-        <p class="billing-checkout-note">Completa el pago acá mismo, sin salir de Mundo Manitas.</p>
-        <p class="panel-flash panel-flash--error" id="billing-checkout-message" role="alert"></p>
-        <div id="billing-checkout-mount" class="billing-checkout-mount"></div>
-    </div>
-</div>
-
-<script th:if="${embeddedEnabled}" src="https://js.stripe.com/v3/"></script>
 <script defer th:src="@{/js/panel.js}"></script>
-<script defer th:src="@{/js/billing.js}"></script>
 </body>
 </html>

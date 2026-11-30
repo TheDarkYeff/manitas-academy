@@ -27,7 +27,6 @@ import com.mundomanitas.api.model.Usuario;
 import com.mundomanitas.api.security.AutenticadoUsuario;
 import com.mundomanitas.api.service.CursoPortadaStorage;
 import com.mundomanitas.api.service.CorreoService;
-import com.mundomanitas.api.service.PagoService;
 import com.mundomanitas.api.service.admin.AdminAuditoriaService;
 import com.mundomanitas.api.service.admin.AdminCatalogService;
 import com.mundomanitas.api.service.admin.AdminCertificadoVistapreviaService;
@@ -93,7 +92,6 @@ class AdminPanelFlujoTest {
     private AdminNotificacionService notifications;
     private AdminDashboardService dashboard;
     private CorreoService correo;
-    private PagoService payments;
     private AdminCertificadoService certificates;
     private AdminCertificadoVistapreviaService vistaprevia;
     private AdminAuditoriaService auditoria;
@@ -122,7 +120,6 @@ class AdminPanelFlujoTest {
         notifications = mock(AdminNotificacionService.class);
         dashboard = mock(AdminDashboardService.class);
         correo = mock(CorreoService.class);
-        payments = mock(PagoService.class);
         certificates = mock(AdminCertificadoService.class);
         vistaprevia = mock(AdminCertificadoVistapreviaService.class);
         auditoria = mock(AdminAuditoriaService.class);
@@ -137,7 +134,7 @@ class AdminPanelFlujoTest {
         when(catalog.usuarioNames()).thenReturn(Map.of(actor, "Administradora"));
 
         mvc = MockMvcBuilders.standaloneSetup(
-                        new AdminController(notifications, dashboard, correo, payments),
+                        new AdminController(notifications, dashboard, correo),
                         new AdminCursoController(notifications, catalog, covers),
                         new AdminContenidoController(notifications, catalog),
                         new AdminUsuarioController(notifications, catalog),
@@ -441,7 +438,6 @@ class AdminPanelFlujoTest {
                 LocalDate.of(2026, 10, 26), LocalDate.of(2026, 11, 24),
                 List.of("26/10", "24/11"), List.of("0,40", "1,80"), 5800L, 3000L));
         when(correo.isEnabled()).thenReturn(true);
-        when(payments.isEnabled()).thenReturn(false);
         when(catalog.users(any(), any(), any(), eq(actor)))
                 .thenReturn(new PageImpl<>(List.of()));
         when(catalog.courses(any(), any())).thenReturn(new PageImpl<>(List.of()));
@@ -455,8 +451,7 @@ class AdminPanelFlujoTest {
                 .andExpect(model().attributeExists("kpis", "grafico", "popular", "recienteUsers", "sistema"));
         mvc.perform(get("/admin/configuracion"))
                 .andExpect(view().name("admin/configuracion"))
-                .andExpect(model().attribute("correoEnabled", true))
-                .andExpect(model().attribute("stripeEnabled", false));
+                .andExpect(model().attribute("correoEnabled", true));
         mvc.perform(get("/admin/reportes").param("dias", "90"))
                 .andExpect(view().name("admin/reportes"))
                 .andExpect(model().attribute("selectedDays", 90))
@@ -686,14 +681,13 @@ class AdminPanelFlujoTest {
     }
 
     @Test
-    @DisplayName("CSRF queda activo en todo el sitio salvo el webhook de pagos")
+    @DisplayName("CSRF queda activo en todo el sitio")
     void csrfIsEnabled() throws Exception {
         String security = Files.readString(Path.of("src", "main", "java", "com", "mundomanitas",
                 "api", "config", "SecurityConfig.java"), StandardCharsets.UTF_8);
 
-        assertThat(security).contains(".csrf(csrf ->");
-        assertThat(security).contains("ignoringRequestMatchers(\"/pagos/stripe/webhook\")");
         assertThat(security).doesNotContain("csrf(AbstractHttpConfigurer::disable)");
+        assertThat(security).doesNotContain("ignoringRequestMatchers");
     }
 
     @Test

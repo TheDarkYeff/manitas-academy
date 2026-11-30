@@ -1,7 +1,6 @@
 package com.mundomanitas.api.controller.admin;
 
 import com.mundomanitas.api.service.CorreoService;
-import com.mundomanitas.api.service.PagoService;
 import com.mundomanitas.api.service.admin.AdminDashboardService;
 import com.mundomanitas.api.service.admin.AdminNotificacionService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,14 +17,12 @@ public class AdminController extends AdminBaseController {
 
     private final AdminDashboardService dashboard;
     private final CorreoService correo;
-    private final PagoService payments;
 
     public AdminController(AdminNotificacionService notifications, AdminDashboardService dashboard,
-                           CorreoService correo, PagoService payments) {
+                           CorreoService correo) {
         super(notifications);
         this.dashboard = dashboard;
         this.correo = correo;
-        this.payments = payments;
     }
 
     @GetMapping({"", "/"})
@@ -47,7 +44,6 @@ public class AdminController extends AdminBaseController {
         common(model, "configuracion", "Configuración");
         model.addAttribute("sistema", dashboard.sistema());
         model.addAttribute("correoEnabled", correo.isEnabled());
-        model.addAttribute("stripeEnabled", payments.isEnabled());
         return "admin/configuracion";
     }
 }

@@ -26,7 +26,7 @@ class PagoHealthIndicatorTest {
     }
 
     @Test
-    @DisplayName("con claves informa UP y la pasarela usada")
+    @DisplayName("con pasarela configurada informa UP")
     void reportsUpWhenEnabled() {
         PagoService payments = mock(PagoService.class);
         when(payments.isEnabled()).thenReturn(true);
@@ -35,6 +35,5 @@ class PagoHealthIndicatorTest {
 
         assertThat(health.getStatus()).isEqualTo(Status.UP);
         assertThat(health.getDetails().get("configured")).isEqualTo(true);
-        assertThat(health.getDetails().get("gateway")).isEqualTo("stripe");
     }
 }

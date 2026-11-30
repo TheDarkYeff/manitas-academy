@@ -13,9 +13,9 @@
 - **Cuenta inicial:** `V18` crea el ADMIN con la clave guardada como hash BCrypt,
   nunca en texto plano. Es una clave de arranque: cámbiala desde **Mi perfil**
   en el primer inicio de sesión y no la reutilices en otros servicios.
-- **Webhook de Stripe:** es público porque Stripe no puede enviar el token CSRF,
-  pero exige la firma `Stripe-Signature` calculada sobre el cuerpo crudo. Sin
-  firma válida responde `400` y no toca el plan de nadie.
+- **Webhooks de pago:** hoy no hay ninguno expuesto. Cuando se integre Culqi,
+  el endpoint público deberá autenticar la llamada y reconsultar el cargo a la
+  API antes de activar un plan; nunca se activará solo con el cuerpo recibido.
 - **Contenido oculto:** los módulos, secciones, ítems y videos marcados como no
   visibles no aparecen en el temario del alumno. Tampoco se pueden marcar como
   vistos ni reproducir aunque se conozca su identificador: los tres servicios

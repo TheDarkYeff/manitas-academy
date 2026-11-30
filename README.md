@@ -43,7 +43,7 @@ en el servidor; no hay frontend aparte.
   ejercicios, certificados, reportes, monitoreo, auditoría y configuración.
 - **Temario estructurado**: módulos, secciones e ítems (`VIDEO`, `VIDEO_LSP`,
   `MATERIAL` y `EJERCICIO`), sílabo y recursos descargables.
-- **Membresías** con checkout de Stripe y webhook de confirmación.
+- **Membresías** con planes y historial de pagos; la pasarela está pendiente de integrar.
 - **Correos** de bienvenida y restablecimiento de contraseña con Resend.
 - **Accesibilidad**: teclado, foco visible, movimiento reducido y contraste AA.
 
@@ -436,7 +436,7 @@ creada. El detalle de monitoreo está en
 
 Funciona hoy: portada con video, catálogo real con búsqueda y filtros, fichas de
 curso, páginas de nosotros, términos y privacidad, cuentas con sesión,
-remember-me y cierre de sesión, membresías con checkout y webhook de Stripe,
+remember-me y cierre de sesión, membresías con planes e historial de pagos,
 panel del estudiante con inscripción, temario de módulos, secciones e ítems,
 avance por clase y certificados, panel administrativo con alta, edición, orden y
 borrado de contenido, módulos filtrados por curso, sílabo y recursos, reportes,
