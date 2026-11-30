@@ -60,10 +60,16 @@
                 </div>
 
                 <p class="panel-note" th:unless="${pagoEnabled}">
-                    Los pagos online todavía no están disponibles. El plan se activa recién
-                    cuando se confirme un cargo; nunca se habilita a mano.
+                    Los pagos online todavía no están disponibles: falta configurar
+                    <code>MERCADOPAGO_PUBLIC_KEY</code> y <code>MERCADOPAGO_ACCESS_TOKEN</code>.
+                    El plan se activa recién cuando se confirme un cargo; nunca se habilita a mano.
                 </p>
                 <p class="panel-note" th:if="${pagoEnabled}">Pago único con tarjeta mediante Mercado Pago, sin renovación automática.</p>
+                <p class="panel-note" th:if="${pagoEnabled and !webhookConfigured}">
+                    La confirmación automática por webhook está desactivada porque falta
+                    <code>MERCADOPAGO_WEBHOOK_SECRET</code>. Cada cobro se confirma al terminar
+                    el pago; los pagos que queden pendientes no se actualizarán solos.
+                </p>
                 <section id="mp-checkout" hidden th:if="${pagoEnabled}"
                          th:attr="data-csrf=${_csrf.token},data-csrf-header=${_csrf.headerName}">
                     <h3 tabindex="-1" id="mp-title">Pagar membresía</h3>

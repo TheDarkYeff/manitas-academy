@@ -22,13 +22,11 @@ public class PagoHealthIndicator implements HealthIndicator {
 
     @Override
     public Health health() {
-        if (!payments.isEnabled()) {
-            return Health.unknown()
-                    .withDetail("configured", false)
-                    .build();
-        }
-        return Health.up()
-                .withDetail("configured", true)
+        boolean checkout = payments.isCheckoutEnabled();
+        Health.Builder status = checkout ? Health.up() : Health.unknown();
+        return status
+                .withDetail("configured", checkout)
+                .withDetail("webhookConfigured", payments.isEnabled())
                 .build();
     }
 }

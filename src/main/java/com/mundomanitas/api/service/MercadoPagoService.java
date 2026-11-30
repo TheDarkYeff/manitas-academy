@@ -27,14 +27,14 @@ public class MercadoPagoService {
 
     @Transactional
     public UUID start(UUID user, Plan plan) {
-        requireEnabled();
+        requireCheckout();
         if (plan == null || !plan.isPremium()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         return payments.saveAndFlush(new Pago(users.findById(user).orElseThrow(), plan)).getId();
     }
 
     @Transactional
     public String charge(UUID user, UUID order, Map<String, Object> form) {
-        requireEnabled();
+        requireCheckout();
         Pago pago = payments.lockById(order).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!pago.getUsuario().getId().equals(user)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         if (!pago.isPending()) return pago.getStatus();
@@ -102,5 +102,9 @@ public class MercadoPagoService {
 
     private void requireEnabled() {
         if (!config.enabled()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Pagos no disponibles.");
+    }
+
+    private void requireCheckout() {
+        if (!config.checkoutEnabled()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Pagos no disponibles.");
     }
 }

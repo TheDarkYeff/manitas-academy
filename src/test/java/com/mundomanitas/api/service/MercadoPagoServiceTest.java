@@ -87,9 +87,23 @@ class MercadoPagoServiceTest {
 
     @Test void missingCredentialsDisableCheckout() {
         var empty = new MercadoPagoConfig("", "", "", "2920035809", "376933370671413");
+        assertThat(empty.checkoutEnabled()).isFalse();
         assertThat(empty.enabled()).isFalse();
         assertThatThrownBy(() -> new MercadoPagoService(payments, users, client, empty).start(user.getId(), Plan.MONTHLY))
                 .isInstanceOf(ResponseStatusException.class);
         assertThatThrownBy(() -> service.start(user.getId(), Plan.FREE)).isInstanceOf(ResponseStatusException.class);
+    }
+
+    @Test void checkoutWorksWithoutWebhookSecret() {
+        var sinWebhook = new MercadoPagoConfig("public", "secret", "", "2920035809", "376933370671413");
+        assertThat(sinWebhook.checkoutEnabled()).isTrue();
+        assertThat(sinWebhook.enabled()).isFalse();
+
+        when(users.findById(user.getId())).thenReturn(Optional.of(user));
+        when(payments.saveAndFlush(any(Pago.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var sinWebhookService = new MercadoPagoService(payments, users, client, sinWebhook);
+        assertThatCode(() -> sinWebhookService.start(user.getId(), Plan.MONTHLY))
+                .doesNotThrowAnyException();
     }
 }

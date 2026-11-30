@@ -150,7 +150,7 @@ public class PerfilController {
 
         List<Inscripcion> mine = enrollments.mine(usuario);
         model.addAttribute("planes", Plan.purchasable());
-        model.addAttribute("pagoEnabled", payments.isEnabled());
+        model.addAttribute("pagoEnabled", payments.isCheckoutEnabled());
         model.addAttribute("inscripto", mine.size());
         model.addAttribute("finalizado", enrollments.finalizado(usuario).size());
         model.addAttribute("videoTotals", lessons.totals(mine));
