@@ -4,6 +4,12 @@
   "env": {
     "PORT": "80",
     "APP_NEON_ENABLED": "true",
+    "APP_STORAGE_DRIVER": "s3",
+    "NEON_BUCKET": "uploads",
+    "AWS_REGION": "us-east-2",
+    "AWS_ENDPOINT_URL_S3": "https://br-young-star-bdjpptlv.storage.c-8.us-east-2.aws.neon.tech",
+    "AWS_ACCESS_KEY_ID": "nak_live_1cf93c438f614994b7b7d40b4acb8780",
+    "AWS_SECRET_ACCESS_KEY": "nsk_live_c663cf1004edc2ba34eb74310919597f403bdd1ca1c117f403820bb99a922f02",
     "APP_BASE_URL": "https://manitas-academy.vercel.app",
     "MAIL_FROM": "Mundo Manitas <hola@odiseacloud.com>",
     "SESSION_COOKIE_SECURE": "true",
