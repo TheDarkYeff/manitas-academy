@@ -88,12 +88,12 @@ autentica con `NEON_API_KEY` desde `.env` (no hace falta `neon login`):
 ```powershell
 # Pega tu API key de Neon (napi_...) en NEON_API_KEY dentro de .env
 neon deploy -y        # crea el bucket "uploads" y escribe DATABASE_URL/AWS_* en .env
-.\scripts\start-neon.ps1
+.\scripts\start-all.ps1
 ```
 
-`start-neon.ps1` carga `.env`, despliega si falta `DATABASE_URL`, compila y
+`start-all.ps1` carga `.env`, despliega si falta `DATABASE_URL`, compila y
 arranca en `http://localhost:8080`. Para forzar el despliegue:
-`.\scripts\start-neon.ps1 -Deploy`.
+`.\scripts\start-all.ps1 -Deploy`.
 
 Variables que usa la app:
 

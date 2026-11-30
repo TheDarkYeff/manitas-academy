@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'load-env.ps1')
 
 if (-not $env:DATABASE_URL) {
-    throw 'Falta DATABASE_URL. Ejecuta primero: .\scripts\start-neon.ps1 -Deploy'
+    throw 'Falta DATABASE_URL. Ejecuta primero: .\scripts\start-all.ps1 -Deploy'
 }
 if (-not $env:AWS_ENDPOINT_URL_S3 -or -not $env:NEON_BUCKET) {
     throw 'Faltan las variables de Object Storage. Ejecuta: neon deploy -y'
