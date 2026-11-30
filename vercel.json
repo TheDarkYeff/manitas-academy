@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "container"
+  "framework": "container",
+  "env": {
+    "PORT": "80",
+    "APP_NEON_ENABLED": "true",
+    "APP_STORAGE_DRIVER": "s3",
+    "APP_BASE_URL": "https://manitas-academy.vercel.app"
+  }
 }
