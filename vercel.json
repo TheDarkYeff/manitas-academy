@@ -5,7 +5,7 @@
     "PORT": "80",
     "APP_NEON_ENABLED": "true",
     "APP_STORAGE_DRIVER": "s3",
-    "NEON_BUCKET": "uploads",
+    "NEON_BUCKET": "media",
     "AWS_REGION": "us-east-2",
     "AWS_ENDPOINT_URL_S3": "https://br-young-star-bdjpptlv.storage.c-8.us-east-2.aws.neon.tech",
     "APP_BASE_URL": "https://manitas-academy.vercel.app",
