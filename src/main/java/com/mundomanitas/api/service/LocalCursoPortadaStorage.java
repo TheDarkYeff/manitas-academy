@@ -1,6 +1,7 @@
 package com.mundomanitas.api.service;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,6 +15,7 @@ import java.util.UUID;
 
 /** Portadas en disco local, con el mismo patrón que los avatares. */
 @Service
+@ConditionalOnProperty(prefix = "app.storage", name = "driver", havingValue = "local", matchIfMissing = true)
 public class LocalCursoPortadaStorage implements CursoPortadaStorage {
 
     private static final Map<String, String> EXTENSIONS = Map.of(
