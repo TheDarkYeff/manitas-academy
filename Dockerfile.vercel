@@ -1,0 +1,28 @@
+# Imagen usada por Vercel Container Runtime (Fluid compute).
+# El contenedor debe escuchar en $PORT; Vercel usa 80 por defecto.
+# A diferencia del Dockerfile local, NO reescribimos DATABASE_URL:
+# NeonDatabaseConfig la convierte a JDBC y conserva usuario/contraseña.
+
+# ---- Build ----
+FROM maven:3.9-eclipse-temurin-25 AS build
+WORKDIR /workspace
+
+COPY pom.xml ./
+RUN mvn -B -Dmaven.test.skip=true dependency:go-offline
+
+COPY src ./src
+RUN mvn -B -Dmaven.test.skip=true clean package
+
+# ---- Runtime ----
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+
+RUN mkdir -p /app/uploads/avatars /app/uploads/covers /app/uploads/materials /app/logs
+
+COPY --from=build /workspace/target/api-0.0.1-SNAPSHOT.jar /app/api.jar
+
+ENV PORT=80
+EXPOSE 80
+
+# JAVA_OPTS permite ajustar memoria, p. ej. "-Xmx512m".
+ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS:-} -jar /app/api.jar"]
