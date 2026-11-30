@@ -159,6 +159,8 @@ class EstudianteCursoVistaTest {
 
         assertThat(css).contains(".course-stage {")
                 .contains(".syllabus-item-top {")
+                .contains(".syllabus-item:has(.syllabus-action)")
+                .contains("a.syllabus-action:first-of-type::after")
                 .contains(".syllabus-action {")
                 .contains(".syllabus-mark-form {")
                 .contains("position: sticky");
