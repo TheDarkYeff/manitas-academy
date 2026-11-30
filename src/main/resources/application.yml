@@ -39,6 +39,12 @@ server:
         same-site: lax
 
 app:
+  mercadopago:
+    public-key: ${MERCADOPAGO_PUBLIC_KEY:}
+    access-token: ${MERCADOPAGO_ACCESS_TOKEN:}
+    webhook-secret: ${MERCADOPAGO_WEBHOOK_SECRET:}
+    collector-id: ${MERCADOPAGO_COLLECTOR_ID:2920035809}
+    application-id: ${MERCADOPAGO_APPLICATION_ID:376933370671413}
   backup:
     # Desactivado por defecto: requiere APP_BACKUP_ENABLED=true y DB_PASSWORD.
     enabled: ${APP_BACKUP_ENABLED:false}

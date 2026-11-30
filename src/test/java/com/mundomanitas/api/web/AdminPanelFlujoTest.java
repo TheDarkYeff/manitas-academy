@@ -134,7 +134,8 @@ class AdminPanelFlujoTest {
         when(catalog.usuarioNames()).thenReturn(Map.of(actor, "Administradora"));
 
         mvc = MockMvcBuilders.standaloneSetup(
-                        new AdminController(notifications, dashboard, correo),
+                        new AdminController(notifications, dashboard, correo,
+                                new com.mundomanitas.api.config.MercadoPagoConfig("", "", "", "2920035809", "376933370671413")),
                         new AdminCursoController(notifications, catalog, covers),
                         new AdminContenidoController(notifications, catalog),
                         new AdminUsuarioController(notifications, catalog),
@@ -681,13 +682,14 @@ class AdminPanelFlujoTest {
     }
 
     @Test
-    @DisplayName("CSRF queda activo en todo el sitio")
+    @DisplayName("CSRF queda activo salvo el webhook autenticado por firma")
     void csrfIsEnabled() throws Exception {
         String security = Files.readString(Path.of("src", "main", "java", "com", "mundomanitas",
                 "api", "config", "SecurityConfig.java"), StandardCharsets.UTF_8);
 
         assertThat(security).doesNotContain("csrf(AbstractHttpConfigurer::disable)");
-        assertThat(security).doesNotContain("ignoringRequestMatchers");
+        assertThat(security).containsOnlyOnce("ignoringRequestMatchers")
+                .contains("csrf.ignoringRequestMatchers(\"/webhooks/mercadopago\")");
     }
 
     @Test

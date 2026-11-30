@@ -53,14 +53,24 @@
                         <h3 th:text="${opcion.label}">Mensual</h3>
                         <span class="panel-plan-price" th:text="${opcion.priceLabel()}">S/ 29 al mes</span>
                         <p>Catálogo completo durante todo el período pagado.</p>
+                        <button type="button" class="btn btn-primary" th:if="${pagoEnabled}"
+                                th:attr="data-checkout-plan=${opcion.name()}" th:text="${'Comprar ' + opcion.label}">Comprar</button>
                         <span class="panel-plan-tag" th:if="${usuarioActual.plan() == opcion}">Plan actual</span>
                     </article>
                 </div>
 
-                <p class="panel-note">
+                <p class="panel-note" th:unless="${pagoEnabled}">
                     Los pagos online todavía no están disponibles. El plan se activa recién
                     cuando se confirme un cargo; nunca se habilita a mano.
                 </p>
+                <p class="panel-note" th:if="${pagoEnabled}">Pago único con tarjeta mediante Mercado Pago, sin renovación automática.</p>
+                <section id="mp-checkout" hidden th:if="${pagoEnabled}"
+                         th:attr="data-csrf=${_csrf.token},data-csrf-header=${_csrf.headerName}">
+                    <h3 tabindex="-1" id="mp-title">Pagar membresía</h3>
+                    <p id="mp-message" role="status" aria-live="polite"></p>
+                    <div id="mp-card"></div>
+                    <a th:href="@{/panel/facturacion}">Ver historial y actualizar estado</a>
+                </section>
             </section>
 
             <section class="panel-section" aria-labelledby="titulo-historial">
@@ -124,5 +134,7 @@
 </div>
 
 <script defer th:src="@{/js/panel.js}"></script>
+<script defer th:if="${pagoEnabled}" src="https://sdk.mercadopago.com/js/v2"></script>
+<script defer th:if="${pagoEnabled}" th:src="@{/js/mercadopago.js}"></script>
 </body>
 </html>

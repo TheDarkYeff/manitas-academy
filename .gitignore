@@ -61,3 +61,5 @@ backups/
 ### Generado en local (no versionar) ###
 uploads/
 .agents/
+.neon
+node_modules/

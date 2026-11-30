@@ -9,24 +9,23 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * Servicio de pagos sin pasarela configurada.
- *
- * <p>Conserva el historial y el contrato {@link PagoService}; el alta de planes
- * queda desactivada hasta que se integre Culqi. El plan nunca se activa desde
- * acá: solo lo hace la confirmación de un cargo real.</p>
+ * Historial y disponibilidad de Mercado Pago. La confirmación se procesa en
+ * {@link MercadoPagoService} después de verificar el cargo con la pasarela.
  */
 @Service
 public class PagoServiceImpl implements PagoService {
 
     private final PagoRepository payments;
+    private final com.mundomanitas.api.config.MercadoPagoConfig config;
 
-    public PagoServiceImpl(PagoRepository payments) {
+    public PagoServiceImpl(PagoRepository payments, com.mundomanitas.api.config.MercadoPagoConfig config) {
         this.payments = payments;
+        this.config = config;
     }
 
     @Override
     public boolean isEnabled() {
-        return false;
+        return config.enabled();
     }
 
     @Override

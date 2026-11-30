@@ -17,9 +17,8 @@ import java.util.Locale;
 /**
  * Suscripción e historial de cobros.
  *
- * <p>El plan cambia solo cuando una pasarela confirma un cargo. Como todavía
- * no hay ninguna integrada, esta pantalla solo consulta: no hay botones de
- * compra ni de cancelación.</p>
+ * <p>Los botones de compra aparecen al configurar Mercado Pago. La membresía
+ * se activa únicamente después de verificar un cargo aprobado.</p>
  */
 @Controller
 @RequestMapping("/panel/facturacion")
