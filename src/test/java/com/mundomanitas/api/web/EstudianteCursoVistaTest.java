@@ -191,13 +191,26 @@ class EstudianteCursoVistaTest {
     }
 
     @Test
+    @DisplayName("el temario carga video, PDF y ejercicio en el panel izquierdo sin recargar")
+    void escenarioSeActualizaSinRecarga() throws IOException {
+        String html = read("templates/student/curso.html");
+        String js = read("static/js/panel.js");
+
+        assertThat(html).contains("th:fragment=\"stage\"").contains("stage-flash");
+        assertThat(js).contains("X-Requested-With")
+                .contains("history.pushState")
+                .contains("stage:loaded")
+                .contains("popstate");
+    }
+
+    @Test
     @DisplayName("toda la tarjeta del temario abre su acción principal")
     void tarjetasDelTemarioClickeables() throws IOException {
         String js = read("static/js/panel.js");
 
         assertThat(js).contains("closest(\".syllabus-item\")")
                 .contains(".syllabus-item-actions a.syllabus-action")
-                .contains("action.click()");
+                .contains("cargar(action.href, card)");
     }
 
     @Test

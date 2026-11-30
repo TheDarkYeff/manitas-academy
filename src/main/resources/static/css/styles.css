@@ -7852,6 +7852,17 @@ html[data-theme="dark"] .admin-row-actions button { color: #ff9e9e; }
     .syllabus-action { width: 100%; }
 }
 
+/* Avisos dentro del panel izquierdo al cargar contenido sin recarga. */
+.stage-flash,
+.quiz-flash {
+    margin: 0 0 .6rem;
+    color: var(--accent, #0f0);
+    font-size: .82rem;
+}
+
+.stage-flash--error,
+.quiz-flash--error { color: #d33; }
+
 /* Cuestionario definitivo de los ejercicios del panel del estudiante. */
 .quiz-card {
     margin-top: 1.5rem;

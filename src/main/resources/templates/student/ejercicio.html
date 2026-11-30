@@ -29,7 +29,9 @@
                 <a class="btn btn-ghost" th:href="@{/panel/cursos/{slug}(slug=${slug})}">← Volver al curso</a>
             </div>
 
-            <section class="quiz-card" aria-labelledby="titulo-cuestionario">
+            <section class="quiz-card" aria-labelledby="titulo-cuestionario" th:fragment="stage">
+                <p class="quiz-flash" th:if="${panelOk}" th:text="${panelOk}"></p>
+                <p class="quiz-flash quiz-flash--error" th:if="${panelError}" th:text="${panelError}"></p>
                 <h2 id="titulo-cuestionario"
                     th:text="${cuestionario.submitted()} ? 'Resultado del cuestionario' : 'Cuestionario'"></h2>
 

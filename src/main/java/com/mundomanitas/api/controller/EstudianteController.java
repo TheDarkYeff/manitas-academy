@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
@@ -142,6 +143,7 @@ public class EstudianteController {
             @RequestParam(name = "item", required = false) UUID itemId,
             @RequestParam(name = "sesion", required = false) UUID sesionId,
             @RequestParam(name = "material", required = false) UUID materialId,
+            @RequestHeader(name = "X-Requested-With", required = false) String requestedWith,
             Model model
     ) {
         Usuario usuario = accounts.require(principal.getId());
@@ -228,6 +230,8 @@ public class EstudianteController {
         model.addAttribute("doneContar", esquema.doneItems());
         model.addAttribute("itemPercent", esquema.percent());
         model.addAttribute("certificadoSlugs", activoCertificadoSlugs(usuario));
+        // El temario carga el contenido en el panel izquierdo sin recargar.
+        if ("XMLHttpRequest".equals(requestedWith)) return "student/curso :: stage";
         return "student/curso";
     }
 

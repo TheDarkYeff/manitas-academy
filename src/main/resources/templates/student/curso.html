@@ -33,7 +33,9 @@
 
 
             <div class="course-lesson-layout">
-                <div class="course-stage">
+                <div class="course-stage" th:fragment="stage">
+                    <p class="stage-flash" th:if="${panelOk}" th:text="${panelOk}"></p>
+                    <p class="stage-flash stage-flash--error" th:if="${panelError}" th:text="${panelError}"></p>
                     <section class="course-viewer" aria-labelledby="titulo-visor"
                              th:if="${material != null}">
                         <h2 id="titulo-visor" th:text="${material.titulo()}"></h2>

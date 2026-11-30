@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
@@ -40,11 +41,13 @@ public class EstudianteCuestionarioController {
             @AuthenticationPrincipal AutenticadoUsuario principal,
             @PathVariable String slug,
             @PathVariable UUID itemId,
+            @RequestHeader(name = "X-Requested-With", required = false) String requestedWith,
             Model model
     ) {
         model.addAttribute("cuestionario", quizzes.view(accounts.require(principal.getId()), slug, itemId));
         model.addAttribute("slug", slug);
         model.addAttribute("itemId", itemId);
+        if ("XMLHttpRequest".equals(requestedWith)) return "student/ejercicio :: stage";
         return "student/ejercicio";
     }
 

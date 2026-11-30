@@ -19,7 +19,8 @@ class CuestionarioVistaTest {
     void cuestionarioPlantillaIsAccessibleAndComplete() throws IOException {
         String html = read("templates/student/ejercicio.html");
 
-        assertThat(html).contains("Saltar al contenido")
+        assertThat(html).contains("th:fragment=\"stage\"")
+                .contains("Saltar al contenido")
                 .contains("th:each=\"pregunta : ${cuestionario.questions()}\"")
                 .contains("<fieldset class=\"quiz-question\"")
                 .contains("<legend")
