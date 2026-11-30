@@ -75,7 +75,7 @@ public class ContrasenaRestablecerService {
         ContrasenaRestablecerToken token = new ContrasenaRestablecerToken(
                 usuario,
                 hash(rawToken),
-                OffsetDateTime.now(clock).plusMinutes(properties.getRestablecerMinutes())
+                OffsetDateTime.now(clock).plusMinutes(properties.getResetMinutes())
         );
         tokens.save(token);
 
