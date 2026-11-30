@@ -23,10 +23,13 @@
                   data-confirm-message="¿Reemplazar cuestionario?">
                 <p class="admin-hint">Diez preguntas, cuatro opciones. Marca la correcta.</p>
                 <p class="admin-error" role="alert" th:if="${#fields.hasErrors('questions')}" th:errors="*{questions}"></p>
+                <p class="admin-error" role="alert" th:if="${#fields.hasAnyErrors() and !#fields.hasErrors('questions')}">
+                    No se guardó: completa los campos marcados en rojo.</p>
 
                 <section class="panel-card admin-card quiz-admin-question"
                          th:each="pregunta, i : ${adminCuestionarioFormulario.questions}">
                     <h2 th:text="${'Pregunta ' + (i.index + 1)}">Pregunta 1</h2>
+                    <input type="hidden" th:name="|questions[${i.index}].posicion|" th:value="${i.index + 1}">
                     <div class="admin-field">
                         <label th:for="|quiz-prompt-${i.index}|">Enunciado</label>
                         <textarea th:id="|quiz-prompt-${i.index}|" rows="2" maxlength="500" required

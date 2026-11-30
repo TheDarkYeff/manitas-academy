@@ -106,6 +106,8 @@ class AdminCuestionarioPlantillaTest {
                 .andExpect(content().string(containsString("Pregunta 1")))
                 .andExpect(content().string(containsString("Pregunta 10")))
                 .andExpect(content().string(containsString("name=\"questions[0].prompt\"")))
+                .andExpect(content().string(containsString("name=\"questions[0].posicion\" value=\"1\"")))
+                .andExpect(content().string(containsString("name=\"questions[9].posicion\" value=\"10\"")))
                 .andExpect(content().string(containsString("name=\"questions[0].correctIndex\"")))
                 .andExpect(content().string(containsString("name=\"questions[9].alternatives[3].label\"")))
                 .andExpect(content().string(containsString("Guardar cuestionario")))
