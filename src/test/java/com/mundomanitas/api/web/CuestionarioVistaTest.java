@@ -46,6 +46,7 @@ class CuestionarioVistaTest {
         assertThat(html).contains("item.cuestionarioDone()")
                 .contains("'Ver resultado'")
                 .contains("'Rendir cuestionario'")
+                .contains("item.type() == 'EJERCICIO' ? 'Realizado' : 'Visto'")
                 .contains("/ejercicios/{itemId}")
                 .contains("th:if=\"${item.type() != 'EJERCICIO'}\"")
                 .contains("class=\"syllabus-mark-form\"");

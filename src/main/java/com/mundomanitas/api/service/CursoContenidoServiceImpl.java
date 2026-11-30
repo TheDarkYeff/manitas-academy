@@ -44,7 +44,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 public class CursoContenidoServiceImpl implements CursoContenidoService {
 
     private static final Logger log = LoggerFactory.getLogger(CursoContenidoServiceImpl.class);
-    private static final int QUIZ_MAX_SCORE = 20;
 
     private final CursoRepository courses;
     private final CursoModuloRepository modules;
@@ -111,10 +110,10 @@ public class CursoContenidoServiceImpl implements CursoContenidoService {
         Set<UUID> vistoItems = inscripcionId == null ? Set.of()
                 : itemProgreso.buscarPorInscripcionIdOrdenarPorFechaFinalizacionAsc(inscripcionId).stream()
                         .map(ItemProgreso::getItemId).collect(Collectors.toSet());
-        // Solo 20/20 marca el ejercicio como visto; un intento fallido se puede repetir.
+        // Cualquier intento enviado marca el ejercicio como realizado; el
+        // puntaje solo define si el resultado es definitivo (20/20) o repetible.
         Set<UUID> cuestionarioDone = inscripcionId == null ? Set.of()
                 : cuestionarioAttempts.buscarPorInscripcionIdIn(Set.of(inscripcionId)).stream()
-                        .filter(intento -> intento.getScore() >= QUIZ_MAX_SCORE)
                         .map(CuestionarioIntento::getEjercicioId).collect(Collectors.toSet());
 
         boolean tieneDiscapacidad = viewer != null && viewer.isTieneDiscapacidad();

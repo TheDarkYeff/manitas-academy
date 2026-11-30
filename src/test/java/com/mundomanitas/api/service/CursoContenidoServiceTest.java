@@ -602,8 +602,8 @@ class CursoContenidoServiceTest {
     }
 
     @Test
-    @DisplayName("un intento fallido no marca el ejercicio como visto")
-    void ejercicioNoVistoConIntentoFallido() {
+    @DisplayName("un intento fallido también marca el ejercicio como realizado")
+    void ejercicioVistoConIntentoFallido() {
         UUID inscripcionId = UUID.randomUUID();
         UUID moduloId = UUID.randomUUID();
         UUID ejercicioId = UUID.randomUUID();
@@ -622,9 +622,9 @@ class CursoContenidoServiceTest {
         CursoContenidoService.Esquema esquema = service.esquema(cursoId, inscripcionId, null, false);
 
         CursoContenidoService.ItemVista view = esquema.modules().get(0).items().get(0);
-        assertThat(view.visto()).isFalse();
-        assertThat(view.cuestionarioDone()).isFalse();
-        assertThat(esquema.doneItems()).isZero();
+        assertThat(view.visto()).isTrue();
+        assertThat(view.cuestionarioDone()).isTrue();
+        assertThat(esquema.doneItems()).isEqualTo(1);
     }
 
     @Test

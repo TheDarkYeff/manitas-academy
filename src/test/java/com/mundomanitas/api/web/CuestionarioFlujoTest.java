@@ -175,7 +175,7 @@ class CuestionarioFlujoTest {
                 .andExpect(content().string(containsString("Respuesta correcta")))
                 .andExpect(content().string(containsString("aria-live=\"polite\"")))
                 .andExpect(content().string(containsString("puedes volver a intentarlo")))
-                .andExpect(content().string(containsString("Enviar respuestas")));
+                .andExpect(content().string(containsString("Volver a intentar")));
 
         assertThat(intentoContar()).isEqualTo(1);
 
@@ -193,7 +193,7 @@ class CuestionarioFlujoTest {
     }
 
     @Test
-    @DisplayName("el ejercicio solo se cuenta como visto con 20/20")
+    @DisplayName("el ejercicio se cuenta como realizado con cualquier intento enviado")
     void ejercicioIsDoneDespuesSubmitting() throws Exception {
         String enviarPath = "/panel/cursos/" + slug + "/ejercicios/" + itemId + "/enviar";
 
@@ -206,7 +206,7 @@ class CuestionarioFlujoTest {
 
         mvc.perform(get("/panel/cursos/{slug}", slug))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("0 de 1 ítem terminado")));
+                .andExpect(content().string(containsString("1 de 1 ítem terminado")));
 
         mvc.perform(perfectAnswers(enviarPath));
 

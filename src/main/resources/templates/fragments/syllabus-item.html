@@ -18,7 +18,7 @@
                 <span class="syllabus-item-type" th:text="${item.type()}"></span>
                 <span class="admin-status" th:if="${item.type() == 'VIDEO_LSP'}">LSP</span>
                 <span class="syllabus-state"
-                      th:text="${item.bloqueado() ? 'Requiere Premium' : (item.visto() ? 'Visto' : 'Pendiente')}"></span>
+                      th:text="${item.bloqueado() ? 'Requiere Premium' : (item.visto() ? (item.type() == 'EJERCICIO' ? 'Realizado' : 'Visto') : 'Pendiente')}"></span>
             </div>
 
             <h5 class="syllabus-title" th:id="'syllabus-title-' + ${item.id()}">
