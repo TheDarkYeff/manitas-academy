@@ -6,6 +6,7 @@ import com.mundomanitas.api.model.Inscripcion;
 import com.mundomanitas.api.model.Usuario;
 import com.mundomanitas.api.security.AutenticadoUsuario;
 import com.mundomanitas.api.service.CuentaService;
+import com.mundomanitas.api.service.CursoFinalizacionService;
 import com.mundomanitas.api.service.CursoCatalog;
 import com.mundomanitas.api.service.CursoContenidoService;
 import com.mundomanitas.api.service.InscripcionService;
@@ -60,6 +61,7 @@ class EstudianteContenidoFlujoTest {
     private InscripcionService enrollments;
     private EstudianteContenidoService oldContenido;
     private EstudianteCertificadoService certificates;
+    private CursoFinalizacionService finalizacion;
     private MockMvc mvc;
 
     @BeforeEach
@@ -83,6 +85,7 @@ class EstudianteContenidoFlujoTest {
         content = mock(CursoContenidoService.class);
         reproduccion = mock(VideoReproduccionService.class);
         certificates = mock(EstudianteCertificadoService.class);
+        finalizacion = mock(CursoFinalizacionService.class);
 
         curso = mock(Curso.class);
         when(curso.getId()).thenReturn(cursoId);
@@ -101,7 +104,7 @@ class EstudianteContenidoFlujoTest {
 
         mvc = MockMvcBuilders.standaloneSetup(new EstudianteController(
                         accounts, catalog, enrollments, lessons, reproduccion,
-                        oldContenido, content, certificates))
+                        oldContenido, content, certificates, finalizacion))
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();
     }

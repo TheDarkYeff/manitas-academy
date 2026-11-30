@@ -60,7 +60,26 @@
                     </div>
                 </div>
                 <input type="hidden" name="_free" value="false">
-                <label class="admin-check"><input type="checkbox" th:field="*{free}"> Gratuito</label>
+                <fieldset class="admin-access">
+                    <legend>Acceso al curso</legend>
+                    <p class="admin-hint">Decide quién puede inscribirse.</p>
+                    <div class="admin-access__options">
+                        <label class="admin-access__option">
+                            <input type="radio" th:field="*{free}" th:value="true">
+                            <span class="admin-access__copy">
+                                <strong>Gratis</strong>
+                                <small>Abierto para todos</small>
+                            </span>
+                        </label>
+                        <label class="admin-access__option">
+                            <input type="radio" th:field="*{free}" th:value="false">
+                            <span class="admin-access__copy">
+                                <strong>Premium</strong>
+                                <small>Solo con plan</small>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
                 <div class="admin-form-actions">
                     <button class="btn btn-admin" type="submit" th:text="${cursoId != null} ? 'Guardar cambios' : 'Crear curso'">Guardar</button>
                     <a class="admin-back" th:href="@{/admin/cursos}">Cancelar</a>

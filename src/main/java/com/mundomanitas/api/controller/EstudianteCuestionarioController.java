@@ -3,6 +3,7 @@ package com.mundomanitas.api.controller;
 import com.mundomanitas.api.security.AutenticadoUsuario;
 import com.mundomanitas.api.service.CuentaService;
 import com.mundomanitas.api.service.CuestionarioService;
+import com.mundomanitas.api.service.CursoFinalizacionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,10 +30,16 @@ public class EstudianteCuestionarioController {
 
     private final CuentaService accounts;
     private final CuestionarioService quizzes;
+    private final CursoFinalizacionService finalizacion;
 
-    public EstudianteCuestionarioController(CuentaService accounts, CuestionarioService quizzes) {
+    public EstudianteCuestionarioController(
+            CuentaService accounts,
+            CuestionarioService quizzes,
+            CursoFinalizacionService finalizacion
+    ) {
         this.accounts = accounts;
         this.quizzes = quizzes;
+        this.finalizacion = finalizacion;
     }
 
     @GetMapping("/{itemId}")
@@ -61,11 +68,15 @@ public class EstudianteCuestionarioController {
             RedirectAttributes redirect
     ) {
         String path = "/panel/cursos/" + slug + "/ejercicios/" + itemId;
+        var usuario = accounts.require(principal.getId());
         try {
-            CuestionarioService.IntentoVista resultado = quizzes.submit(accounts.require(principal.getId()),
+            CuestionarioService.IntentoVista resultado = quizzes.submit(usuario,
                     slug, itemId, responses(parameters));
+            boolean cerrado = finalizacion.completarSiTermino(usuario, slug);
             redirect.addFlashAttribute("panelOk",
-                    "Resultado guardado: " + resultado.score() + " / 20.");
+                    cerrado
+                            ? "Resultado guardado: " + resultado.score() + " / 20. Terminaste el curso."
+                            : "Resultado guardado: " + resultado.score() + " / 20.");
         } catch (ResponseStatusException exception) {
             redirect.addFlashAttribute("panelError", exception.getReason() == null
                     ? "No se pudo guardar el resultado." : exception.getReason());

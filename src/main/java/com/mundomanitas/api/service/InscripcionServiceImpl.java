@@ -154,22 +154,7 @@ public class InscripcionServiceImpl implements InscripcionService {
     @Transactional
     public Inscripcion toggleVideo(Usuario usuario, String slug, UUID videoId) {
         Inscripcion inscripcion = buscarMine(usuario, slug);
-        boolean justFinished = lessons.toggle(usuario, slug, videoId);
-        if (justFinished && !inscripcion.isFinalizado()) {
-            inscripcion.complete();
-            enrollments.save(inscripcion);
-            notifications.notify(
-                    usuario,
-                    NotificacionService.COMPLETION,
-                    "Terminaste un curso",
-                    "Completaste todas las lecciones de «"
-                            + inscripcion.getCurso().getTitulo() + "».",
-                    "/panel/certificados"
-            );
-            certificates.issueFor(inscripcion);
-            log.info("Curso completado por videos usuario={} curso={}",
-                    usuario.getId(), slug);
-        }
+        lessons.toggle(usuario, slug, videoId);
         return inscripcion;
     }
 

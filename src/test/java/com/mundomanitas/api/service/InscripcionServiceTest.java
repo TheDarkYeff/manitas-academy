@@ -158,23 +158,21 @@ class InscripcionServiceTest {
     }
 
     @Test
-    @DisplayName("marcar el último video cierra el curso una sola vez")
-    void lastVideoCompletesCurso() {
+    @DisplayName("marcar un video no cierra el curso por sí solo")
+    void markingVideoDoesNotCompleteCurso() {
         UUID videoId = UUID.randomUUID();
         when(enrollments.buscarPorUsuarioAndCursoSlug(usuario, "python"))
                 .thenReturn(Optional.of(inscripcion));
-        when(lessons.toggle(usuario, "python", videoId)).thenReturn(true);
-        when(inscripcion.isFinalizado()).thenReturn(false);
         when(inscripcion.getCurso()).thenReturn(curso);
         when(curso.getEstado()).thenReturn("PUBLICADO");
-        when(curso.getTitulo()).thenReturn("Python desde cero");
 
         Inscripcion resultado = service.toggleVideo(usuario, "python", videoId);
 
         assertThat(resultado).isSameAs(inscripcion);
-        verify(inscripcion).complete();
-        verify(enrollments).save(inscripcion);
-        verify(certificates).issueFor(inscripcion);
+        verify(lessons).toggle(usuario, "python", videoId);
+        verify(inscripcion, never()).complete();
+        verify(enrollments, never()).save(any());
+        verify(certificates, never()).issueFor(any());
     }
 
     @Test

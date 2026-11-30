@@ -280,6 +280,15 @@
                 + etiquetas.length + " minutos. Máximo " + tope + " peticiones por minuto.");
     };
 
+    const avisoSimple = (titulo) => {
+        const normal = String(titulo || "").toLowerCase();
+        if (normal.includes("base de datos")) return "La base de datos no responde";
+        if (normal.includes("caída") || normal.includes("caida")) return "Algunas visitas fallaron";
+        if (normal.includes("latencia") || normal.includes("lento")) return "El sitio está lento";
+        if (normal.includes("pago")) return "Hubo pagos rechazados";
+        return "Aviso del servicio";
+    };
+
     const incidentes = (listaDatos) => {
         const lista = uno("[data-monitoreo-incidentes]");
         const vacio = uno("[data-monitoreo-sin-incidentes]");
@@ -289,12 +298,10 @@
             const item = document.createElement("li");
             item.className = "monitor-incident is-" + (dato.nivel || "prevencion");
             const tituloItem = document.createElement("strong");
-            tituloItem.textContent = dato.titulo || "Aviso";
-            const detalle = document.createElement("span");
-            detalle.textContent = dato.detalle || "";
+            tituloItem.textContent = avisoSimple(dato.titulo);
             const cuando = document.createElement("time");
             cuando.textContent = dato.cuando || "";
-            item.append(tituloItem, detalle, cuando);
+            item.append(tituloItem, cuando);
             lista.append(item);
         }
         if (vacio) vacio.hidden = lista.childElementCount > 0;
@@ -340,20 +347,28 @@
         });
     };
 
+    const nombreServicio = (nombre) => {
+        if (nombre === "Pasarela de pago") return "Pagos";
+        if (nombre === "Correo") return "Correos";
+        if (nombre === "Servidor") return "Servidor web";
+        return nombre || "Servicio";
+    };
+
     const servicios = (listaDatos) => {
         const lista = uno("[data-monitoreo-servicios]");
         if (!lista) return;
         lista.replaceChildren();
         for (const dato of Array.isArray(listaDatos) ? listaDatos : []) {
+            if (dato.nombre === "CPU del proceso" || dato.nombre === "Memoria") continue;
             const item = document.createElement("li");
             item.className = "monitor-service " + (dato.ok ? "is-ok" : "is-bad");
             const dot = document.createElement("span");
             dot.className = "monitor-service-dot";
             dot.setAttribute("aria-hidden", "true");
             const nombre = document.createElement("strong");
-            nombre.textContent = dato.nombre || "";
+            nombre.textContent = nombreServicio(dato.nombre);
             const detalle = document.createElement("span");
-            detalle.textContent = dato.detalle || "";
+            detalle.textContent = dato.ok ? "Funciona bien" : "Necesita revisión";
             item.append(dot, nombre, detalle);
             lista.append(item);
         }
@@ -702,7 +717,6 @@
     const refrescar = async () => {
         if (busy) return;
         busy = true;
-        const inicio = Date.now();
         try {
             const respuesta = await fetch("/admin/api/monitoreo", {
                 headers: { Accept: "application/json" },
@@ -710,7 +724,7 @@
             });
             if (!respuesta.ok) throw new Error("respuesta no válida");
             render(await respuesta.json());
-            texto("[data-monitoreo-sonda]", "Actualizado en " + (Date.now() - inicio) + " ms");
+            texto("[data-monitoreo-sonda]", "Actualizado hace un momento");
         } catch (_) {
             estado("sin conexión");
             texto("[data-monitoreo-sonda]", "Sin conexión");

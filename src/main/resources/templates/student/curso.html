@@ -142,11 +142,9 @@
             </div>
 
             <div class="panel-course-actions">
-                <form th:action="@{/panel/cursos/{slug}/completar(slug=${inscripcion.curso.slug})}"
-                      method="post" th:if="${!inscripcion.finalizado}" data-confirm-form
-                      data-confirm-message="¿Marcar el curso como terminado? Se emitirá tu certificado si corresponde.">
-                    <button class="panel-inline-btn" type="submit">Ya terminé el curso</button>
-                </form>
+                <p class="panel-inline-note" th:if="${!inscripcion.finalizado}">
+                    El curso se cierra solo cuando termines todas las clases y ejercicios.
+                </p>
                 <a class="panel-inline-btn"
                    th:if="${inscripcion.finalizado and #lists.contains(certificadoSlugs, inscripcion.curso.slug)}"
                    th:href="@{/panel/certificados/{slug}(slug=${inscripcion.curso.slug})}">

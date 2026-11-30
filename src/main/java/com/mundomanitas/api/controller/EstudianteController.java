@@ -7,6 +7,7 @@ import com.mundomanitas.api.security.AutenticadoUsuario;
 import com.mundomanitas.api.service.CuentaService;
 import com.mundomanitas.api.service.CursoCatalog;
 import com.mundomanitas.api.service.CursoContenidoService;
+import com.mundomanitas.api.service.CursoFinalizacionService;
 import com.mundomanitas.api.service.InscripcionService;
 import com.mundomanitas.api.service.LeccionProgresoService;
 import com.mundomanitas.api.service.EstudianteCertificadoService;
@@ -59,6 +60,7 @@ public class EstudianteController {
     private final EstudianteContenidoService content;
     private final CursoContenidoService estructura;
     private final EstudianteCertificadoService certificates;
+    private final CursoFinalizacionService finalizacion;
 
     public EstudianteController(
             CuentaService accounts,
@@ -68,7 +70,8 @@ public class EstudianteController {
             VideoReproduccionService reproduccion,
             EstudianteContenidoService content,
             CursoContenidoService estructura,
-            EstudianteCertificadoService certificates
+            EstudianteCertificadoService certificates,
+            CursoFinalizacionService finalizacion
     ) {
         this.accounts = accounts;
         this.catalog = catalog;
@@ -78,6 +81,7 @@ public class EstudianteController {
         this.content = content;
         this.estructura = estructura;
         this.certificates = certificates;
+        this.finalizacion = finalizacion;
     }
 
     @GetMapping
@@ -294,9 +298,12 @@ public class EstudianteController {
     ) {
         Usuario usuario = accounts.require(principal.getId());
         Inscripcion inscripcion = enrollments.toggleVideo(usuario, slug, videoId);
+        boolean cerrado = finalizacion.completarSiTermino(usuario, slug);
         redirect.addFlashAttribute(
                 "panelOk",
-                "Avance guardado en «" + inscripcion.getCurso().getTitulo() + "»."
+                cerrado
+                        ? "Terminaste «" + inscripcion.getCurso().getTitulo() + "». El curso quedó cerrado."
+                        : "Avance guardado en «" + inscripcion.getCurso().getTitulo() + "»."
         );
         return "redirect:/panel/cursos/" + slug + "?video=" + videoId;
     }
@@ -311,9 +318,16 @@ public class EstudianteController {
             RedirectAttributes redirect
     ) {
         Usuario usuario = accounts.require(principal.getId());
-        String titulo = enrollments.buscarMine(usuario, slug).getCurso().getTitulo();
+        Inscripcion inscripcion = enrollments.buscarMine(usuario, slug);
+        String titulo = inscripcion.getCurso().getTitulo();
         estructura.markVisto(usuario, slug, itemId, visto);
-        redirect.addFlashAttribute("panelOk", "Avance guardado en «" + titulo + "».");
+        boolean cerrado = finalizacion.completarSiTermino(usuario, slug);
+        redirect.addFlashAttribute(
+                "panelOk",
+                cerrado
+                        ? "Terminaste «" + titulo + "». El curso quedó cerrado."
+                        : "Avance guardado en «" + titulo + "»."
+        );
         return "redirect:/panel/cursos/" + slug;
     }
 
