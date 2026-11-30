@@ -1,4 +1,10 @@
 spring:
+  autoconfigure:
+    # Los tests de MockMvc reutilizan MockHttpSession; con Spring Session la
+    # sesión real vive en la base y el mock queda vacío.
+    exclude:
+      - org.springframework.boot.session.jdbc.autoconfigure.JdbcSessionAutoConfiguration
+      - org.springframework.boot.session.autoconfigure.SessionAutoConfiguration
   flyway:
     # Las migraciones de producción más los datos deterministas que esperan los tests.
     locations: classpath:db/migration,classpath:db/test-migration

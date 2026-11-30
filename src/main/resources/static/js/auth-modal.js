@@ -147,7 +147,14 @@
             return;
         }
 
-        showAlert(form, "El correo o la contraseña no coinciden. Revísalos y prueba de nuevo.");
+        // 403 y 429 no son credenciales malas: no se culpa a la contraseña.
+        if (response.status === 403) {
+            showAlert(form, "La página quedó desactualizada. Recárgala y vuelve a intentarlo.");
+        } else if (response.status === 429) {
+            showAlert(form, "Hiciste muchos intentos seguidos. Espera un minuto y prueba de nuevo.");
+        } else {
+            showAlert(form, "El correo o la contraseña no coinciden. Revísalos y prueba de nuevo.");
+        }
         form.querySelector("input[name='username']")?.focus();
     };
 

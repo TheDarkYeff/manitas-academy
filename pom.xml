@@ -73,10 +73,12 @@
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
 		<!-- Sesiones en PostgreSQL: Vercel puede atender cada request en un
-		     contenedor distinto, así que la sesión en memoria no alcanza. -->
+		     contenedor distinto, así que la sesión en memoria no alcanza.
+		     En Boot 4 la autoconfiguración vive en el starter; sin él, Spring
+		     sigue usando JSESSIONID en memoria. -->
 		<dependency>
-			<groupId>org.springframework.session</groupId>
-			<artifactId>spring-session-jdbc</artifactId>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-session-jdbc</artifactId>
 		</dependency>
 
 		<!-- Monitoreo -->
