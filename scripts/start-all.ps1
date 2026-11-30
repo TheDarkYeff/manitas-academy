@@ -1,6 +1,6 @@
 # Levanta la app con Neon usando las variables de .env (sin `neon login`).
-# Uso: .\scripts\start-neon.ps1            (despliega solo si falta DATABASE_URL)
-#      .\scripts\start-neon.ps1 -Deploy   (fuerza `neon deploy -y`)
+# Uso: .\scripts\start-all.ps1            (despliega solo si falta DATABASE_URL)
+#      .\scripts\start-all.ps1 -Deploy   (fuerza `neon deploy -y`)
 param([switch]$Deploy)
 
 $ErrorActionPreference = 'Stop'
