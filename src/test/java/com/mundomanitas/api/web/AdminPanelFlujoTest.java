@@ -449,7 +449,7 @@ class AdminPanelFlujoTest {
 
         mvc.perform(get("/admin"))
                 .andExpect(view().name("admin/dashboard"))
-                .andExpect(model().attributeExists("kpis", "grafico", "popular", "recienteUsers"));
+                .andExpect(model().attributeExists("kpis", "popular", "recienteUsers"));
         mvc.perform(get("/admin/configuracion"))
                 .andExpect(view().name("admin/configuracion"))
                 .andExpect(model().attribute("correoEnabled", true));

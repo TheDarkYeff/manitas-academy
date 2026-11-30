@@ -28,15 +28,11 @@ public class AdminController extends AdminBaseController {
     }
 
     @GetMapping({"", "/"})
-    public String dashboard(@RequestParam(name = "dias", defaultValue = "30") String days,
-                            Model model) {
-        int selected = dashboard.days(days);
+    public String dashboard(Model model) {
         common(model, "inicio", "Panel Administrativo");
         model.addAttribute("kpis", dashboard.kpis());
-        model.addAttribute("grafico", dashboard.actividad(selected));
         model.addAttribute("popular", dashboard.popular());
         model.addAttribute("recienteUsers", dashboard.recienteUsers());
-        model.addAttribute("selectedDays", selected);
         return "admin/dashboard";
     }
 

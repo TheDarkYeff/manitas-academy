@@ -42,102 +42,53 @@
                 </li>
             </ul>
 
-            <div class="admin-grid">
-                <section class="panel-card admin-card admin-chart-card" aria-labelledby="admin-activity">
+            <div class="admin-dashboard-grid">
+                <section class="panel-card admin-card" aria-labelledby="admin-popular">
                     <div class="panel-section-head">
-                        <h2 id="admin-activity">Actividad General</h2>
+                        <h2 id="admin-popular">Cursos Más Populares</h2>
                         <span class="panel-rule" aria-hidden="true"></span>
-                        <form class="admin-filters" method="get" th:action="@{/admin}">
-                            <label class="sr-only" for="admin-days">Filtrar actividad</label>
-                            <select id="admin-days" name="dias" onchange="this.form.submit()">
-                                <option value="7" th:selected="${selectedDays == 7}">Últimos 7 días</option>
-                                <option value="30" th:selected="${selectedDays == 30}">Últimos 30 días</option>
-                                <option value="90" th:selected="${selectedDays == 90}">Últimos 90 días</option>
-                            </select>
-                        </form>
+                        <a th:href="@{/admin/cursos}">Ver todos</a>
                     </div>
-                    <p class="admin-chart-legend">
-                        <span><i class="admin-dot admin-dot--users" aria-hidden="true"></i>Usuarios
-                            <strong th:text="${grafico.usersTotal()}">0</strong></span>
-                        <span><i class="admin-dot admin-dot--courses" aria-hidden="true"></i>Cursos
-                            <strong th:text="${grafico.coursesTotal()}">0</strong></span>
+                    <ul class="admin-popular" th:if="${!#lists.isEmpty(popular)}">
+                        <li class="admin-popular-item" th:each="curso, iter : ${popular}">
+                            <img th:src="${!#strings.isEmpty(curso.imagen()) ? curso.imagen() : '/img/course-placeholder.svg'}" alt="" width="960" height="600" loading="lazy">
+                            <div class="admin-popular-body">
+                                <strong th:text="${curso.titulo()}">Curso</strong>
+                                <span th:text="${curso.inscripto() + ' inscriptos'}">0 inscriptos</span>
+                                <div class="panel-progress panel-progress--sm" role="img"
+                                     th:attr="aria-label=${'Avance ' + curso.percent() + '%'}">
+                                    <span th:style="${'width:' + curso.percent() + '%'}"></span>
+                                </div>
+                            </div>
+                            <b th:text="${curso.percent() + '%'}">0%</b>
+                        </li>
+                    </ul>
+                    <p class="admin-empty" th:if="${#lists.isEmpty(popular)}">
+                        Sin inscripciones.
                     </p>
-                    <svg class="admin-chart" viewBox="0 0 900 250" role="img"
-                         th:attr="aria-label=${'Usuarios y cursos entre el ' + #temporals.format(grafico.from(), 'dd/MM/yyyy') + ' y el ' + #temporals.format(grafico.to(), 'dd/MM/yyyy')}">
-                        <g class="admin-chart-grid" aria-hidden="true">
-                            <line x1="40" y1="40" x2="860" y2="40"></line>
-                            <line x1="40" y1="90" x2="860" y2="90"></line>
-                            <line x1="40" y1="140" x2="860" y2="140"></line>
-                            <line x1="40" y1="190" x2="860" y2="190"></line>
-                            <line x1="40" y1="210" x2="860" y2="210"></line>
-                        </g>
-                        <g class="admin-axis-y" aria-hidden="true">
-                            <text x="8" y="44" th:text="${grafico.max()}">1</text>
-                            <text x="8" y="94" th:text="${#numbers.formatInteger(grafico.max() * 3 / 4, 0)}">1</text>
-                            <text x="8" y="144" th:text="${#numbers.formatInteger(grafico.max() / 2, 0)}">0</text>
-                            <text x="8" y="194" th:text="${#numbers.formatInteger(grafico.max() / 4, 0)}">0</text>
-                            <text x="18" y="214">0</text>
-                        </g>
-                        <polyline class="admin-line admin-line--users"
-                                  th:attr="points=${#strings.listJoin(grafico.usersPoints(), ' ')}"></polyline>
-                        <polyline class="admin-line admin-line--courses"
-                                  th:attr="points=${#strings.listJoin(grafico.coursesPoints(), ' ')}"></polyline>
-                        <g class="admin-axis-x" aria-hidden="true">
-                            <text th:each="label, iter : ${grafico.etiquetas()}" th:if="${label != ''}"
-                                  th:text="${label}"
-                                  th:attr="x=${40 + iter.index * 820 / (grafico.days() - 1)}, y=${235}">01/01</text>
-                        </g>
-                    </svg>
                 </section>
 
-                <div class="admin-side">
-                    <section class="panel-card admin-card" aria-labelledby="admin-popular">
-                        <div class="panel-section-head">
-                            <h2 id="admin-popular">Cursos Más Populares</h2>
-                            <span class="panel-rule" aria-hidden="true"></span>
-                            <a th:href="@{/admin/cursos}">Ver todos</a>
-                        </div>
-                        <ul class="admin-popular" th:if="${!#lists.isEmpty(popular)}">
-                            <li class="admin-popular-item" th:each="curso, iter : ${popular}">
-                                <img th:src="${!#strings.isEmpty(curso.imagen()) ? curso.imagen() : '/img/course-placeholder.svg'}" alt="" width="960" height="600" loading="lazy">
-                                <div class="admin-popular-body">
-                                    <strong th:text="${curso.titulo()}">Curso</strong>
-                                    <span th:text="${curso.inscripto() + ' inscriptos'}">0 inscriptos</span>
-                                    <div class="panel-progress panel-progress--sm" role="img"
-                                         th:attr="aria-label=${'Avance ' + curso.percent() + '%'}">
-                                        <span th:style="${'width:' + curso.percent() + '%'}"></span>
-                                    </div>
-                                </div>
-                                <b th:text="${curso.percent() + '%'}">0%</b>
-                            </li>
-                        </ul>
-                        <p class="admin-empty" th:if="${#lists.isEmpty(popular)}">
-                            Sin inscripciones.
-                        </p>
-                    </section>
-
-                    <section class="panel-card admin-card" aria-labelledby="admin-recent">
-                        <div class="panel-section-head">
-                            <h2 id="admin-recent">Usuarios Recientes</h2>
-                            <span class="panel-rule" aria-hidden="true"></span>
-                            <a th:href="@{/admin/usuarios}">Ver todos</a>
-                        </div>
-                        <ul class="admin-recent" th:if="${!#lists.isEmpty(recienteUsers)}">
-                            <li th:each="usuario : ${recienteUsers}">
-                                <span class="panel-avatar" aria-hidden="true" th:text="${usuario.initials()}">LF</span>
-                                <span class="admin-recent-name">
-                                    <strong th:text="${usuario.nombreCompleto()}">Nombre</strong>
-                                    <small th:text="${usuario.email()}">correo</small>
-                                </span>
-                                <span class="admin-recent-meta">
-                                    <small th:text="${usuario.rol() == 'ADMIN' ? 'Admin' : 'Estudiante'}">Rol</small>
-                                    <small th:text="${usuario.when()}">hace 1 día</small>
-                                </span>
-                            </li>
-                        </ul>
-                        <p class="admin-empty" th:if="${#lists.isEmpty(recienteUsers)}">No hay cuentas registradas.</p>
-                    </section>
-                </div>
+                <section class="panel-card admin-card" aria-labelledby="admin-recent">
+                    <div class="panel-section-head">
+                        <h2 id="admin-recent">Usuarios Recientes</h2>
+                        <span class="panel-rule" aria-hidden="true"></span>
+                        <a th:href="@{/admin/usuarios}">Ver todos</a>
+                    </div>
+                    <ul class="admin-recent" th:if="${!#lists.isEmpty(recienteUsers)}">
+                        <li th:each="usuario : ${recienteUsers}">
+                            <span class="panel-avatar" aria-hidden="true" th:text="${usuario.initials()}">LF</span>
+                            <span class="admin-recent-name">
+                                <strong th:text="${usuario.nombreCompleto()}">Nombre</strong>
+                                <small th:text="${usuario.email()}">correo</small>
+                            </span>
+                            <span class="admin-recent-meta">
+                                <small th:text="${usuario.rol() == 'ADMIN' ? 'Admin' : 'Estudiante'}">Rol</small>
+                                <small th:text="${usuario.when()}">hace 1 día</small>
+                            </span>
+                        </li>
+                    </ul>
+                    <p class="admin-empty" th:if="${#lists.isEmpty(recienteUsers)}">No hay cuentas registradas.</p>
+                </section>
             </div>
 
             <aside class="admin-banner" aria-label="Educación sin barreras">
