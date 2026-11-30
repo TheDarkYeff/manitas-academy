@@ -49,8 +49,9 @@ class CuestionarioVistaTest {
                 .contains("'Rendir cuestionario'")
                 .contains("item.type() == 'EJERCICIO' ? 'Realizado' : 'Visto'")
                 .contains("/ejercicios/{itemId}")
-                .contains("th:if=\"${item.type() != 'EJERCICIO'}\"")
-                .contains("class=\"syllabus-mark-form\"");
+                .contains("th:if=\"${item.type() != 'EJERCICIO' and !item.visto()}\"")
+                .contains("class=\"syllabus-mark-form\"")
+                .contains("and !item.visto()");
     }
 
     @Test

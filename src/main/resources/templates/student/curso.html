@@ -70,7 +70,7 @@
                             Video de YouTube sin cookies.
                         </p>
                         <p class="player-hint" data-video-end-hint aria-live="polite"></p>
-                        <form class="player-actions" th:if="${esLsp}"
+                        <form class="player-actions" th:if="${esLsp and !selectedDone}"
                               th:action="@{/panel/cursos/{slug}/items/{itemId}/visto(slug=${inscripcion.curso.slug},itemId=${selectedItemId})}"
                               method="post">
                             <input type="hidden" name="visto" th:value="${!selectedDone}">
@@ -78,7 +78,7 @@
                                     th:text="${selectedDone} ? 'Marcar como pendiente' : 'Marcar como visto'">
                             </button>
                         </form>
-                        <form class="player-actions" th:unless="${esLsp}"
+                        <form class="player-actions" th:unless="${esLsp or selectedDone}"
                               th:action="@{/panel/cursos/{slug}/videos/{videoId}(slug=${inscripcion.curso.slug},videoId=${selectedId})}"
                               method="post">
                             <button class="btn btn-dark" type="submit"

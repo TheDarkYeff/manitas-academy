@@ -196,7 +196,9 @@ class EstudianteCursoVistaTest {
         String html = read("templates/student/curso.html");
         String js = read("static/js/panel.js");
 
-        assertThat(html).contains("th:fragment=\"stage\"").contains("stage-flash");
+        assertThat(html).contains("th:fragment=\"stage\"")
+                .contains("stage-flash")
+                .contains("!selectedDone");
         assertThat(js).contains("X-Requested-With")
                 .contains("history.pushState")
                 .contains("stage:loaded")

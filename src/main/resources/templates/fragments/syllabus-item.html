@@ -71,7 +71,7 @@
                    th:attr="aria-label='Abrir el cuestionario ' + ${item.titulo()}"
                    th:text="${item.cuestionarioDone()} ? 'Ver resultado' : 'Rendir cuestionario'"></a>
                 <form class="syllabus-mark-form"
-                      th:if="${item.type() != 'EJERCICIO'}"
+                      th:if="${item.type() != 'EJERCICIO' and !item.visto()}"
                       th:action="@{/panel/cursos/{slug}/items/{itemId}/visto(slug=${inscripcion.curso.slug},itemId=${item.id()})}"
                       method="post">
                     <input type="hidden" name="visto" th:value="${!item.visto()}">
