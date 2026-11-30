@@ -54,20 +54,6 @@
         return elemento;
     };
 
-    const celda = (contenido, clase) => {
-        const td = document.createElement("td");
-        if (clase) td.className = clase;
-        td.textContent = String(contenido);
-        return td;
-    };
-
-    const claseEstado = (estado) => {
-        const codigo = numero(estado);
-        if (codigo >= 500) return "bad";
-        if (codigo >= 400) return "warn";
-        if (codigo >= 300) return "redirect";
-        return "ok";
-    };
 
     const estado = (valor) => {
         const badge = uno("[data-monitoreo-estado]");
@@ -118,9 +104,6 @@
                 + " L " + f(primero.x) + " " + config.abajo + " Z";
     };
 
-    const bandaDe = (superior, inferior) => superior.length
-            ? curva(superior) + " " + curva([...inferior].reverse(), "L") + " Z"
-            : "";
 
     const ejeX = (grupo, etiquetas, config = CONFIG) => {
         if (!grupo) return;
@@ -150,145 +133,6 @@
                 + (40 - valor * 34 / tope).toFixed(1)).join(" "));
     };
 
-    const trafico = (datos) => {
-        const etiquetas = Array.isArray(datos.etiquetas) ? datos.etiquetas : [];
-        const total = etiquetas.length;
-        const exito = alinear(datos.serieExitosas, total);
-        const redirect = alinear(datos.serieRedirecciones, total);
-        const cliente = alinear(datos.serieErroresCliente, total);
-        const servidor = alinear(datos.serieErroresServidor, total);
-        const tope = Math.max(1, ...exito, ...redirect, ...cliente, ...servidor);
-
-        let inferior = new Array(total).fill(0);
-        for (const capa of [
-            ["ok", exito], ["redirect", redirect], ["warn", cliente], ["bad", servidor]
-        ]) {
-            const superior = inferior.map((base, indice) => base + capa[1][indice]);
-            const path = uno('[data-capa-trafico="' + capa[0] + '"]');
-            if (path) {
-                path.setAttribute("d", bandaDe(
-                        coordsDe(superior, tope, CONFIG), coordsDe(inferior, tope, CONFIG)));
-            }
-            inferior = superior;
-        }
-        const totales = inferior;
-        const puntosCurva = coordsDe(totales, tope, CONFIG);
-        const linea = uno("[data-linea-trafico]");
-        if (linea) linea.setAttribute("d", curva(puntosCurva));
-
-        const puntos = uno("[data-puntos-trafico]");
-        if (puntos) {
-            puntos.replaceChildren();
-            puntosCurva.forEach((punto, indice) => {
-                if (totales[indice] <= 0) return;
-                const circulo = svg("circle", {
-                    cx: f(punto.x), cy: f(punto.y), r: 3, "class": "monitor-punto"
-                });
-                circulo.append(titulo((etiquetas[indice] || "") + " · " + totales[indice] + " peticiones"));
-                puntos.append(circulo);
-            });
-        }
-
-        texto("[data-eje-trafico-max]", tope + " req/min");
-        ejeX(uno("[data-eje-trafico]"), etiquetas);
-        const grafico = uno("[data-grafico-trafico]");
-        if (grafico) {
-            grafico.setAttribute("aria-label", "Flujo de peticiones por minuto en los últimos 30 minutos. Máximo "
-                    + tope + " por minuto.");
-        }
-    };
-
-    const latencia = (datos) => {
-        const etiquetas = Array.isArray(datos.etiquetas) ? datos.etiquetas : [];
-        const total = etiquetas.length;
-        const p50 = alinear(datos.serieLatenciaP50, total);
-        const p95 = alinear(datos.serieLatencia, total);
-        const p99 = alinear(datos.serieLatenciaP99, total);
-        const tope = Math.max(1, ...p50, ...p95, ...p99);
-        const curvas = {
-            p50: coordsDe(p50, tope, CONFIG),
-            p95: coordsDe(p95, tope, CONFIG),
-            p99: coordsDe(p99, tope, CONFIG)
-        };
-
-        for (const [selector, nombre] of [
-            ["[data-banda-p50-p95]", "p50-p95"], ["[data-banda-p95-p99]", "p95-p99"]
-        ]) {
-            const banda = uno(selector);
-            if (banda) {
-                const [inferior, superior] = nombre.split("-");
-                banda.setAttribute("d", bandaDe(curvas[superior], curvas[inferior]));
-            }
-        }
-        for (const [selector, nombre] of [
-            ["[data-linea-latencia-p50]", "p50"],
-            ["[data-linea-latencia]", "p95"],
-            ["[data-linea-latencia-p99]", "p99"]
-        ]) {
-            const linea = uno(selector);
-            if (linea) linea.setAttribute("d", curva(curvas[nombre]));
-        }
-
-        const puntos = uno("[data-puntos-latencia]");
-        if (puntos) {
-            puntos.replaceChildren();
-            curvas.p95.forEach((punto, indice) => {
-                if (p95[indice] <= 0) return;
-                const circulo = svg("circle", {
-                    cx: f(punto.x), cy: f(punto.y), r: 3.1,
-                    "class": "monitor-punto monitor-punto--latencia"
-                });
-                circulo.append(titulo((etiquetas[indice] || "") + " · p95 " + p95[indice] + " ms"));
-                puntos.append(circulo);
-            });
-        }
-
-        texto("[data-eje-latencia-max]", tope + " ms");
-        ejeX(uno("[data-eje-latencia]"), etiquetas);
-        const grafico = uno("[data-grafico-latencia]");
-        if (grafico) {
-            grafico.setAttribute("aria-label", "Dispersión de latencia por minuto en los últimos 30 minutos. Máximo "
-                    + tope + " milisegundos.");
-        }
-    };
-
-    const franjas = (datos) => {
-        const contenedor = uno("[data-monitoreo-franjas]");
-        if (!contenedor) return;
-        const etiquetas = Array.isArray(datos.etiquetas) ? datos.etiquetas : [];
-        const peticiones = serie(datos.seriePeticiones);
-        const errores = serie(datos.serieErroresServidor);
-        const latencias = serie(datos.serieLatencia);
-        const tope = Math.max(1, ...peticiones);
-
-        contenedor.replaceChildren();
-        etiquetas.forEach((etiqueta, indice) => {
-            const cantidad = numero(peticiones[indice]);
-            const fallos = numero(errores[indice]);
-            const latencia = numero(latencias[indice]);
-            const nivel = fallos > 0 ? "bad" : latencia > 2000 ? "warn" : cantidad > 0 ? "ok" : "idle";
-            const intensidad = Math.min(5, Math.max(1, Math.ceil(cantidad * 5 / tope)));
-            const franja = document.createElement("span");
-            franja.className = "admin-franja is-" + nivel
-                    + (nivel === "idle" ? "" : " is-n" + intensidad);
-            franja.textContent = cantidad > 0 ? String(cantidad) : "·";
-            franja.title = etiqueta + ": " + cantidad + " peticiones, " + fallos
-                    + " errores 5xx, p95 " + latencia + " ms";
-            contenedor.append(franja);
-        });
-        contenedor.setAttribute("aria-label", "Intensidad por minuto durante los últimos "
-                + etiquetas.length + " minutos. Máximo " + tope + " peticiones por minuto.");
-    };
-
-    const avisoSimple = (titulo) => {
-        const normal = String(titulo || "").toLowerCase();
-        if (normal.includes("base de datos")) return "La base de datos no responde";
-        if (normal.includes("caída") || normal.includes("caida")) return "Algunas visitas fallaron";
-        if (normal.includes("latencia") || normal.includes("lento")) return "El sitio está lento";
-        if (normal.includes("pago")) return "Hubo pagos rechazados";
-        return "Aviso del servicio";
-    };
-
     const incidentes = (listaDatos) => {
         const lista = uno("[data-monitoreo-incidentes]");
         const vacio = uno("[data-monitoreo-sin-incidentes]");
@@ -305,46 +149,6 @@
             lista.append(item);
         }
         if (vacio) vacio.hidden = lista.childElementCount > 0;
-    };
-
-    const filaVacia = (tbody, columnas, mensaje) => {
-        const fila = document.createElement("tr");
-        const celdaVacia = celda(mensaje, "monitor-empty");
-        celdaVacia.colSpan = columnas;
-        fila.append(celdaVacia);
-        tbody.append(fila);
-    };
-
-    const celdaEstado = (valor) => {
-        const td = document.createElement("td");
-        const badge = document.createElement("span");
-        badge.className = "monitor-status is-" + claseEstado(valor);
-        badge.textContent = String(valor ?? "—");
-        td.append(badge);
-        return td;
-    };
-
-    const eventosEn = (selector, listaDatos, mensaje, animar) => {
-        const tbody = uno(selector);
-        if (!tbody) return;
-        tbody.replaceChildren();
-        const datos = Array.isArray(listaDatos) ? listaDatos : [];
-        if (!datos.length) {
-            filaVacia(tbody, 5, mensaje);
-            return;
-        }
-        datos.forEach((dato, indice) => {
-            const fila = document.createElement("tr");
-            if (animar && indice === 0) fila.className = "monitor-feed-row--nuevo";
-            fila.append(
-                    celda(dato.cuando || "—"),
-                    celda((dato.metodo || "") + " " + (dato.ruta || "")),
-                    celdaEstado(dato.estado),
-                    celda(numero(dato.duracionMs) + " ms"),
-                    celda(dato.requestId || "—", "monitor-request")
-            );
-            tbody.append(fila);
-        });
     };
 
     const nombreServicio = (nombre) => {
@@ -454,36 +258,6 @@
         }
     };
 
-    const rutas = (listaDatos) => {
-        const lista = uno("[data-monitoreo-rutas]");
-        const vacio = uno("[data-monitoreo-sin-rutas]");
-        if (!lista) return;
-        lista.replaceChildren();
-        const datos = Array.isArray(listaDatos) ? listaDatos : [];
-        if (vacio) vacio.hidden = datos.length > 0;
-        if (!datos.length) return;
-
-        const tope = Math.max(1, ...datos.map((dato) => numero(dato.peticiones)));
-        for (const dato of datos) {
-            const item = document.createElement("li");
-            const top = document.createElement("div");
-            top.className = "monitor-route-top";
-            const nombre = document.createElement("span");
-            nombre.textContent = (dato.metodo || "") + " " + (dato.ruta || "");
-            const resumen = document.createElement("strong");
-            resumen.textContent = numero(dato.peticiones) + " · " + numero(dato.p95) + " ms";
-            top.append(nombre, resumen);
-
-            const pista = document.createElement("span");
-            pista.className = "monitor-route-track";
-            pista.setAttribute("aria-hidden", "true");
-            const relleno = document.createElement("span");
-            relleno.style.width = (numero(dato.peticiones) * 100 / tope).toFixed(1) + "%";
-            pista.append(relleno);
-            item.append(top, pista);
-            lista.append(item);
-        }
-    };
 
     const porcentaje = (valor) => Math.round(numero(valor)) + "%";
 
@@ -700,18 +474,10 @@
                 ? 100 : Math.max(0, (cantidad - numero(fallos[indice])) * 100 / cantidad)));
 
         recursos(datos);
-        trafico(datos);
-        latencia(datos);
-        franjas(datos);
         incidentes(datos.incidentes);
-        eventosEn("[data-monitoreo-recientes]", datos.recientes,
-                "Sin respuestas en la ventana.", true);
-        eventosEn("[data-monitoreo-tabla-errores]", datos.eventos,
-                "Sin errores recientes.", false);
         servicios(datos.servicios);
         actividad(datos.actividad);
         actividadDiaria(datos.actividadDiaria);
-        rutas(datos.rutas);
 
         ultimaCarga = Date.now();
         document.dispatchEvent(new CustomEvent("monitoreo:actualizado", { detail: datos }));

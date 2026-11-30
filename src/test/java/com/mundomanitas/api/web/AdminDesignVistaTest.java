@@ -167,11 +167,8 @@ class AdminDesignVistaTest {
 
         assertThat(js).contains("/admin/api/monitoreo")
                 .contains("setInterval(refrescar, 2000)")
-                .contains("data-capa-trafico")
-                .contains("data-linea-latencia-p99")
                 .contains("data-linea-cpu")
                 .contains("data-linea-memoria")
-                .contains("data-monitoreo-tabla-errores")
                 .contains("data-monitoreo-errores-count")
                 .contains("textContent")
                 .doesNotContain("innerHTML");
