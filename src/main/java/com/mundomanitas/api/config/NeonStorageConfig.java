@@ -2,7 +2,7 @@ package com.mundomanitas.api.config;
 
 import com.mundomanitas.api.service.S3Objects;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -21,7 +21,7 @@ import java.net.URI;
  * {@code neon deploy}; el bucket se declara en {@code neon.ts}.</p>
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(prefix = "app.storage", name = "driver", havingValue = "s3")
+@ConditionalOnExpression(com.mundomanitas.api.config.StorageConditions.S3_ACTIVO)
 public class NeonStorageConfig {
 
     @Bean

@@ -1,7 +1,7 @@
 package com.mundomanitas.api.controller;
 
 import com.mundomanitas.api.service.S3Objects;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -21,7 +21,7 @@ import java.time.Duration;
  * URL firmada ni credenciales de S3.</p>
  */
 @RestController
-@ConditionalOnProperty(prefix = "app.storage", name = "driver", havingValue = "s3")
+@ConditionalOnExpression(com.mundomanitas.api.config.StorageConditions.S3_ACTIVO)
 public class NeonStorageController {
 
     private static final String IMAGE_NAME =
