@@ -49,9 +49,12 @@
             <aside class="hero-card" aria-labelledby="curso-destacado"
                    th:if="${featured != null}">
 
-                <span class="hero-card-media" aria-hidden="true">
-                    <span class="hero-card-level" th:text="${featured.nivel}"></span>
-                </span>
+                <figure class="hero-card-media">
+                    <img th:src="${!#strings.isEmpty(featured.imagen) ? featured.imagen : '/img/course-placeholder.svg'}"
+                         alt="" width="960" height="600" loading="eager" decoding="async">
+                    <span class="hero-card-level" th:if="${!#strings.isEmpty(featured.imagen)}"
+                          th:text="${featured.nivel}"></span>
+                </figure>
 
                 <p class="hero-card-tag">Curso destacado</p>
                 <h2 class="hero-card-title" id="curso-destacado"
