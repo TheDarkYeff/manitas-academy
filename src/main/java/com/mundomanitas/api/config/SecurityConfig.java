@@ -71,6 +71,7 @@ public class SecurityConfig {
             @Value("${app.security.remember-me-key:mundo-manitas-dev}") String rememberMeClave
     ) throws Exception {
         http
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/webhooks/mercadopago"))
                 .authorizeHttpRequests(auth -> auth
                         // Librerías locales del panel: públicas, sin CDN.
                         .requestMatchers("/vendor/**").permitAll()

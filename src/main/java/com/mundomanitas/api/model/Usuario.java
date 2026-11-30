@@ -129,7 +129,8 @@ public class Usuario {
     }
 
     public boolean isPremium() {
-        return plan.isPremium();
+        // Conserva los planes anteriores sin vencimiento; los nuevos pagos siempre fijan una fecha.
+        return plan.isPremium() && (subscriptionFin == null || subscriptionFin.isAfter(OffsetDateTime.now()));
     }
 
     public void changeCompletoNombre(String nombreCompleto) {
