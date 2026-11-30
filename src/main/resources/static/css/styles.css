@@ -8942,3 +8942,66 @@ html[data-theme="dark"] .panel-menu-item--exit { color: #ff9e9e; }
         font-size: 1.25rem;
     }
 }
+/* Ajuste final: KPIs menos recargados y mismo lenguaje visual en todo el panel. */
+.admin-kpi,
+.monitor-kpi {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    transform: none;
+}
+
+.admin-kpi:hover,
+.monitor-kpi:hover {
+    transform: none;
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+}
+
+.admin-kpi {
+    background: var(--surface);
+}
+
+.monitor-kpi {
+    border-top: 2px solid var(--kpi-color);
+    background: var(--surface);
+}
+
+.admin-kpi-value,
+.monitor-kpi-value {
+    font-size: 1.25rem;
+}
+
+.admin-body .admin-kpi-value,
+.admin-body .monitor-kpi-value {
+    font-size: 1.2rem;
+}
+
+.admin-chart {
+    max-height: 150px;
+}
+
+.admin-chart--income {
+    max-height: 120px;
+}
+
+.monitor-chart {
+    min-height: 145px;
+}
+
+.monitor-resource-chart {
+    max-height: 100px;
+}
+
+.monitor-kpi-chip {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--line);
+}
+
+@media (max-width: 620px) {
+    .admin-kpi-value,
+    .monitor-kpi-value {
+        font-size: 1.15rem;
+    }
+}
