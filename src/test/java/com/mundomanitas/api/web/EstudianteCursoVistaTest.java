@@ -192,6 +192,16 @@ class EstudianteCursoVistaTest {
     }
 
     @Test
+    @DisplayName("toda la tarjeta del temario abre su acción principal")
+    void tarjetasDelTemarioClickeables() throws IOException {
+        String js = read("static/js/panel.js");
+
+        assertThat(js).contains("closest(\".syllabus-item\")")
+                .contains(".syllabus-item-actions a.syllabus-action")
+                .contains("action.click()");
+    }
+
+    @Test
     @DisplayName("el aviso del reproductor solo acepta mensajes del propio iframe")
     void videoHintChecksMessageOrigen() throws IOException {
         String js = read("static/js/panel.js");

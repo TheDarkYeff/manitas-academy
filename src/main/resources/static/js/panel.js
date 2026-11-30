@@ -33,6 +33,20 @@
     }
 })();
 
+/* Toda la tarjeta del temario abre su acción principal (Abrir clase,
+   Ver resultado, etc.). Los enlaces y botones internos siguen su ruta. */
+(() => {
+    document.addEventListener("click", (event) => {
+        const card = event.target.closest(".syllabus-item");
+        if (!card) return;
+        if (event.target.closest("a, button, form, input, label, select, textarea")) return;
+        const action = card.querySelector(".syllabus-item-actions a.syllabus-action");
+        if (!action) return;
+        event.preventDefault();
+        action.click();
+    });
+})();
+
 /* El certificado se imprime (o se guarda en PDF) desde el navegador. */
 (() => {
     for (const button of document.querySelectorAll("[data-print]")) {
