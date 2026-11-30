@@ -17,12 +17,14 @@ public class AdminController extends AdminBaseController {
 
     private final AdminDashboardService dashboard;
     private final CorreoService correo;
+    private final com.mundomanitas.api.config.MercadoPagoConfig mercadoPago;
 
     public AdminController(AdminNotificacionService notifications, AdminDashboardService dashboard,
-                           CorreoService correo) {
+                           CorreoService correo, com.mundomanitas.api.config.MercadoPagoConfig mercadoPago) {
         super(notifications);
         this.dashboard = dashboard;
         this.correo = correo;
+        this.mercadoPago = mercadoPago;
     }
 
     @GetMapping({"", "/"})
@@ -44,6 +46,9 @@ public class AdminController extends AdminBaseController {
         common(model, "configuracion", "Configuración");
         model.addAttribute("sistema", dashboard.sistema());
         model.addAttribute("correoEnabled", correo.isEnabled());
+        model.addAttribute("mercadoPagoEnabled", mercadoPago.enabled());
+        model.addAttribute("mercadoPagoUserId", mercadoPago.collectorId());
+        model.addAttribute("mercadoPagoApplicationId", mercadoPago.applicationId());
         return "admin/configuracion";
     }
 }

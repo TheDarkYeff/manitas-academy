@@ -3,7 +3,9 @@ spring:
     name: api
 
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/mundo_manitas_api}
+    # Neon entrega DATABASE_URL en formato postgresql://; con APP_NEON_ENABLED=true
+    # NeonDatabaseConfig lo convierte a JDBC. Sin Neon se usa la base local.
+    url: ${JDBC_DATABASE_URL:jdbc:postgresql://localhost:5432/mundo_manitas_api}
     username: ${DB_USER:mundo_manitas}
     password: ${DB_PASSWORD:mundo_manitas}
 
@@ -39,6 +41,25 @@ server:
         same-site: lax
 
 app:
+  neon:
+    # Activa la conexión JDBC y el almacenamiento S3 de Neon.
+    enabled: ${APP_NEON_ENABLED:false}
+    database-url: ${DATABASE_URL:}
+    unpooled-database-url: ${DATABASE_URL_UNPOOLED:}
+  storage:
+    # local (disco) o s3 (Neon Object Storage).
+    driver: ${APP_STORAGE_DRIVER:local}
+    bucket: ${NEON_BUCKET:uploads}
+    region: ${AWS_REGION:}
+    endpoint: ${AWS_ENDPOINT_URL_S3:}
+    access-key-id: ${AWS_ACCESS_KEY_ID:}
+    secret-access-key: ${AWS_SECRET_ACCESS_KEY:}
+  mercadopago:
+    public-key: ${MERCADOPAGO_PUBLIC_KEY:}
+    access-token: ${MERCADOPAGO_ACCESS_TOKEN:}
+    webhook-secret: ${MERCADOPAGO_WEBHOOK_SECRET:}
+    collector-id: ${MERCADOPAGO_COLLECTOR_ID:2920035809}
+    application-id: ${MERCADOPAGO_APPLICATION_ID:376933370671413}
   backup:
     # Desactivado por defecto: requiere APP_BACKUP_ENABLED=true y DB_PASSWORD.
     enabled: ${APP_BACKUP_ENABLED:false}

@@ -22,6 +22,14 @@
                         <p class="admin-muted">Las credenciales se gestionan en el servidor.</p>
                         <ul class="admin-config-list">
                             <li>
+                                <span class="admin-config-dot" th:classappend="${mercadoPagoEnabled} ? ' is-ok' : ' is-bad'" aria-hidden="true"></span>
+                                <span class="admin-config-copy"><strong>Mercado Pago · Checkout API</strong>
+                                    <small th:text="${mercadoPagoEnabled} ? 'Credenciales configuradas · API Pagos' : 'Pendiente de credenciales · API Pagos'">Pendiente de credenciales</small>
+                                    <small th:text="${'User ID: ' + mercadoPagoUserId}"></small>
+                                    <small th:text="${'Número de aplicación: ' + mercadoPagoApplicationId}"></small>
+                                </span>
+                            </li>
+                            <li>
                                 <span class="admin-config-dot" th:classappend="${correoEnabled} ? ' is-ok' : ' is-bad'" aria-hidden="true"></span>
                                 <span class="admin-config-copy"><strong>Correo</strong>
                                     <small th:text="${correoEnabled} ? 'Disponible' : 'Sin credenciales'">Estado</small></span>

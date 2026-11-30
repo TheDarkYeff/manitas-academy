@@ -8,15 +8,16 @@ import java.util.List;
 /**
  * Historial de cobros de la membresía.
  *
- * <p>El plan solo cambia cuando una pasarela confirma un cargo. Hoy no hay
- * ninguna integrada, así que {@link #isEnabled()} es {@code false} y no se
- * ofrecen botones de compra. La futura integración de Culqi implementará este
- * contrato sin tocar el controlador ni las plantillas.</p>
+ * <p>Mercado Pago confirma los cargos en el servidor. Los botones de compra
+ * solo se muestran cuando están configuradas las credenciales y la firma webhook.</p>
  */
 public interface PagoService {
 
     /** Indica si hay una pasarela configurada y, por lo tanto, se puede cobrar. */
     boolean isEnabled();
+
+    /** Indica si se puede cobrar, aunque falte la firma del webhook. */
+    boolean isCheckoutEnabled();
 
     /** Movimientos del usuario, del más reciente al más antiguo. */
     List<Pago> history(Usuario usuario);

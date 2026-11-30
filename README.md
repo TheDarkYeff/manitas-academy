@@ -43,7 +43,7 @@ en el servidor; no hay frontend aparte.
   ejercicios, certificados, reportes, monitoreo, auditoría y configuración.
 - **Temario estructurado**: módulos, secciones e ítems (`VIDEO`, `VIDEO_LSP`,
   `MATERIAL` y `EJERCICIO`), sílabo y recursos descargables.
-- **Membresías** con planes y historial de pagos; la pasarela está pendiente de integrar.
+- **Membresías** con pagos únicos por tarjeta mediante Mercado Pago Checkout API (API Pagos), confirmación en servidor e historial. Requiere configurar credenciales.
 - **Correos** de bienvenida y restablecimiento de contraseña con Resend.
 - **Accesibilidad**: teclado, foco visible, movimiento reducido y contraste AA.
 
@@ -65,6 +65,91 @@ botones abren el modal de registro sobre la misma página.
 ![Los tres planes con lo que incluye y lo que no incluye](docs/img/membresia.jpg)
 
 ## Paneles
+
+### Configurar Mercado Pago
+
+La aplicación usa Card Payment Brick y `POST /v1/payments` (API Pagos), según
+la aplicación de la captura: User ID `2920035809`, aplicación `376933370671413`.
+Estos identificadores no sustituyen las credenciales. Configura en el entorno del servidor:
+
+En desarrollo puedes completar las tres claves en `.env` (ignorado por Git) y
+cargarlo en PowerShell antes de arrancar. El script no ejecuta el contenido del archivo:
+
+```powershell
+. .\scripts\load-env.ps1
+.\mvnw.cmd spring-boot:run
+```
+
+### Neon (Postgres y Object Storage)
+
+El proyecto incluye `neon.ts` y `.neon` para el proyecto de Neon. El CLI se
+autentica con `NEON_API_KEY` desde `.env` (no hace falta `neon login`):
+
+```powershell
+# Pega tu API key de Neon (napi_...) en NEON_API_KEY dentro de .env
+neon deploy -y        # crea el bucket "uploads" y escribe DATABASE_URL/AWS_* en .env
+.\scripts\start-all.ps1
+```
+
+`start-all.ps1` carga `.env`, despliega si falta `DATABASE_URL`, compila y
+arranca en `http://localhost:8080`. Para forzar el despliegue:
+`.\scripts\start-all.ps1 -Deploy`.
+
+Variables que usa la app:
+
+| Variable | Uso | Origen |
+|---|---|---|
+| `NEON_API_KEY` | Autenticar el CLI de Neon | Neon Console → API keys |
+| `DATABASE_URL` | Postgres (pooled) | `neon deploy` |
+| `DATABASE_URL_UNPOOLED` | Migraciones Flyway | `neon deploy` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Object Storage | `neon deploy` |
+| `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | Object Storage | `neon deploy` |
+| `NEON_BUCKET` | Bucket declarado en `neon.ts` | `.env` (`uploads`) |
+| `APP_NEON_ENABLED` | Activa la conexión JDBC de Neon | `.env` (`true`) |
+| `APP_STORAGE_DRIVER` | `local` o `s3` | `.env` (`s3`) |
+
+Sin `APP_NEON_ENABLED=true` la app usa el PostgreSQL local y los archivos en
+`uploads/`. Las pruebas usan siempre el perfil `test` y su base local.
+
+También puedes definir las variables directamente:
+
+```powershell
+$env:MERCADOPAGO_PUBLIC_KEY = 'tu-public-key'
+$env:MERCADOPAGO_ACCESS_TOKEN = 'tu-access-token'
+$env:MERCADOPAGO_WEBHOOK_SECRET = 'tu-secreto-de-webhooks'
+```
+
+En Mercado Pago, configura el evento **Pagos** con la URL pública HTTPS
+`https://tu-dominio/webhooks/mercadopago`. Copia su secreto de firma al entorno.
+El Access Token y el secreto se usan únicamente en el servidor; no los subas al repositorio.
+Para otra cuenta (incluida una cuenta de prueba), configura también
+`MERCADOPAGO_COLLECTOR_ID` y `MERCADOPAGO_APPLICATION_ID` con sus identificadores.
+El application ID es metadato de configuración; la autenticación de la API usa el Access Token.
+
+Reinicia la aplicación: Flyway aplicará `V23__mercadopago.sql` y aparecerán los
+botones en `/panel/facturacion` en cuanto estén `MERCADOPAGO_PUBLIC_KEY` y
+`MERCADOPAGO_ACCESS_TOKEN`. El secreto de webhooks es opcional para probar el
+formulario: sin él, cada cobro se confirma al terminar el pago, pero los pagos
+pendientes ya no se actualizan solos. Configúralo en producción. Los importes se
+fijan en servidor: mensual S/ 29 y anual S/ 290, en PEN, con un solo pago y sin
+renovación automática. La tarjeta se tokeniza en el SDK de Mercado Pago; no se
+almacena el token ni el número de tarjeta.
+
+Antes de producción, prueba con las credenciales y tarjetas de prueba de Mercado
+Pago: aprobación, rechazo, pago pendiente, notificación repetida y reintento de
+la misma operación. Verifica que el historial y el período se actualicen solo
+una vez. Cada intento local tiene una clave de idempotencia estable; si falla
+la red, reintenta ese formulario antes de iniciar otra compra. Un pago pendiente
+se confirma mediante webhook, incluso después de cerrar el navegador.
+
+Los reembolsos completos y contracargos marcan el pago como reembolsado; si
+corresponde al período vigente lo desactivan. Los reembolsos de períodos anteriores
+con renovaciones posteriores y los reembolsos parciales requieren revisión administrativa.
+No se generan reembolsos desde esta aplicación.
+
+Referencias: [envío de pagos](https://www.mercadopago.com.pe/developers/es/docs/checkout-bricks/card-payment-brick/payment-submission),
+[formulario de tarjeta](https://www.mercadopago.com.pe/developers/es/docs/checkout-bricks/card-payment-brick/default-rendering),
+[firma de webhooks](https://www.mercadopago.com.pe/developers/en/docs/checkout-api-payments/additional-content/your-integrations/notifications/webhooks).
 
 ### Estudiante
 

@@ -60,6 +60,12 @@
 			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
 		</dependency>
+		<!-- Object Storage de Neon: API compatible con S3, path-style. -->
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<version>2.59.11</version>
+		</dependency>
 
 		<!-- Seguridad (reglas en SecurityConfig) -->
 		<dependency>

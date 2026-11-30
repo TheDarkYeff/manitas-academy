@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 /**
  * Informa si hay una pasarela de pago configurada.
  *
- * <p>El bean se llama {@code payments}: cuando se integre Culqi, este
- * indicador seguirá apuntando al contrato y no a una clase concreta.</p>
+ * <p>El bean {@code payments} indica configuración local, no conectividad
+ * ni validez remota de las credenciales.</p>
  */
 @Component("payments")
 public class PagoHealthIndicator implements HealthIndicator {
@@ -22,13 +22,11 @@ public class PagoHealthIndicator implements HealthIndicator {
 
     @Override
     public Health health() {
-        if (!payments.isEnabled()) {
-            return Health.unknown()
-                    .withDetail("configured", false)
-                    .build();
-        }
-        return Health.up()
-                .withDetail("configured", true)
+        boolean checkout = payments.isCheckoutEnabled();
+        Health.Builder status = checkout ? Health.up() : Health.unknown();
+        return status
+                .withDetail("configured", checkout)
+                .withDetail("webhookConfigured", payments.isEnabled())
                 .build();
     }
 }
