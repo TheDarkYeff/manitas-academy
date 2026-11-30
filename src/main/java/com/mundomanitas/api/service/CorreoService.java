@@ -122,7 +122,7 @@ public class CorreoService {
         )
                 .replace("{{NAME}}", name)
                 .replace("{{RESET}}", restablecerUrl)
-                .replace("{{MINUTES}}", Long.toString(properties.getRestablecerMinutes()));
+                .replace("{{MINUTES}}", Long.toString(properties.getResetMinutes()));
 
         String text = """
                 Hola, %s
@@ -134,7 +134,7 @@ public class CorreoService {
 
                 El enlace vence en %d minutos y sirve una sola vez.
                 Si no pediste el cambio, ignorá este correo: tu contraseña sigue igual.
-                """.formatted(firstNombre(usuario.getNombreCompleto()), restablecerUrl, properties.getRestablecerMinutes());
+                """.formatted(firstNombre(usuario.getNombreCompleto()), restablecerUrl, properties.getResetMinutes());
 
         send(usuario.getEmail(), "Restablecé tu contraseña de Mundo Manitas", html, text);
     }
@@ -156,7 +156,7 @@ public class CorreoService {
         try {
             client.post()
                     .uri("/emails")
-                    .header("Authorization", "Bearer " + properties.getApiClave())
+                    .header("Authorization", "Bearer " + properties.getApiKey())
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(payload)
                     .retrieve()

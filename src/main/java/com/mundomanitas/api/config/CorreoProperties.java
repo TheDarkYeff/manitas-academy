@@ -7,15 +7,15 @@ import org.springframework.stereotype.Component;
  * Datos de envío con Resend.
  *
  * <p>La clave no se guarda en el repositorio: llega por la variable de
- * entorno {@code RESEND_API_KEY}. Sin clave, el correo queda apagado y el
- * resto del sitio sigue funcionando.</p>
+ * entorno {@code RESEND_API_KEY} enlazada desde {@code app.mail.api-key}.
+ * Sin clave, el correo queda apagado y el resto del sitio sigue funcionando.</p>
  */
 @Component
 @ConfigurationProperties(prefix = "app.mail")
 public class CorreoProperties {
 
     /** Clave de Resend (empieza con {@code re_}). */
-    private String apiClave = "";
+    private String apiKey = "";
 
     /** Remitente verificado, por ejemplo {@code Mundo Manitas <hola@dominio>}. */
     private String from = "Mundo Manitas <onboarding@resend.dev>";
@@ -27,14 +27,14 @@ public class CorreoProperties {
     private String endpoint = "https://api.resend.com";
 
     /** Minutos que vive un enlace de restablecimiento. */
-    private long restablecerMinutes = 60;
+    private long resetMinutes = 60;
 
-    public String getApiClave() {
-        return apiClave;
+    public String getApiKey() {
+        return apiKey;
     }
 
-    public void setApiClave(String apiClave) {
-        this.apiClave = apiClave;
+    public void setApiKey(String apiKey) {
+        this.apiKey = apiKey;
     }
 
     public String getFrom() {
@@ -61,15 +61,15 @@ public class CorreoProperties {
         this.endpoint = endpoint;
     }
 
-    public long getRestablecerMinutes() {
-        return restablecerMinutes;
+    public long getResetMinutes() {
+        return resetMinutes;
     }
 
-    public void setRestablecerMinutes(long restablecerMinutes) {
-        this.restablecerMinutes = restablecerMinutes;
+    public void setResetMinutes(long resetMinutes) {
+        this.resetMinutes = resetMinutes;
     }
 
     public boolean isEnabled() {
-        return apiClave != null && !apiClave.isBlank();
+        return apiKey != null && !apiKey.isBlank();
     }
 }

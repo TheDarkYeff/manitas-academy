@@ -52,7 +52,7 @@ class ContrasenaRestablecerServiceTest {
     @BeforeEach
     void setUp() {
         CorreoProperties properties = new CorreoProperties();
-        properties.setRestablecerMinutes(60);
+        properties.setResetMinutes(60);
         service = new ContrasenaRestablecerService(
                 users,
                 tokens,
