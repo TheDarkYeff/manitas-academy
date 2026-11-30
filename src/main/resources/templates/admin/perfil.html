@@ -19,19 +19,20 @@
             </div>
 
             <div class="admin-profile-grid">
-            <section class="panel-card admin-card" id="foto" aria-labelledby="perfil-foto-titulo">
+            <section class="panel-card admin-card admin-profile-card" id="foto" aria-labelledby="perfil-foto-titulo">
                 <div class="panel-section-head"><h2 id="perfil-foto-titulo">Foto de perfil</h2><span class="panel-rule" aria-hidden="true"></span></div>
                 <div class="admin-profile-photo">
-                    <span class="panel-avatar panel-avatar--xl" aria-hidden="true"
+                    <span class="panel-avatar panel-avatar--xl admin-profile-avatar" aria-hidden="true"
                           th:classappend="${usuarioActual.hasAvatar()} ? ' panel-avatar--photo' : ''">
                         <img th:if="${usuarioActual.hasAvatar()}"
                              th:src="${usuarioActual.avatarPath()}" alt="">
                         <span th:unless="${usuarioActual.hasAvatar()}"
                               th:text="${usuarioActual.initials()}">LF</span>
                     </span>
-                    <div>
-                        <p>Aparece en la cabecera y en el menú.</p>
-                        <p class="admin-hint">JPG, PNG o WebP · 2 MB. Sin foto, se muestran tus iniciales.</p>
+                    <div class="admin-profile-photo-copy">
+                        <p class="admin-profile-name" th:text="${perfil.getNombreCompleto()}">Administrador</p>
+                        <p th:text="${perfil.getEmail()}">admin@damianprint.com</p>
+                        <p class="admin-hint">Aparece en la cabecera y en el menú. JPG, PNG o WebP · 2 MB.</p>
                     </div>
                 </div>
 
@@ -60,12 +61,44 @@
                 </form>
             </section>
 
-            <section class="panel-card admin-card" aria-labelledby="perfil-datos-titulo">
+            <section class="panel-card admin-card admin-profile-card" aria-labelledby="perfil-datos-titulo">
                 <div class="panel-section-head"><h2 id="perfil-datos-titulo">Datos de la cuenta</h2><span class="panel-rule" aria-hidden="true"></span></div>
                 <dl class="admin-profile-data">
-                    <div><dt>Nombre</dt><dd th:text="${perfil.getNombreCompleto()}">Administrador</dd></div>
-                    <div><dt>Correo</dt><dd th:text="${perfil.getEmail()}">admin@damianprint.com</dd></div>
-                    <div><dt>Rol</dt><dd th:text="${perfil.getRol() == 'ADMIN'} ? 'Administrador' : 'Estudiante'">Administrador</dd></div>
+                    <div class="admin-profile-field">
+                        <dt>Nombre</dt>
+                        <dd th:text="${perfil.getNombreCompleto()}">Administrador</dd>
+                    </div>
+                    <div class="admin-profile-field">
+                        <dt>Correo</dt>
+                        <dd th:text="${perfil.getEmail()}">admin@damianprint.com</dd>
+                    </div>
+                    <div class="admin-profile-field">
+                        <dt>Rol</dt>
+                        <dd th:text="${perfil.getRol() == 'ADMIN'} ? 'Administrador' : 'Estudiante'">Administrador</dd>
+                    </div>
+                    <div class="admin-profile-field">
+                        <dt>Plan</dt>
+                        <dd th:text="${perfil.getPlan().getLabel()}">Gratis</dd>
+                    </div>
+                    <div class="admin-profile-field">
+                        <dt>Estado</dt>
+                        <dd>
+                            <span class="admin-status" th:classappend="${perfil.isActivo()} ? ' is-ok' : ' is-bad'"
+                                  th:text="${perfil.isActivo()} ? 'Activo' : 'Inactivo'">Activo</span>
+                        </dd>
+                    </div>
+                    <div class="admin-profile-field">
+                        <dt>Alta</dt>
+                        <dd th:text="${#temporals.format(perfil.getFechaCreacion(), 'dd/MM/yyyy')}">01/01/2026</dd>
+                    </div>
+                    <div class="admin-profile-field">
+                        <dt>Última actualización</dt>
+                        <dd th:text="${perfil.getFechaActualizacion() == null ? 'Sin cambios' : #temporals.format(perfil.getFechaActualizacion(), 'dd/MM/yyyy HH:mm')}">Sin cambios</dd>
+                    </div>
+                    <div class="admin-profile-field">
+                        <dt>Idioma</dt>
+                        <dd th:text="${perfil.getLocale()}">es-PE</dd>
+                    </div>
                 </dl>
             </section>
             </div>
