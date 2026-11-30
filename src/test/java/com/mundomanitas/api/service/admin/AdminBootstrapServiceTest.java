@@ -18,7 +18,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** La cuenta administradora se crea una vez y no se sobrescribe en cada arranque. */
+/** La cuenta se crea una vez; la clave se sincroniza con ADMIN_PASSWORD. */
 @DisplayName("Bootstrap de la cuenta administradora")
 class AdminBootstrapServiceTest {
 
@@ -44,31 +44,32 @@ class AdminBootstrapServiceTest {
     }
 
     @Test
-    @DisplayName("promueve una cuenta existente sin cambiar su clave")
+    @DisplayName("promueve una cuenta existente y sincroniza su clave desde ADMIN_PASSWORD")
     void promotesExistingEstudiante() {
         Usuario existing = new Usuario("admin@damianprint.com", "hash-viejo", "Administrador");
         when(users.buscarPorEmailIgnorandoMayusculas("admin@damianprint.com")).thenReturn(Optional.of(existing));
+        when(encoder.matches("Clave12345!", "hash-viejo")).thenReturn(false);
+        when(encoder.encode("Clave12345!")).thenReturn("hash-nuevo");
 
         service.ensureAdmin("admin@damianprint.com", "Clave12345!");
 
         verify(users).save(existing);
         assertThat(existing.getRol()).isEqualTo("ADMIN");
-        assertThat(existing.getContrasenaHash()).isEqualTo("hash-viejo");
-        verifyNoInteractions(encoder);
+        assertThat(existing.getContrasenaHash()).isEqualTo("hash-nuevo");
     }
 
     @Test
-    @DisplayName("no toca una cuenta que ya es administradora")
+    @DisplayName("no toca una cuenta administradora cuya clave ya coincide")
     void leavesExistingAdminUntouched() {
         Usuario existing = new Usuario("admin@damianprint.com", "hash-viejo", "Administrador");
         existing.changeRol("ADMIN");
         when(users.buscarPorEmailIgnorandoMayusculas("admin@damianprint.com")).thenReturn(Optional.of(existing));
+        when(encoder.matches("OtraClave123!", "hash-viejo")).thenReturn(true);
 
         service.ensureAdmin("admin@damianprint.com", "OtraClave123!");
 
         verify(users, never()).save(any(Usuario.class));
         assertThat(existing.getContrasenaHash()).isEqualTo("hash-viejo");
-        verifyNoInteractions(encoder);
     }
 
     @Test
