@@ -80,6 +80,37 @@ cargarlo en PowerShell antes de arrancar. El script no ejecuta el contenido del 
 .\mvnw.cmd spring-boot:run
 ```
 
+### Neon (Postgres y Object Storage)
+
+El proyecto incluye `neon.ts` y `.neon` para el proyecto de Neon. El CLI se
+autentica con `NEON_API_KEY` desde `.env` (no hace falta `neon login`):
+
+```powershell
+# Pega tu API key de Neon (napi_...) en NEON_API_KEY dentro de .env
+neon deploy -y        # crea el bucket "uploads" y escribe DATABASE_URL/AWS_* en .env
+.\scripts\start-neon.ps1
+```
+
+`start-neon.ps1` carga `.env`, despliega si falta `DATABASE_URL`, compila y
+arranca en `http://localhost:8080`. Para forzar el despliegue:
+`.\scripts\start-neon.ps1 -Deploy`.
+
+Variables que usa la app:
+
+| Variable | Uso | Origen |
+|---|---|---|
+| `NEON_API_KEY` | Autenticar el CLI de Neon | Neon Console → API keys |
+| `DATABASE_URL` | Postgres (pooled) | `neon deploy` |
+| `DATABASE_URL_UNPOOLED` | Migraciones Flyway | `neon deploy` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Object Storage | `neon deploy` |
+| `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | Object Storage | `neon deploy` |
+| `NEON_BUCKET` | Bucket declarado en `neon.ts` | `.env` (`uploads`) |
+| `APP_NEON_ENABLED` | Activa la conexión JDBC de Neon | `.env` (`true`) |
+| `APP_STORAGE_DRIVER` | `local` o `s3` | `.env` (`s3`) |
+
+Sin `APP_NEON_ENABLED=true` la app usa el PostgreSQL local y los archivos en
+`uploads/`. Las pruebas usan siempre el perfil `test` y su base local.
+
 También puedes definir las variables directamente:
 
 ```powershell
@@ -96,10 +127,13 @@ Para otra cuenta (incluida una cuenta de prueba), configura también
 El application ID es metadato de configuración; la autenticación de la API usa el Access Token.
 
 Reinicia la aplicación: Flyway aplicará `V23__mercadopago.sql` y aparecerán los
-botones en `/panel/facturacion`. Sin las tres credenciales, los cobros permanecen
-desactivados. Los importes se fijan en servidor: mensual S/ 29 y anual S/ 290,
-en PEN, con un solo pago y sin renovación automática. La tarjeta se tokeniza en
-el SDK de Mercado Pago; no se almacena el token ni el número de tarjeta.
+botones en `/panel/facturacion` en cuanto estén `MERCADOPAGO_PUBLIC_KEY` y
+`MERCADOPAGO_ACCESS_TOKEN`. El secreto de webhooks es opcional para probar el
+formulario: sin él, cada cobro se confirma al terminar el pago, pero los pagos
+pendientes ya no se actualizan solos. Configúralo en producción. Los importes se
+fijan en servidor: mensual S/ 29 y anual S/ 290, en PEN, con un solo pago y sin
+renovación automática. La tarjeta se tokeniza en el SDK de Mercado Pago; no se
+almacena el token ni el número de tarjeta.
 
 Antes de producción, prueba con las credenciales y tarjetas de prueba de Mercado
 Pago: aprobación, rechazo, pago pendiente, notificación repetida y reintento de

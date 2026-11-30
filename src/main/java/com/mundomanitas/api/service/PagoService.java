@@ -16,6 +16,9 @@ public interface PagoService {
     /** Indica si hay una pasarela configurada y, por lo tanto, se puede cobrar. */
     boolean isEnabled();
 
+    /** Indica si se puede cobrar, aunque falte la firma del webhook. */
+    boolean isCheckoutEnabled();
+
     /** Movimientos del usuario, del más reciente al más antiguo. */
     List<Pago> history(Usuario usuario);
 }

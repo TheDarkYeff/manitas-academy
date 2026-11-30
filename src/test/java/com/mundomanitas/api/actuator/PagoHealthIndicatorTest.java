@@ -17,23 +17,40 @@ class PagoHealthIndicatorTest {
     @DisplayName("sin claves informa estado desconocido")
     void reportsUnknownWhenDisabled() {
         PagoService payments = mock(PagoService.class);
+        when(payments.isCheckoutEnabled()).thenReturn(false);
         when(payments.isEnabled()).thenReturn(false);
 
         Health health = new PagoHealthIndicator(payments).health();
 
         assertThat(health.getStatus()).isEqualTo(Status.UNKNOWN);
         assertThat(health.getDetails().get("configured")).isEqualTo(false);
+        assertThat(health.getDetails().get("webhookConfigured")).isEqualTo(false);
     }
 
     @Test
     @DisplayName("con pasarela configurada informa UP")
     void reportsUpWhenEnabled() {
         PagoService payments = mock(PagoService.class);
+        when(payments.isCheckoutEnabled()).thenReturn(true);
         when(payments.isEnabled()).thenReturn(true);
 
         Health health = new PagoHealthIndicator(payments).health();
 
         assertThat(health.getStatus()).isEqualTo(Status.UP);
         assertThat(health.getDetails().get("configured")).isEqualTo(true);
+        assertThat(health.getDetails().get("webhookConfigured")).isEqualTo(true);
+    }
+
+    @Test
+    @DisplayName("sin webhook sigue disponible para cobrar")
+    void reportsUpWithoutWebhook() {
+        PagoService payments = mock(PagoService.class);
+        when(payments.isCheckoutEnabled()).thenReturn(true);
+        when(payments.isEnabled()).thenReturn(false);
+
+        Health health = new PagoHealthIndicator(payments).health();
+
+        assertThat(health.getStatus()).isEqualTo(Status.UP);
+        assertThat(health.getDetails().get("webhookConfigured")).isEqualTo(false);
     }
 }

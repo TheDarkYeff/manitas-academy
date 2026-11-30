@@ -42,7 +42,8 @@ public class FacturacionController {
 
         model.addAttribute("payments", payments.history(usuario));
         model.addAttribute("planes", Plan.purchasable());
-        model.addAttribute("pagoEnabled", payments.isEnabled());
+        model.addAttribute("pagoEnabled", payments.isCheckoutEnabled());
+        model.addAttribute("webhookConfigured", payments.isEnabled());
         model.addAttribute("subscriptionFinLabel", usuario.getSubscriptionFin() == null ? "" :
                 usuario.getSubscriptionFin().format(
                         DateTimeFormatter.ofPattern("d 'de' MMMM yyyy", spanish)));

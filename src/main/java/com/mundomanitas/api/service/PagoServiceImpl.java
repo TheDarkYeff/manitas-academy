@@ -29,6 +29,11 @@ public class PagoServiceImpl implements PagoService {
     }
 
     @Override
+    public boolean isCheckoutEnabled() {
+        return config.checkoutEnabled();
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<Pago> history(Usuario usuario) {
         return payments.buscarPorUsuarioOrdenarPorFechaCreacionDesc(usuario);
