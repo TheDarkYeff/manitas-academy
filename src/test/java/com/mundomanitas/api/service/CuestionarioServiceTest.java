@@ -223,10 +223,14 @@ class CuestionarioServiceTest {
         CuestionarioService.RespuestaVista first = view.intento().answers().get(0);
         assertThat(first.pointsEarned()).isEqualTo(2);
         assertThat(first.selectedLabel()).isEqualTo(first.correctLabel());
+        assertThat(first.selectedOption()).isEqualTo(1);
+        assertThat(first.correctOption()).isEqualTo(1);
         assertThat(first.correctLabel()).isEqualTo("Alternativa 1 de la pregunta 1");
         CuestionarioService.RespuestaVista last = view.intento().answers().get(9);
         assertThat(last.pointsEarned()).isZero();
         assertThat(last.selectedLabel()).isNotEqualTo(last.correctLabel());
+        assertThat(last.selectedOption()).isEqualTo(2);
+        assertThat(last.correctOption()).isEqualTo(1);
     }
 
     @Test

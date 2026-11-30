@@ -33,6 +33,8 @@ class CuestionarioVistaTest {
                 .contains("aria-live=\"polite\"")
                 .contains("'Resultado: ' + ${cuestionario.intento().score()} + ' / 20'")
                 .contains("Respuesta correcta")
+                .contains("respuesta.selectedOption()")
+                .contains("respuesta.correctOption()")
                 .contains("Cuestionario sin preguntas cargadas");
     }
 

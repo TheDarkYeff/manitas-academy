@@ -56,9 +56,9 @@
                             <h3 th:text="'Pregunta ' + ${respuesta.posicion()}"></h3>
                             <p th:text="${respuesta.prompt()}"></p>
                             <p><strong>Tu respuesta:</strong>
-                                <span th:text="${respuesta.selectedLabel()}"></span></p>
+                                <span th:text="${respuesta.selectedOption() > 0 ? 'opción ' + respuesta.selectedOption() + ': ' + respuesta.selectedLabel() : 'Sin respuesta'}"></span></p>
                             <p><strong>Respuesta correcta:</strong>
-                                <span th:text="${respuesta.correctLabel()}"></span></p>
+                                <span th:text="${'opción ' + respuesta.correctOption() + ': ' + respuesta.correctLabel()}"></span></p>
                             <p th:text="${respuesta.pointsEarned()} + ' / 2 puntos'"></p>
                         </li>
                     </ol>

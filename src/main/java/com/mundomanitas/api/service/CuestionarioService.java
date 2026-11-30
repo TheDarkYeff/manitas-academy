@@ -17,7 +17,7 @@ public interface CuestionarioService {
                         List<AlternativaVista> alternatives) {
     }
 
-    record RespuestaVista(int posicion, String prompt, String selectedLabel, String correctLabel,
+    record RespuestaVista(int posicion, String prompt, int selectedOption, String selectedLabel, int correctOption, String correctLabel,
                       int pointsEarned) {
     }
 

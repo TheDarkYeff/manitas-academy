@@ -244,8 +244,9 @@ public class CuestionarioServiceImpl implements CuestionarioService {
             CuestionarioIntentoRespuesta respuesta = porPregunta.get(pregunta.getId());
             CuestionarioAlternativa selected = respuesta == null
                     ? null : cargado.porId().get(respuesta.getAlternativaId());
+            CuestionarioAlternativa correcta = cargado.correct().get(pregunta.getId());
             detail.add(new RespuestaVista(pregunta.getPosicion(), pregunta.getPrompt(),
-                    label(selected), label(cargado.correct().get(pregunta.getId())),
+                    opcion(selected), label(selected), opcion(correcta), label(correcta),
                     respuesta == null ? 0 : respuesta.getPointsEarned()));
         }
         return new IntentoVista(intento.getScore(), intento.getSubmittedAt(), detail);
@@ -256,8 +257,9 @@ public class CuestionarioServiceImpl implements CuestionarioService {
         List<RespuestaVista> detail = new ArrayList<>();
         for (CuestionarioPregunta pregunta : cargado.questions()) {
             CuestionarioAlternativa chosen = cargado.porId().get(answers.get(pregunta.getId()));
+            CuestionarioAlternativa correcta = cargado.correct().get(pregunta.getId());
             detail.add(new RespuestaVista(pregunta.getPosicion(), pregunta.getPrompt(),
-                    label(chosen), label(cargado.correct().get(pregunta.getId())),
+                    opcion(chosen), label(chosen), opcion(correcta), label(correcta),
                     chosen != null && chosen.isCorrect() ? POINTS_PER_QUESTION : 0));
         }
         return new IntentoVista(score, submittedAt, detail);
@@ -265,6 +267,11 @@ public class CuestionarioServiceImpl implements CuestionarioService {
 
     private String label(CuestionarioAlternativa alternativa) {
         return alternativa == null ? "Sin respuesta" : alternativa.getLabel();
+    }
+
+    /** Número de opción (1 a 4), o 0 cuando no hubo respuesta. */
+    private int opcion(CuestionarioAlternativa alternativa) {
+        return alternativa == null ? 0 : alternativa.getPosicion();
     }
 
     private ResponseStatusException alreadySubmitted() {
