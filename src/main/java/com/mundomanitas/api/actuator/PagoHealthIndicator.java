@@ -6,9 +6,9 @@ import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
 
 /**
- * Informa si la pasarela de pago tiene credenciales cargadas.
+ * Informa si hay una pasarela de pago configurada.
  *
- * <p>El nombre del bean es {@code payments}: cuando la pasarela cambie, este
+ * <p>El bean se llama {@code payments}: cuando se integre Culqi, este
  * indicador seguirá apuntando al contrato y no a una clase concreta.</p>
  */
 @Component("payments")
@@ -29,7 +29,6 @@ public class PagoHealthIndicator implements HealthIndicator {
         }
         return Health.up()
                 .withDetail("configured", true)
-                .withDetail("gateway", "stripe")
                 .build();
     }
 }

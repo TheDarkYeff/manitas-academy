@@ -72,7 +72,6 @@ public class SecurityConfig {
     ) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/pagos/stripe/webhook").permitAll()
                         // Librerías locales del panel: públicas, sin CDN.
                         .requestMatchers("/vendor/**").permitAll()
                         // Sin usuario de monitoreo, Actuator queda solo para ADMIN.
@@ -104,9 +103,7 @@ public class SecurityConfig {
                 .headers(headers -> headers
                         .referrerPolicy(policy -> policy.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .permissionsPolicy(policy -> policy.policy(
-                                "camera=(), geolocation=(), microphone=(), payment=()")))
-                // Stripe firma el cuerpo: no puede enviar el token CSRF del sitio.
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/pagos/stripe/webhook"));
+                                "camera=(), geolocation=(), microphone=(), payment=()")));
 
         return http.build();
     }

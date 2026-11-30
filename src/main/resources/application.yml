@@ -64,16 +64,6 @@ app:
     base-url: ${APP_BASE_URL:http://localhost:8080}
     endpoint: ${RESEND_ENDPOINT:https://api.resend.com}
     reset-minutes: ${RESET_MINUTES:60}
-  stripe:
-    # Sin clave o sin price ids, el cobro aparece como no disponible.
-    secret-key: ${STRIPE_SECRET_KEY:}
-    publishable-key: ${STRIPE_PUBLISHABLE_KEY:}
-    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
-    monthly-price-id: ${STRIPE_MONTHLY_PRICE_ID:}
-    annual-price-id: ${STRIPE_ANNUAL_PRICE_ID:}
-    endpoint: ${STRIPE_ENDPOINT:https://api.stripe.com}
-    api-version: ${STRIPE_API_VERSION:2026-11-18.endive}
-    customer-portal-url: ${STRIPE_CUSTOMER_PORTAL_URL:}
   upload:
     avatars-dir: ${AVATARS_DIR:./uploads/avatars}
     max-avatar-bytes: ${MAX_AVATAR_BYTES:2097152}

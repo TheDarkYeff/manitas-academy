@@ -11,19 +11,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.web.server.Cookie;
 import org.springframework.boot.web.server.autoconfigure.ServerProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.HexFormat;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,8 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Exposición pública y límite de intentos sobre rutas sensibles. */
 @SpringBootTest(properties = {
         "app.monitoring.username=monitor",
-        "app.monitoring.password=monitor-secret",
-        "app.stripe.webhook-secret=secreto-de-prueba"
+        "app.monitoring.password=monitor-secret"
 })
 @AutoConfigureMockMvc
 @DisplayName("Exposición de datos y límite de intentos")
@@ -112,7 +107,7 @@ class DatosExposureAndRateLimitTest {
                     .getResponse().getContentAsString();
 
             assertThat(html).doesNotContain(
-                    "password_hash", "stripe_customer_id", "admin@damianprint.com");
+                    "password_hash", "subscription_end", "admin@damianprint.com");
         }
 
         @Test
@@ -134,23 +129,6 @@ class DatosExposureAndRateLimitTest {
             mvc.perform(get("/actuator/prometheus")).andExpect(status().isUnauthorized());
             mvc.perform(get("/actuator/health")
                             .header("Authorization", basic("monitor", "monitor-secret")))
-                    .andExpect(status().isOk());
-        }
-
-        @Test
-        @DisplayName("el webhook público exige firma Stripe válida")
-        void webhookRequiresSignature() throws Exception {
-            String body = "{\"id\":\"evt_prueba\",\"type\":\"prueba.sin_efecto\"}";
-
-            mvc.perform(post("/pagos/stripe/webhook")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(body))
-                    .andExpect(status().isBadRequest());
-
-            mvc.perform(post("/pagos/stripe/webhook")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .header("Stripe-Signature", signature(body))
-                            .content(body))
                     .andExpect(status().isOk());
         }
 
@@ -200,14 +178,6 @@ class DatosExposureAndRateLimitTest {
                 .matcher(html);
         assertThat(matcher.find()).as("la página incluye el token CSRF").isTrue();
         return matcher.group(1);
-    }
-
-    private String signature(String body) throws Exception {
-        String timestamp = "1700000000";
-        Mac mac = Mac.getInstance("HmacSHA256");
-        mac.init(new SecretKeySpec("secreto-de-prueba".getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-        byte[] signed = (timestamp + "." + body).getBytes(StandardCharsets.UTF_8);
-        return "t=" + timestamp + ",v1=" + HexFormat.of().formatHex(mac.doFinal(signed));
     }
 
     private String basic(String usuario, String contrasena) {

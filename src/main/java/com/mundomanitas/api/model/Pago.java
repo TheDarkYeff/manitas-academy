@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -14,7 +15,7 @@ import jakarta.persistence.Table;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-/** Cobro de una membresía, con los datos que informa Stripe. */
+/** Movimiento de una membresía: plan, monto, estado y fin del período pagado. */
 @Entity
 @Table(name = "payments")
 public class Pago {
@@ -24,7 +25,7 @@ public class Pago {
     @Column(name = "id")
     private UUID id;
 
-    @ManyToOne(fetch = jakarta.persistence.FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private Usuario usuario;
 
@@ -40,15 +41,6 @@ public class Pago {
 
     @Column(name = "status", nullable = false)
     private String status = "PENDING";
-
-    @Column(name = "stripe_session_id", unique = true)
-    private String stripeSesionId;
-
-    @Column(name = "stripe_payment_intent_id")
-    private String stripePagoIntentId;
-
-    @Column(name = "stripe_subscription_id")
-    private String stripeSubscriptionId;
 
     @Column(name = "period_end")
     private OffsetDateTime periodFin;
@@ -68,7 +60,7 @@ public class Pago {
         this.amountCents = plan.amountCents();
     }
 
-    /** Monto informado por Stripe, que puede incluir impuestos del cobro real. */
+    /** Permite registrar el monto exacto informado por la pasarela. */
     public Pago(Usuario usuario, Plan plan, int amountCents) {
         this(usuario, plan);
         if (amountCents > 0) {
@@ -96,16 +88,12 @@ public class Pago {
         return currency;
     }
 
-    public String getEstado() {
+    public String getStatus() {
         return status;
     }
 
-    public String getStripeSesionId() {
-        return stripeSesionId;
-    }
-
-    public String getStripeSubscriptionId() {
-        return stripeSubscriptionId;
+    public String getEstado() {
+        return status;
     }
 
     public OffsetDateTime getPeriodFin() {
@@ -128,14 +116,9 @@ public class Pago {
         return "PENDING".equals(status);
     }
 
-    public void enlaceSesion(String sesionId) {
-        this.stripeSesionId = sesionId;
-    }
-
-    public void markPagado(String pagoIntentId, String subscriptionId, OffsetDateTime periodFin) {
+    /** Confirma el cargo y guarda hasta cuándo rige el acceso premium. */
+    public void markPagado(OffsetDateTime periodFin) {
         this.status = "PAID";
-        this.stripePagoIntentId = pagoIntentId;
-        this.stripeSubscriptionId = subscriptionId;
         this.periodFin = periodFin;
         this.fechaPago = OffsetDateTime.now();
     }

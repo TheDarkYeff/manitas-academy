@@ -108,7 +108,7 @@
                 <section class="panel-card admin-card" aria-labelledby="admin-report-income">
                     <div class="panel-section-head"><h2 id="admin-report-income">Ingresos cobrados</h2><span class="panel-rule" aria-hidden="true"></span></div>
                     <p class="admin-income-total" th:text="${'S/ ' + ingresos.totalCents() / 100}">S/ 0</p>
-                    <p class="admin-muted">Pagos confirmados por Stripe entre el
+                    <p class="admin-muted">Pagos confirmados entre el
                         <span th:text="${#temporals.format(ingresos.from(), 'dd/MM/yyyy')}">01/01/2026</span> y el
                         <span th:text="${#temporals.format(ingresos.to(), 'dd/MM/yyyy')}">01/01/2026</span>.
                     </p>

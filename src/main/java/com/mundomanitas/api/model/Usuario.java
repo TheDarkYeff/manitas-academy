@@ -58,9 +58,6 @@ public class Usuario {
     @Column(name = "notify_email", nullable = false)
     private boolean notifyEmail = true;
 
-    @Column(name = "stripe_customer_id", unique = true)
-    private String stripeCustomerId;
-
     @Column(name = "subscription_end")
     private OffsetDateTime subscriptionFin;
 
@@ -168,10 +165,6 @@ public class Usuario {
         return notifyEmail;
     }
 
-    public String getStripeCustomerId() {
-        return stripeCustomerId;
-    }
-
     public OffsetDateTime getSubscriptionFin() {
         return subscriptionFin;
     }
@@ -203,11 +196,7 @@ public class Usuario {
         this.notifyEmail = notifyEmail;
     }
 
-    public void changeStripeCustomerId(String stripeCustomerId) {
-        this.stripeCustomerId = stripeCustomerId;
-    }
-
-    /** Activa el plan pagado con el fin de período informado por Stripe. */
+    /** Activa el plan pagado con el fin de período informado por la pasarela. */
     public void activateSubscription(Plan plan, OffsetDateTime periodFin) {
         this.plan = plan;
         this.subscriptionFin = periodFin;
