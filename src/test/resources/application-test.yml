@@ -4,6 +4,11 @@ spring:
     locations: classpath:db/migration,classpath:db/test-migration
 
 app:
+  neon:
+    # Las pruebas usan su PostgreSQL local, nunca la base de Neon.
+    enabled: false
+  storage:
+    driver: local
   backup:
     # El cron de backup nunca se activa durante la suite.
     enabled: false
