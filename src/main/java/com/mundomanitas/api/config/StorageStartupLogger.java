@@ -34,10 +34,10 @@ public class StorageStartupLogger implements ApplicationRunner {
                                 @Value("${app.storage.secret-access-key:}") String secretAccessKey) {
         this.driver = driver;
         this.bucket = bucket;
-        credenciales.put("AWS_REGION", region);
-        credenciales.put("AWS_ENDPOINT_URL_S3", endpoint);
-        credenciales.put("AWS_ACCESS_KEY_ID", accessKeyId);
-        credenciales.put("AWS_SECRET_ACCESS_KEY", secretAccessKey);
+        credenciales.put("NEON_STORAGE_REGION", region);
+        credenciales.put("NEON_STORAGE_ENDPOINT", endpoint);
+        credenciales.put("NEON_STORAGE_ACCESS_KEY_ID", accessKeyId);
+        credenciales.put("NEON_STORAGE_SECRET_ACCESS_KEY", secretAccessKey);
     }
 
     @Override
@@ -63,6 +63,6 @@ public class StorageStartupLogger implements ApplicationRunner {
             return "storage: local (APP_STORAGE_DRIVER=s3 pero faltan "
                     + String.join(", ", faltan) + "; los archivos no llegan a Neon)";
         }
-        return "storage: s3 (bucket=" + bucket + ", endpoint=" + credenciales.get("AWS_ENDPOINT_URL_S3") + ")";
+        return "storage: s3 (bucket=" + bucket + ", endpoint=" + credenciales.get("NEON_STORAGE_ENDPOINT") + ")";
     }
 }

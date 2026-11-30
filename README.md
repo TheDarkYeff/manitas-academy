@@ -102,8 +102,8 @@ Variables que usa la app:
 | `NEON_API_KEY` | Autenticar el CLI de Neon | Neon Console → API keys |
 | `DATABASE_URL` | Postgres (pooled) | `neon deploy` |
 | `DATABASE_URL_UNPOOLED` | Migraciones Flyway | `neon deploy` |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Object Storage | `neon deploy` |
-| `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | Object Storage | `neon deploy` |
+| `NEON_STORAGE_ACCESS_KEY_ID`, `NEON_STORAGE_SECRET_ACCESS_KEY` | Object Storage (Vercel reserva `AWS_*`; en local sirven `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`) | Vercel / `neon deploy` |
+| `NEON_STORAGE_ENDPOINT`, `NEON_STORAGE_REGION` | Object Storage (o `AWS_ENDPOINT_URL_S3`/`AWS_REGION` en local) | `vercel.json` / `neon deploy` |
 | `NEON_BUCKET` | Bucket declarado en `neon.ts` | `.env` (`uploads`) |
 | `APP_NEON_ENABLED` | Activa la conexión JDBC de Neon | `.env` (`true`) |
 | `APP_STORAGE_DRIVER` | `local` o `s3` | `.env` (`s3`) |

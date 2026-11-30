@@ -20,7 +20,7 @@ class StorageStartupLoggerTest {
 
         assertThat(logger.describe())
                 .startsWith("storage: local (")
-                .contains("AWS_ENDPOINT_URL_S3, AWS_SECRET_ACCESS_KEY")
+                .contains("NEON_STORAGE_ENDPOINT, NEON_STORAGE_SECRET_ACCESS_KEY")
                 .doesNotContain("clave");
     }
 

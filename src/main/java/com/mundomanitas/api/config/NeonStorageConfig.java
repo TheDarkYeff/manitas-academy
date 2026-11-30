@@ -17,7 +17,8 @@ import java.net.URI;
  * Cliente S3 para Neon Object Storage.
  *
  * <p>Neon habla S3 con direccionamiento path-style y firma SigV4. Las
- * credenciales y el endpoint llegan como variables AWS_* inyectadas por
+ * credenciales y el endpoint llegan como NEON_STORAGE_* (en Vercel, donde
+ * AWS_* está reservado) o como variables AWS_* inyectadas por
  * {@code neon deploy}; el bucket se declara en {@code neon.ts}.</p>
  */
 @Configuration(proxyBeanMethods = false)
@@ -31,10 +32,10 @@ public class NeonStorageConfig {
             @Value("${app.storage.access-key-id:}") String accessKeyId,
             @Value("${app.storage.secret-access-key:}") String secretAccessKey
     ) {
-        require(region, "AWS_REGION");
-        require(endpoint, "AWS_ENDPOINT_URL_S3");
-        require(accessKeyId, "AWS_ACCESS_KEY_ID");
-        require(secretAccessKey, "AWS_SECRET_ACCESS_KEY");
+        require(region, "NEON_STORAGE_REGION");
+        require(endpoint, "NEON_STORAGE_ENDPOINT");
+        require(accessKeyId, "NEON_STORAGE_ACCESS_KEY_ID");
+        require(secretAccessKey, "NEON_STORAGE_SECRET_ACCESS_KEY");
 
         return S3Client.builder()
                 .region(Region.of(region))
