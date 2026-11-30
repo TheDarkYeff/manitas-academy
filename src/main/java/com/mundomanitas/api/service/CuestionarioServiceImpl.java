@@ -134,6 +134,22 @@ public class CuestionarioServiceImpl implements CuestionarioService {
         return intentoVista(intento.getScore(), intento.getSubmittedAt(), cargado, answers);
     }
 
+    @Override
+    @Transactional
+    public void reiniciar(Usuario usuario, String slug, UUID itemId) {
+        EjercicioAccess access = requireEjercicio(usuario, slug, itemId);
+        Optional<CuestionarioIntento> previo = attempts.buscarPorInscripcionIdAndEjercicioId(
+                access.inscripcionId(), access.ejercicioId());
+        if (previo.isEmpty()) return;
+        if (previo.get().getScore() >= MAX_SCORE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "El ejercicio ya está aprobado con 20/20");
+        }
+        attempts.delete(previo.get());
+        attempts.flush();
+        log.info("Cuestionario reiniciado item={} matrícula={}", itemId, access.inscripcionId());
+    }
+
     private EjercicioAccess requireEjercicio(Usuario usuario, String slug, UUID itemId) {
         Preconditions.checkNotNull(usuario, "user");
         Preconditions.checkNotNull(itemId, "itemId");

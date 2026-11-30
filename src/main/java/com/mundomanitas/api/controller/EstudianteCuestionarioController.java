@@ -70,6 +70,25 @@ public class EstudianteCuestionarioController {
         return "redirect:" + path;
     }
 
+    @PostMapping("/{itemId}/reintentar")
+    @PreAuthorize("hasRole('STUDENT')")
+    public String reintentar(
+            @AuthenticationPrincipal AutenticadoUsuario principal,
+            @PathVariable String slug,
+            @PathVariable UUID itemId,
+            RedirectAttributes redirect
+    ) {
+        String path = "/panel/cursos/" + slug + "/ejercicios/" + itemId;
+        try {
+            quizzes.reiniciar(accounts.require(principal.getId()), slug, itemId);
+            redirect.addFlashAttribute("panelOk", "Puedes volver a rendir el cuestionario.");
+        } catch (ResponseStatusException exception) {
+            redirect.addFlashAttribute("panelError", exception.getReason() == null
+                    ? "No se pudo reiniciar el cuestionario." : exception.getReason());
+        }
+        return "redirect:" + path;
+    }
+
     /** Convierte `respuestas[id-pregunta]` en el mapa que corrige el servicio. */
     private Map<UUID, UUID> responses(Map<String, String> parameters) {
         Map<UUID, UUID> resultado = new HashMap<>();

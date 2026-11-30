@@ -46,6 +46,11 @@
                         como visto; puedes volver a rendirlo.
                     </p>
                     <p class="quiz-score" th:text="'Resultado: ' + ${cuestionario.intento().score()} + ' / 20'"></p>
+                    <form class="quiz-retry" th:if="${cuestionario.submitted() and !cuestionario.aprobado()}"
+                          th:action="@{/panel/cursos/{slug}/ejercicios/{itemId}/reintentar(slug=${slug},itemId=${itemId})}"
+                          method="post">
+                        <button class="btn btn-ghost" type="submit">Volver a intentar</button>
+                    </form>
                     <ol class="quiz-answers">
                         <li class="quiz-answer" th:each="respuesta : ${cuestionario.intento().answers()}">
                             <h3 th:text="'Pregunta ' + ${respuesta.posicion()}"></h3>
@@ -59,7 +64,7 @@
                     </ol>
                 </div>
 
-                <form class="quiz-form" th:if="${!cuestionario.aprobado() and cuestionario.ready()}"
+                <form class="quiz-form" th:if="${!cuestionario.aprobado() and cuestionario.ready() and !cuestionario.submitted()}"
                       th:action="@{/panel/cursos/{slug}/ejercicios/{itemId}/enviar(slug=${slug},itemId=${itemId})}"
                       method="post">
                     <p class="quiz-warning">

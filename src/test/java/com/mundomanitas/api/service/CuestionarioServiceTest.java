@@ -160,6 +160,34 @@ class CuestionarioServiceTest {
     }
 
     @Test
+    @DisplayName("reinicia el intento fallido para permitir otra entrega")
+    void reiniciaIntentoFallido() {
+        fixtureAcceso();
+        CuestionarioIntento fallido = new CuestionarioIntento(inscripcionId, ejercicioId, 14);
+        ReflectionTestUtils.setField(fallido, "id", UUID.randomUUID());
+        when(attempts.buscarPorInscripcionIdAndEjercicioId(inscripcionId, ejercicioId))
+                .thenReturn(Optional.of(fallido));
+
+        service.reiniciar(estudiante, "python", itemId);
+
+        verify(attempts).delete(fallido);
+        verify(attempts).flush();
+    }
+
+    @Test
+    @DisplayName("no reinicia un ejercicio ya aprobado con 20/20")
+    void noReiniciaAprobado() {
+        fixtureAcceso();
+        when(attempts.buscarPorInscripcionIdAndEjercicioId(inscripcionId, ejercicioId))
+                .thenReturn(Optional.of(new CuestionarioIntento(inscripcionId, ejercicioId, 20)));
+
+        assertThatThrownBy(() -> service.reiniciar(estudiante, "python", itemId))
+                .isInstanceOf(ResponseStatusException.class)
+                .extracting("statusCode").isEqualTo(HttpStatus.CONFLICT);
+        verify(attempts, never()).delete(any(CuestionarioIntento.class));
+    }
+
+    @Test
     @DisplayName("un intento de 14/20 no marca el ejercicio como aprobado")
     void failedAttemptIsNotAprobado() {
         fixture();
@@ -289,6 +317,24 @@ class CuestionarioServiceTest {
         assertThatThrownBy(() -> service.view(estudiante, "python", itemId))
                 .isInstanceOf(ResponseStatusException.class)
                 .extracting("statusCode").isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    private void fixtureAcceso() {
+        UUID cursoId = UUID.randomUUID();
+        UUID moduloId = UUID.randomUUID();
+        Curso curso = curso(cursoId);
+        Inscripcion inscripcion = new Inscripcion(estudiante, curso);
+        ReflectionTestUtils.setField(inscripcion, "id", inscripcionId);
+        CursoModulo modulo = new CursoModulo(cursoId, "Sesion 1", 0);
+        ReflectionTestUtils.setField(modulo, "id", moduloId);
+        ContenidoItem item = new ContenidoItem(moduloId, null, "EJERCICIO", ejercicioId,
+                "Practica 1", "Consigna", null, null, null, 0, true);
+        ReflectionTestUtils.setField(item, "id", itemId);
+
+        when(enrollments.buscarPorUsuarioAndCursoSlug(estudiante, "python"))
+                .thenReturn(Optional.of(inscripcion));
+        when(modules.findById(moduloId)).thenReturn(Optional.of(modulo));
+        when(items.findById(itemId)).thenReturn(Optional.of(item));
     }
 
     private void fixture() {

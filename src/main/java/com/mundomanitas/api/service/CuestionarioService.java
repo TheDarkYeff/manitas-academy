@@ -33,4 +33,7 @@ public interface CuestionarioService {
 
     /** Corrige y guarda el intento; 20/20 cierra el ejercicio, un puntaje menor se puede repetir. */
     IntentoVista submit(Usuario usuario, String slug, UUID itemId, Map<UUID, UUID> answers);
+
+    /** Borra el intento fallido para que la persona pueda volver a rendir el cuestionario. */
+    void reiniciar(Usuario usuario, String slug, UUID itemId);
 }
