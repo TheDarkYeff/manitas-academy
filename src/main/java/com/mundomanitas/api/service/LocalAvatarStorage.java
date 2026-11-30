@@ -1,7 +1,7 @@
 package com.mundomanitas.api.service;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,7 +15,7 @@ import java.util.UUID;
 
 /** Guarda la foto de perfil en disco; la ruta se escribe en PostgreSQL. */
 @Service
-@ConditionalOnProperty(prefix = "app.storage", name = "driver", havingValue = "local", matchIfMissing = true)
+@ConditionalOnExpression(com.mundomanitas.api.config.StorageConditions.LOCAL_ACTIVO)
 public class LocalAvatarStorage implements AvatarStorage {
 
     private static final Map<String, String> EXTENSIONS = Map.of(

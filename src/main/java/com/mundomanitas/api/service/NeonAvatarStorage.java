@@ -1,7 +1,7 @@
 package com.mundomanitas.api.service;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /** Avatares en Neon Object Storage; la URL interna no cambia. */
 @Service
-@ConditionalOnProperty(prefix = "app.storage", name = "driver", havingValue = "s3")
+@ConditionalOnExpression(com.mundomanitas.api.config.StorageConditions.S3_ACTIVO)
 public class NeonAvatarStorage implements AvatarStorage {
 
     private static final Map<String, String> EXTENSIONS = Map.of(

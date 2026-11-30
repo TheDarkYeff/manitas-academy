@@ -1,7 +1,7 @@
 package com.mundomanitas.api.service;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -19,7 +19,7 @@ import java.util.UUID;
  * su propio panel, y solo guarda en PostgreSQL la URL interna.</p>
  */
 @Service
-@ConditionalOnProperty(prefix = "app.storage", name = "driver", havingValue = "s3")
+@ConditionalOnExpression(com.mundomanitas.api.config.StorageConditions.S3_ACTIVO)
 public class NeonCursoMaterialStorage implements CursoMaterialStorage {
 
     private static final Map<String, String> BY_CONTENT_TYPE = Map.of(
