@@ -36,7 +36,6 @@ public class AdminController extends AdminBaseController {
         model.addAttribute("grafico", dashboard.actividad(selected));
         model.addAttribute("popular", dashboard.popular());
         model.addAttribute("recienteUsers", dashboard.recienteUsers());
-        model.addAttribute("sistema", dashboard.sistema());
         model.addAttribute("selectedDays", selected);
         return "admin/dashboard";
     }

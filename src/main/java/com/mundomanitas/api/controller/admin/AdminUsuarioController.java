@@ -86,4 +86,35 @@ public class AdminUsuarioController extends AdminBaseController {
         return "redirect:/admin/usuarios/" + id + "/editar";
     }
 
+    @GetMapping("/{id}/eliminar")
+    public String confirmDelete(@PathVariable UUID id, Model model, RedirectAttributes redirect) {
+        try {
+            AdminUsuarioFormulario formulario = catalog.usuarioFormulario(id);
+            List<String> details = List.of(
+                    "Cuenta: " + formulario.nombreCompleto(),
+                    "Correo: " + formulario.trimmedEmail(),
+                    "Rol: " + ("ADMIN".equals(formulario.rol()) ? "Administrador" : "Estudiante"),
+                    "Se borrarán sus matrículas, avances y certificados.");
+            return confirmation(model, "usuarios", "Eliminar cuenta",
+                    "Se borrará la cuenta y su historial. Esta acción no se puede deshacer.",
+                    "/admin/usuarios/" + id + "/eliminar", "Eliminar cuenta",
+                    "/admin/usuarios", details);
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("panelError", exception.getMessage());
+            return "redirect:/admin/usuarios";
+        }
+    }
+
+    @PostMapping("/{id}/eliminar")
+    public String delete(@PathVariable UUID id,
+                         @AuthenticationPrincipal AutenticadoUsuario principal,
+                         RedirectAttributes redirect) {
+        try {
+            catalog.deleteUsuario(id, principal.getId());
+            redirect.addFlashAttribute("panelOk", "La cuenta se eliminó.");
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("panelError", exception.getMessage());
+        }
+        return "redirect:/admin/usuarios";
+    }
 }

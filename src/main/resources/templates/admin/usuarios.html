@@ -56,6 +56,10 @@
                         <td class="admin-row-actions">
                             <a th:href="@{/admin/usuarios/{id}/editar(id=${usuario.id()})}"
                                th:attr="aria-label='Editar ' + ${usuario.nombreCompleto()}"><th:block th:replace="~{fragments/admin-icons :: pencil}"></th:block><span class="sr-only">Editar</span></a>
+                            <button th:if="${!usuario.actual()}" type="button" class="admin-confirm-link"
+                                    th:attr="data-confirm-url=@{/admin/usuarios/{id}/eliminar(id=${usuario.id()})}, aria-label='Eliminar ' + ${usuario.nombreCompleto()}">
+                                <th:block th:replace="~{fragments/admin-icons :: trash}"></th:block><span class="sr-only">Eliminar</span>
+                            </button>
                             <span th:if="${usuario.actual()}" class="admin-muted">Tu cuenta</span>
                         </td>
                     </tr>

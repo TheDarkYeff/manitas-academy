@@ -127,6 +127,18 @@ public class AdminCatalogServiceImpl implements AdminCatalogService {
         log.info("Usuario actualizado id={} actor={}", id, actor);
     }
 
+    @Transactional
+    public void deleteUsuario(UUID id, UUID actor) {
+        checkNotNull(id, "id");
+        checkNotNull(actor, "actor");
+        checkArgument(!id.equals(actor), "No puedes eliminar tu propia cuenta.");
+        Usuario usuario = requireUsuario(id);
+        String email = usuario.getEmail();
+        users.delete(usuario);
+        auditoria.record(actor, "DELETE", "USUARIO", id, email);
+        log.info("Usuario eliminado id={} actor={}", id, actor);
+    }
+
     /* ------------------------------ cursos ------------------------------- */
 
     @Override

@@ -38,6 +38,8 @@ public interface AdminCatalogService {
 
     void updateUsuario(UUID id, AdminUsuarioFormulario formulario, UUID actor);
 
+    void deleteUsuario(UUID id, UUID actor);
+
     Page<AdminFilaCurso> courses(String term, Pageable pageable);
 
     AdminCursoFormulario cursoFormulario(UUID id);
