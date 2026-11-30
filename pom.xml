@@ -72,6 +72,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
+		<!-- Sesiones en PostgreSQL: Vercel puede atender cada request en un
+		     contenedor distinto, así que la sesión en memoria no alcanza. -->
+		<dependency>
+			<groupId>org.springframework.session</groupId>
+			<artifactId>spring-session-jdbc</artifactId>
+		</dependency>
 
 		<!-- Monitoreo -->
 		<dependency>

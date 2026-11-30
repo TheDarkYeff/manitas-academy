@@ -30,6 +30,12 @@ spring:
       max-file-size: 10MB
       max-request-size: 11MB
 
+  session:
+    # Las sesiones viven en PostgreSQL (migración V24). Flyway crea las
+    # tablas, así que Spring Session no debe inicializarlas por su cuenta.
+    jdbc:
+      initialize-schema: never
+
 server:
   # Plataformas de despliegue inyectan PORT; en local sigue siendo 8080.
   port: ${PORT:8080}
@@ -39,6 +45,7 @@ server:
     session:
       cookie:
         same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
 
 app:
   neon:
