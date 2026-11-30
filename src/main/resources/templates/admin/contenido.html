@@ -247,9 +247,6 @@
                                                     aria-describedby=${#fields.hasErrors('paraDiscapacidad')} ? 'error-item-audiencia' : 'hint-item-audiencia'">
                                     <label class="audiencia-switch__face audiencia-switch__face--si"
                                            for="item-audiencia-si">Para personas con discapacidad</label>
-                                    <span class="audiencia-switch__knob" aria-hidden="true">
-                                        <span class="audiencia-switch__empty">Elige</span>
-                                    </span>
                                 </div>
                                 <small id="error-item-audiencia" class="admin-error"
                                        th:if="${#fields.hasErrors('paraDiscapacidad')}"
