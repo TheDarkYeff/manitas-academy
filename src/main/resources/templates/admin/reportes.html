@@ -31,31 +31,37 @@
 
             <ul class="admin-kpis admin-kpis--report">
                 <li class="admin-kpi">
+                    <span class="admin-kpi-icon" aria-hidden="true"><i class="ico" data-lucide="users"></i></span>
                     <span class="admin-kpi-label">Matrículas</span>
                     <strong class="admin-kpi-value" th:text="${reporte.enrollments()}">0</strong>
                     <span class="admin-kpi-foot">En el período elegido</span>
                 </li>
                 <li class="admin-kpi">
+                    <span class="admin-kpi-icon" aria-hidden="true"><i class="ico" data-lucide="badge-check"></i></span>
                     <span class="admin-kpi-label">Finalizaciones</span>
                     <strong class="admin-kpi-value" th:text="${reporte.finalizado()}">0</strong>
                     <span class="admin-kpi-foot">Cursos completados</span>
                 </li>
                 <li class="admin-kpi">
+                    <span class="admin-kpi-icon" aria-hidden="true"><i class="ico" data-lucide="percent"></i></span>
                     <span class="admin-kpi-label">Tasa de finalización</span>
                     <strong class="admin-kpi-value" th:text="${reporte.completionPercent() + '%'}">0%</strong>
                     <span class="admin-kpi-foot">Sobre matrículas</span>
                 </li>
                 <li class="admin-kpi">
+                    <span class="admin-kpi-icon" aria-hidden="true"><i class="ico" data-lucide="wallet"></i></span>
                     <span class="admin-kpi-label">Ingresos cobrados</span>
                     <strong class="admin-kpi-value" th:text="${'S/ ' + reporte.revenueCents() / 100}">S/ 0</strong>
                     <span class="admin-kpi-foot">Pagos confirmados</span>
                 </li>
                 <li class="admin-kpi">
+                    <span class="admin-kpi-icon" aria-hidden="true"><i class="ico" data-lucide="activity"></i></span>
                     <span class="admin-kpi-label">Usuarios activos</span>
                     <strong class="admin-kpi-value" th:text="${reporte.activoUsers()}">0</strong>
                     <span class="admin-kpi-foot">Últimos 30 días</span>
                 </li>
                 <li class="admin-kpi">
+                    <span class="admin-kpi-icon" aria-hidden="true"><i class="ico" data-lucide="repeat"></i></span>
                     <span class="admin-kpi-label">Retención</span>
                     <strong class="admin-kpi-value" th:text="${reporte.retentionPercent() + '%'}">0%</strong>
                     <span class="admin-kpi-foot">Que vuelven</span>

@@ -8696,3 +8696,71 @@ html[data-theme="dark"] .panel-menu-item--exit { color: #ff9e9e; }
         grid-template-columns: 1fr;
     }
 }
+/* Iconos de KPI en reportes, mismo lenguaje visual que el panel. */
+.admin-kpi-icon .ico {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.8;
+}
+
+.admin-kpis--report .admin-kpi {
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+}
+
+.admin-chart-card .admin-chart,
+.admin-report-extra .admin-chart {
+    filter: drop-shadow(0 8px 18px rgba(20, 28, 45, .08));
+}
+
+.admin-line--users,
+.admin-line--courses,
+.admin-line--income {
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+/* Espaciado del contenido de curso en el panel admin. */
+.admin-structure {
+    gap: 1.35rem;
+}
+
+.admin-structure-head {
+    margin-bottom: .35rem;
+}
+
+.admin-module {
+    padding: 1.15rem;
+    margin-bottom: .25rem;
+}
+
+.admin-module + .admin-module {
+    margin-top: .35rem;
+}
+
+.admin-module-head {
+    margin-bottom: .75rem;
+    padding-bottom: .6rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.admin-section {
+    margin-top: 1.15rem;
+    padding-top: .85rem;
+}
+
+.admin-section + .admin-section {
+    border-top: 1px solid var(--line);
+}
+
+.admin-section-head {
+    margin-bottom: .75rem;
+}
+
+.admin-content-list {
+    gap: .75rem;
+}
+
+.admin-section-actions {
+    margin-top: .9rem;
+    padding-top: .6rem;
+    border-top: 1px dotted var(--line);
+}

@@ -679,6 +679,8 @@
         texto("[data-monitoreo-latencia-total]", numero(datos.latenciaP95) + " ms");
         texto("[data-monitoreo-latencia-nota]", numero(datos.latenciaP95) + " ms p95");
         texto("[data-monitoreo-activos]", numero(datos.actividad && datos.actividad.activos));
+        texto("[data-monitoreo-certificados]", numero(datos.actividad && datos.actividad.certificados));
+        texto("[data-monitoreo-pagos]", numero(datos.actividad && datos.actividad.pagos));
 
         const tendencia = numero(datos.tendenciaPeticiones);
         texto("[data-monitoreo-tendencia]", (tendencia > 0 ? "+" : "") + tendencia + "%");
