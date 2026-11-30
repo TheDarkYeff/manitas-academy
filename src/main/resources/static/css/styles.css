@@ -8888,3 +8888,57 @@ html[data-theme="dark"] .panel-menu-item--exit { color: #ff9e9e; }
         transform: none !important;
     }
 }
+/* Tamaños más contenidos para KPIs y gráficos del panel admin. */
+.admin-kpi {
+    padding: .85rem .9rem;
+    gap: .22rem;
+}
+
+.admin-kpi-value {
+    font-size: 1.45rem;
+}
+
+.admin-body .admin-kpi-value {
+    font-size: 1.35rem;
+}
+
+.monitor-kpi {
+    padding: .85rem .9rem;
+    gap: .35rem;
+}
+
+.monitor-kpi-value {
+    font-size: 1.45rem;
+}
+
+.admin-chart {
+    max-height: 210px;
+}
+
+.admin-chart--income {
+    max-height: 150px;
+}
+
+.monitor-chart {
+    min-height: 170px;
+}
+
+.monitor-resource-chart {
+    max-height: 118px;
+}
+
+.admin-kpis {
+    gap: .65rem;
+    margin-bottom: 1rem;
+}
+
+.monitor-kpis {
+    gap: .65rem;
+}
+
+@media (max-width: 620px) {
+    .admin-kpi-value,
+    .monitor-kpi-value {
+        font-size: 1.25rem;
+    }
+}
