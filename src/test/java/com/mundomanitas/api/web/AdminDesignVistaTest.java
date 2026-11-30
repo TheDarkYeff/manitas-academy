@@ -155,7 +155,6 @@ class AdminDesignVistaTest {
                 .contains("monitor-console-head")
                 .contains("data-monitoreo-reloj")
                 .contains("data-monitoreo-errores-count")
-                .contains("data-monitoreo-activos")
                 .contains("data-grafico-cpu")
                 .contains("data-grafico-memoria")
                 .contains("data-grafico-actividad")

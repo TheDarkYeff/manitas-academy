@@ -43,6 +43,16 @@
                 </header>
 
                 <section class="monitor-kpis" aria-label="Resumen de la plataforma">
+                    <article class="monitor-kpi monitor-kpi--online">
+                        <div class="monitor-kpi-top">
+                            <span class="monitor-kpi-label">En línea ahora</span>
+                            <span class="monitor-kpi-chip">2 min</span>
+                        </div>
+                        <strong class="monitor-kpi-value" data-monitoreo-en-linea
+                                th:text="${monitor.actividad().usuariosEnLinea()}">-</strong>
+                        <span class="monitor-kpi-foot">Cuentas usando la plataforma</span>
+                    </article>
+
                     <article class="monitor-kpi monitor-kpi--ok" data-kpi="disponibilidad">
                         <div class="monitor-kpi-top">
                             <span class="monitor-kpi-label">Estado general</span>
@@ -86,17 +96,6 @@
                         <span class="monitor-kpi-foot">Cuánto tarda en abrir una página</span>
                     </article>
 
-                    <article class="monitor-kpi monitor-kpi--users">
-                        <div class="monitor-kpi-top">
-                            <span class="monitor-kpi-label">Personas activas</span>
-                            <span class="monitor-kpi-chip">24 h</span>
-                        </div>
-                        <strong class="monitor-kpi-value" data-monitoreo-activos
-                                th:text="${monitor.actividad().activos()}">-</strong>
-                        <span class="monitor-kpi-bar" aria-hidden="true"><span></span></span>
-                        <span class="monitor-kpi-foot">Cuentas con actividad real</span>
-                    </article>
-
                     <article class="monitor-kpi monitor-kpi--certificates">
                         <div class="monitor-kpi-top">
                             <span class="monitor-kpi-label">Certificados emitidos</span>
@@ -115,16 +114,6 @@
                         <strong class="monitor-kpi-value" data-monitoreo-pagos
                                 th:text="${monitor.actividad().pagos()}">-</strong>
                         <span class="monitor-kpi-foot">Cobros aprobados en la plataforma</span>
-                    </article>
-
-                    <article class="monitor-kpi monitor-kpi--online">
-                        <div class="monitor-kpi-top">
-                            <span class="monitor-kpi-label">En línea ahora</span>
-                            <span class="monitor-kpi-chip">2 min</span>
-                        </div>
-                        <strong class="monitor-kpi-value" data-monitoreo-en-linea
-                                th:text="${monitor.actividad().usuariosEnLinea()}">-</strong>
-                        <span class="monitor-kpi-foot">Cuentas con actividad reciente</span>
                     </article>
                 </section>
 
