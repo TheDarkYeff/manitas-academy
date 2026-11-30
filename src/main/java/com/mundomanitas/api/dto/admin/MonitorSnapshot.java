@@ -60,7 +60,15 @@ public record MonitorSnapshot(
 
     public record Actividad(long activos, long altas, long matriculas, long lecciones,
                             long cuestionariosAprobados, long certificados,
-                            long pagos, long pagosFallidos) {
+                            long pagos, long pagosFallidos, long usuariosEnLinea) {
+
+        /** Conserva la firma anterior para vistas y pruebas que no envían presencia. */
+        public Actividad(long activos, long altas, long matriculas, long lecciones,
+                         long cuestionariosAprobados, long certificados,
+                         long pagos, long pagosFallidos) {
+            this(activos, altas, matriculas, lecciones, cuestionariosAprobados,
+                    certificados, pagos, pagosFallidos, 0);
+        }
     }
 
     public record ActividadDia(String etiqueta, long inscripciones, long pagos, long certificados) {

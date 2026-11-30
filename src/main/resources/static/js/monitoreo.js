@@ -681,6 +681,7 @@
         texto("[data-monitoreo-activos]", numero(datos.actividad && datos.actividad.activos));
         texto("[data-monitoreo-certificados]", numero(datos.actividad && datos.actividad.certificados));
         texto("[data-monitoreo-pagos]", numero(datos.actividad && datos.actividad.pagos));
+        texto("[data-monitoreo-en-linea]", numero(datos.actividad && datos.actividad.usuariosEnLinea));
 
         const tendencia = numero(datos.tendenciaPeticiones);
         texto("[data-monitoreo-tendencia]", (tendencia > 0 ? "+" : "") + tendencia + "%");

@@ -116,6 +116,16 @@
                                 th:text="${monitor.actividad().pagos()}">-</strong>
                         <span class="monitor-kpi-foot">Cobros aprobados en la plataforma</span>
                     </article>
+
+                    <article class="monitor-kpi monitor-kpi--online">
+                        <div class="monitor-kpi-top">
+                            <span class="monitor-kpi-label">En línea ahora</span>
+                            <span class="monitor-kpi-chip">2 min</span>
+                        </div>
+                        <strong class="monitor-kpi-value" data-monitoreo-en-linea
+                                th:text="${monitor.actividad().usuariosEnLinea()}">-</strong>
+                        <span class="monitor-kpi-foot">Cuentas con actividad reciente</span>
+                    </article>
                 </section>
 
                 <div class="monitor-grid monitor-grid--resources" aria-label="Recursos del servidor en vivo">

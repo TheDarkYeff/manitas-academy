@@ -22,6 +22,8 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.stream.Collectors;
 
@@ -46,6 +48,7 @@ public class MonitorService {
     private final CorreoService correo;
     private final ConcurrentLinkedQueue<MonitorMuestra> muestras = new ConcurrentLinkedQueue<>();
     private final ConcurrentLinkedQueue<RecursoMuestra> recursos = new ConcurrentLinkedQueue<>();
+    private final ConcurrentHashMap<UUID, Instant> enLinea = new ConcurrentHashMap<>();
     private final ThreadMXBean threads = ManagementFactory.getThreadMXBean();
     private volatile long cpuTiempoAnterior = -1;
     private volatile Instant cpuInstanteAnterior;
@@ -64,6 +67,19 @@ public class MonitorService {
         if (muestra == null) return;
         muestras.add(muestra);
         recortar(Instant.now());
+    }
+
+    /** Marca una cuenta como activa en este momento; la presencia caduca rápido. */
+    public void registrarPresencia(UUID usuarioId) {
+        if (usuarioId == null) return;
+        enLinea.put(usuarioId, Instant.now());
+    }
+
+    /** Cuentas con una petición autenticada en los últimos dos minutos. */
+    public long usuariosEnLinea() {
+        Instant limite = Instant.now().minusSeconds(120);
+        enLinea.entrySet().removeIf(entry -> entry.getValue().isBefore(limite));
+        return enLinea.size();
     }
 
     public MonitorSnapshot snapshot() {
@@ -195,7 +211,8 @@ public class MonitorService {
                 new MonitorSnapshot.Actividad(base.activos(),
                         base.conteos().altas(), base.conteos().matriculas(), base.conteos().lecciones(),
                         base.conteos().cuestionariosAprobados(), base.conteos().certificados(),
-                        base.conteos().pagos(), base.conteos().pagosFallidos()),
+                        base.conteos().pagos(), base.conteos().pagosFallidos(),
+                        usuariosEnLinea()),
                 base.diaria());
     }
 

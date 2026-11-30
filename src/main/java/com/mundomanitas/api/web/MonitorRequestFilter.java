@@ -1,7 +1,10 @@
 package com.mundomanitas.api.web;
 
 import com.mundomanitas.api.dto.admin.MonitorMuestra;
+import com.mundomanitas.api.security.AutenticadoUsuario;
 import com.mundomanitas.api.service.admin.MonitorService;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -66,6 +69,10 @@ public class MonitorRequestFilter extends OncePerRequestFilter {
                 long duracion = Math.max(1, (System.nanoTime() - inicio) / 1_000_000L);
                 monitor.registrar(new MonitorMuestra(
                         Instant.now(), metodo, ruta, estado, duracion, requestId));
+                Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+                if (authentication != null && authentication.getPrincipal() instanceof AutenticadoUsuario principal) {
+                    monitor.registrarPresencia(principal.getId());
+                }
             }
         }
     }
