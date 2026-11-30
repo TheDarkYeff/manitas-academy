@@ -43,7 +43,7 @@ en el servidor; no hay frontend aparte.
   ejercicios, certificados, reportes, monitoreo, auditoría y configuración.
 - **Temario estructurado**: módulos, secciones e ítems (`VIDEO`, `VIDEO_LSP`,
   `MATERIAL` y `EJERCICIO`), sílabo y recursos descargables.
-- **Membresías** con planes y historial de pagos; la pasarela está pendiente de integrar.
+- **Membresías** con pagos únicos por tarjeta mediante Mercado Pago Checkout API (API Pagos), confirmación en servidor e historial. Requiere configurar credenciales.
 - **Correos** de bienvenida y restablecimiento de contraseña con Resend.
 - **Accesibilidad**: teclado, foco visible, movimiento reducido y contraste AA.
 
@@ -65,6 +65,57 @@ botones abren el modal de registro sobre la misma página.
 ![Los tres planes con lo que incluye y lo que no incluye](docs/img/membresia.jpg)
 
 ## Paneles
+
+### Configurar Mercado Pago
+
+La aplicación usa Card Payment Brick y `POST /v1/payments` (API Pagos), según
+la aplicación de la captura: User ID `2920035809`, aplicación `376933370671413`.
+Estos identificadores no sustituyen las credenciales. Configura en el entorno del servidor:
+
+En desarrollo puedes completar las tres claves en `.env` (ignorado por Git) y
+cargarlo en PowerShell antes de arrancar. El script no ejecuta el contenido del archivo:
+
+```powershell
+. .\scripts\load-env.ps1
+.\mvnw.cmd spring-boot:run
+```
+
+También puedes definir las variables directamente:
+
+```powershell
+$env:MERCADOPAGO_PUBLIC_KEY = 'tu-public-key'
+$env:MERCADOPAGO_ACCESS_TOKEN = 'tu-access-token'
+$env:MERCADOPAGO_WEBHOOK_SECRET = 'tu-secreto-de-webhooks'
+```
+
+En Mercado Pago, configura el evento **Pagos** con la URL pública HTTPS
+`https://tu-dominio/webhooks/mercadopago`. Copia su secreto de firma al entorno.
+El Access Token y el secreto se usan únicamente en el servidor; no los subas al repositorio.
+Para otra cuenta (incluida una cuenta de prueba), configura también
+`MERCADOPAGO_COLLECTOR_ID` y `MERCADOPAGO_APPLICATION_ID` con sus identificadores.
+El application ID es metadato de configuración; la autenticación de la API usa el Access Token.
+
+Reinicia la aplicación: Flyway aplicará `V23__mercadopago.sql` y aparecerán los
+botones en `/panel/facturacion`. Sin las tres credenciales, los cobros permanecen
+desactivados. Los importes se fijan en servidor: mensual S/ 29 y anual S/ 290,
+en PEN, con un solo pago y sin renovación automática. La tarjeta se tokeniza en
+el SDK de Mercado Pago; no se almacena el token ni el número de tarjeta.
+
+Antes de producción, prueba con las credenciales y tarjetas de prueba de Mercado
+Pago: aprobación, rechazo, pago pendiente, notificación repetida y reintento de
+la misma operación. Verifica que el historial y el período se actualicen solo
+una vez. Cada intento local tiene una clave de idempotencia estable; si falla
+la red, reintenta ese formulario antes de iniciar otra compra. Un pago pendiente
+se confirma mediante webhook, incluso después de cerrar el navegador.
+
+Los reembolsos completos y contracargos marcan el pago como reembolsado; si
+corresponde al período vigente lo desactivan. Los reembolsos de períodos anteriores
+con renovaciones posteriores y los reembolsos parciales requieren revisión administrativa.
+No se generan reembolsos desde esta aplicación.
+
+Referencias: [envío de pagos](https://www.mercadopago.com.pe/developers/es/docs/checkout-bricks/card-payment-brick/payment-submission),
+[formulario de tarjeta](https://www.mercadopago.com.pe/developers/es/docs/checkout-bricks/card-payment-brick/default-rendering),
+[firma de webhooks](https://www.mercadopago.com.pe/developers/en/docs/checkout-api-payments/additional-content/your-integrations/notifications/webhooks).
 
 ### Estudiante
 

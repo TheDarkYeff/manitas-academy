@@ -25,6 +25,12 @@ public class Pago {
     @Column(name = "id")
     private UUID id;
 
+    @Column(name = "mercadopago_id", unique = true)
+    private String mercadoPagoId;
+
+    public String getMercadoPagoId() { return mercadoPagoId; }
+    public void setMercadoPagoId(String id) { this.mercadoPagoId = id; }
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private Usuario usuario;

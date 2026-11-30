@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "build": "mvnw -q -DskipTests package",
+    "start": "mvnw spring-boot:run"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11"
+  }
+}

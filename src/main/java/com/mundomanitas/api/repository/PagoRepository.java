@@ -11,6 +11,10 @@ import java.util.UUID;
 
 public interface PagoRepository extends JpaRepository<Pago, UUID> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Pago p where p.id = ?1")
+    java.util.Optional<Pago> lockById(UUID id);
+
     @Query("""
             select x from Pago x where x.usuario = ?1 order by x.fechaCreacion desc
     """)

@@ -38,7 +38,7 @@ public class ActualUsuarioServiceImpl implements ActualUsuarioService {
                 new UsuarioActual(
                         usuario.getNombreCompleto(),
                         usuario.getEmail(),
-                        usuario.getPlan(),
+                        usuario.isPremium() ? usuario.getPlan() : com.mundomanitas.api.model.Plan.FREE,
                         usuario.getAvatarPath(),
                         usuario.getTheme(),
                         usuario.getRol()),
