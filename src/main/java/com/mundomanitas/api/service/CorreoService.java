@@ -11,6 +11,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.util.HtmlUtils;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +43,9 @@ public class CorreoService {
                 .baseUrl(properties.getEndpoint())
                 .requestFactory(requestFactory)
                 .build();
+        if (isEnabled()) {
+            log.info("Resend habilitado; remitente: {}", properties.getFrom());
+        }
     }
 
     public boolean isEnabled() {
@@ -155,12 +160,23 @@ public class CorreoService {
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(payload)
                     .retrieve()
+                    .onStatus(status -> status.isError(), (request, response) -> {
+                        String body = "";
+                        try {
+                            if (response.getBody() != null) {
+                                body = new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8);
+                            }
+                        } catch (IOException ignored) {
+                            // El cuerpo del error es opcional; alcanza con el estado.
+                        }
+                        throw new RestClientException("HTTP " + response.getStatusCode() + " " + body);
+                    })
                     .toBodilessEntity();
-            log.info("Correo enviado con Resend: {}", subject);
+            log.info("Correo enviado con Resend: {} (para {})", subject, to);
         } catch (RestClientException exception) {
             // La cuenta ya está creada o el token ya está guardado: el correo
             // es un extra, no la operación principal.
-            log.warn("Resend no pudo enviar «{}»: {}", subject, exception.getMessage());
+            log.warn("Resend no pudo enviar «{}» para {}: {}", subject, to, exception.getMessage());
         }
     }
 
