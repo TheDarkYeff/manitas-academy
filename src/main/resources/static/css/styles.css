@@ -2691,24 +2691,34 @@ html[data-theme="dark"] .field select {
     gap: .45rem 1.2rem;
 }
 
-/* Selector de audiencia: dos opciones compactas, sin estado intermedio. */
+/* Selector de audiencia: dos opciones compactas, sin estado intermedio ni caja. */
 .audiencia-field {
-    gap: .4rem;
+    gap: .3rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
 }
 
 .audiencia-field legend {
     margin-bottom: 0;
+    padding: 0;
+    color: var(--ink);
+    font-size: .875rem;
+    font-weight: 700;
+    letter-spacing: .005em;
 }
 
-.audiencia-field .field-hint {
-    font-size: .78rem;
-    line-height: 1.4;
+.audiencia-field .field-hint,
+.audiencia-field .admin-hint {
+    font-size: .74rem;
+    line-height: 1.35;
 }
 
 .audiencia-switch {
     display: flex;
     flex-wrap: wrap;
-    gap: .35rem;
+    gap: .25rem;
     width: auto;
     max-width: 100%;
 }
@@ -2725,13 +2735,13 @@ html[data-theme="dark"] .field select {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 28px;
-    padding: .2rem .55rem;
+    min-height: 26px;
+    padding: .12rem .5rem;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-pill);
     background: var(--surface-2);
     color: var(--muted);
-    font-size: .72rem;
+    font-size: .7rem;
     font-weight: 600;
     line-height: 1.1;
     text-align: center;

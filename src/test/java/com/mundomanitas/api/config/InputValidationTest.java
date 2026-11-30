@@ -148,7 +148,7 @@ class InputValidationTest {
                     .contains("audiencia-switch__face--si")
                     .contains(">Sí, tengo discapacidad</label>")
                     .doesNotContain("audiencia-switch__knob")
-                    .contains("Elige qué videos ver. Es un dato sensible; se usa con tu consentimiento.");
+                    .contains("Elige qué videos ver. Dato sensible usado solo con tu consentimiento.");
         }
 
         @Test
