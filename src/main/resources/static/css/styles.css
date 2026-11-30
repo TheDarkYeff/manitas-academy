@@ -8838,3 +8838,53 @@ html[data-theme="dark"] .panel-menu-item--exit { color: #ff9e9e; }
         grid-template-columns: 1fr;
     }
 }
+/* Diseño unificado y más refinado para todos los KPI del panel admin. */
+.admin-kpi,
+.monitor-kpi {
+    border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--line) 78%, var(--accent) 22%);
+    background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 10%, transparent), transparent 42%),
+        linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+    box-shadow: 0 12px 28px rgba(20, 28, 45, .07);
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.admin-kpi:hover,
+.monitor-kpi:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 18px 40px rgba(20, 28, 45, .13);
+}
+
+.admin-kpi-icon,
+.monitor-kpi-chip {
+    border-radius: 999px;
+}
+
+.admin-kpi-icon {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.admin-kpi-value,
+.monitor-kpi-value {
+    font-family: var(--display);
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-kpi-foot,
+.monitor-kpi-foot {
+    border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    padding-top: .35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-kpi,
+    .monitor-kpi {
+        transition: none;
+        transform: none !important;
+    }
+}
