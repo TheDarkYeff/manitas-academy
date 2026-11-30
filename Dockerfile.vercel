@@ -20,13 +20,9 @@ WORKDIR /app
 RUN mkdir -p /app/uploads/avatars /app/uploads/covers /app/uploads/materials /app/logs
 
 COPY --from=build /workspace/target/api-0.0.1-SNAPSHOT.jar /app/api.jar
-COPY scripts/PortProxy.java /app/PortProxy.java
 
 ENV PORT=80
-ENV BACKEND_PORT=8081
 EXPOSE 80
 
-# Vercel espera ~28 s a que $PORT acepte conexiones; Spring Boot tarda ~40 s
-# en arrancar. El proxy abre el puerto al instante y espera al backend.
 # JAVA_OPTS permite ajustar memoria, p. ej. "-Xmx512m".
-ENTRYPOINT ["sh", "-c", "java /app/PortProxy.java & exec java ${JAVA_OPTS:-} -jar /app/api.jar --server.port=${BACKEND_PORT}"]
+ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS:-} -jar /app/api.jar"]
