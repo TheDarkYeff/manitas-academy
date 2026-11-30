@@ -4,6 +4,7 @@
   "env": {
     "PORT": "80",
     "APP_NEON_ENABLED": "true",
-    "APP_BASE_URL": "https://manitas-academy.vercel.app"
+    "APP_BASE_URL": "https://manitas-academy.vercel.app",
+    "MAIL_FROM": "Mundo Manitas <hola@odiseacloud.com>"
   }
 }
