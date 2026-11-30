@@ -153,14 +153,13 @@ class EstudianteCursoVistaTest {
                 .isLessThan(indexOf(item, "<p class=\"syllabus-meta\""));
         assertThat(indexOf(item, "<p class=\"syllabus-meta\""))
                 .isLessThan(indexOf(item, "class=\"syllabus-item-actions\""));
-        assertThat(item).contains("class=\"btn btn-dark syllabus-action\"")
+        assertThat(item).contains("class=\"sr-only syllabus-action\"")
                 .contains("class=\"syllabus-mark-form\"")
                 .contains("th:attr=\"title=${item.descripcion()}\"");
 
         assertThat(css).contains(".course-stage {")
                 .contains(".syllabus-item-top {")
-                .contains(".syllabus-item:has(.syllabus-action)")
-                .contains("a.syllabus-action:first-of-type::after")
+                .contains(".syllabus-item:has(.syllabus-action) { cursor: pointer; }")
                 .contains(".syllabus-action {")
                 .contains(".syllabus-mark-form {")
                 .contains("position: sticky");

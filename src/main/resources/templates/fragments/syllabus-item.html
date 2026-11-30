@@ -43,29 +43,29 @@
             </p>
 
             <div class="syllabus-item-actions" th:if="${!item.bloqueado()}">
-                <a class="btn btn-dark syllabus-action"
+                <a class="sr-only syllabus-action"
                    th:if="${item.type() == 'VIDEO' and !item.bloqueado()}"
                    th:href="@{/panel/cursos/{slug}(slug=${inscripcion.curso.slug},video=${item.origenId()})}"
                    th:attr="aria-label='Abrir la clase ' + ${item.titulo()}">Abrir clase</a>
-                <a class="btn btn-dark syllabus-action"
+                <a class="sr-only syllabus-action"
                    th:if="${item.type() == 'VIDEO_LSP' and !item.bloqueado()}"
                    th:href="@{/panel/cursos/{slug}(slug=${inscripcion.curso.slug},item=${item.id()})}"
                    th:attr="aria-label='Abrir la clase en lengua de señas ' + ${item.titulo()}"
                    >Abrir clase en LSP</a>
-                <a class="btn btn-dark syllabus-action"
+                <a class="sr-only syllabus-action"
                    th:if="${item.type() == 'MATERIAL' and item.url() != null and !item.downloadable()}"
                    th:href="${item.url()}" target="_blank"
                    rel="noopener noreferrer"
                    th:attr="aria-label='Abrir el material ' + ${item.titulo()} + ' (abre en pestaña nueva)'">Abrir material</a>
-                <a class="btn btn-dark syllabus-action"
+                <a class="sr-only syllabus-action"
                    th:if="${item.type() == 'MATERIAL' and item.downloadable() and item.nombreArchivo() != null and #strings.endsWith(#strings.toLowerCase(item.nombreArchivo()), '.pdf')}"
                    th:href="@{/panel/cursos/{slug}/materiales/{itemId}/ver(slug=${inscripcion.curso.slug},itemId=${item.id()})}"
                    th:attr="aria-label='Abrir el PDF ' + ${item.titulo()}">Ver material</a>
-                <a class="btn btn-dark syllabus-action"
+                <a class="sr-only syllabus-action"
                    th:if="${item.type() == 'MATERIAL' and item.downloadable()}"
                    th:href="@{/panel/cursos/{slug}/materiales/{itemId}/descargar(slug=${inscripcion.curso.slug},itemId=${item.id()})}"
                    th:attr="aria-label='Descargar el documento ' + ${item.titulo()}">Descargar documento</a>
-                <a class="btn btn-dark syllabus-action"
+                <a class="sr-only syllabus-action"
                    th:if="${item.type() == 'EJERCICIO'}"
                    th:href="@{/panel/cursos/{slug}/ejercicios/{itemId}(slug=${inscripcion.curso.slug},itemId=${item.id()})}"
                    th:attr="aria-label='Abrir el cuestionario ' + ${item.titulo()}"

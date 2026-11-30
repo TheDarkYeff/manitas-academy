@@ -7718,20 +7718,8 @@ html[data-theme="dark"] .admin-row-actions button { color: #ff9e9e; }
 
 .syllabus-item:hover { border-color: var(--ink, #000); }
 
-/* La acción principal cubre toda la tarjeta; los botones siguen encima. */
+/* La tarjeta entera es la acción; el enlace real queda oculto para teclado. */
 .syllabus-item:has(.syllabus-action) { cursor: pointer; }
-.syllabus-item-actions > a.syllabus-action:first-of-type::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-}
-.syllabus-item-actions > a.syllabus-action:not(:first-of-type),
-.syllabus-item-actions button,
-.syllabus-mark-form {
-    position: relative;
-    z-index: 2;
-}
 
 .syllabus-item.is-active {
     border-color: var(--accent, #0f0);
