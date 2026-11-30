@@ -42,12 +42,14 @@ server:
 
 app:
   neon:
-    # Activa la conexión JDBC y el almacenamiento S3 de Neon.
+    # Activa la conexión JDBC a Neon. El storage se controla por separado.
     enabled: ${APP_NEON_ENABLED:false}
     database-url: ${DATABASE_URL:}
     unpooled-database-url: ${DATABASE_URL_UNPOOLED:}
   storage:
-    # local (disco) o s3 (Neon Object Storage).
+    # local (disco) o s3 (Neon Object Storage). S3 solo se activa si además
+    # están completas region/endpoint/access-key-id/secret-access-key; si falta
+    # alguna, la app arranca igual con almacenamiento local.
     driver: ${APP_STORAGE_DRIVER:local}
     bucket: ${NEON_BUCKET:uploads}
     region: ${AWS_REGION:}
@@ -79,9 +81,11 @@ app:
     username: ${MONITOR_USER:monitor}
     password: ${MONITOR_PASSWORD:}
   mail:
+    # api-key enlaza con CorreoProperties.apiKey: la clave llega de RESEND_API_KEY.
     # Sin clave, el correo se omite y el sitio sigue funcionando.
     api-key: ${RESEND_API_KEY:}
-    from: "${MAIL_FROM:Mundo Manitas <onboarding@resend.dev>}"
+    # El remitente debe ser un dominio verificado en Resend.
+    from: "${MAIL_FROM:Mundo Manitas <hola@odiseacloud.com>}"
     base-url: ${APP_BASE_URL:http://localhost:8080}
     endpoint: ${RESEND_ENDPOINT:https://api.resend.com}
     reset-minutes: ${RESET_MINUTES:60}
