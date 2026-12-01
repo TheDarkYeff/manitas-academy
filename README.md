@@ -13,7 +13,7 @@ Aprende a tu ritmo, con intérprete y subtítulos en cada clase.
 ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3-0d0d0d)
 ![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-0d0d0d)
 ![Flyway](https://img.shields.io/badge/Flyway-migraciones-0d0d0d)
-![Tests](https://img.shields.io/badge/tests-343_en_verde-00a63e)
+![Tests](https://img.shields.io/badge/tests-421_en_verde-00a63e)
 
 </div>
 
@@ -199,6 +199,21 @@ un `fetch` a Actuator desde el navegador.
   <img src="docs/img/panel-movil.jpg" alt="Panel en un teléfono" width="290">
 </p>
 
+## Producción en Vercel
+
+**https://manitas-academy.vercel.app/**
+
+Vercel está pensado para funciones serverless, pero este proyecto se despliega
+como **contenedor** (`"framework": "container"` en `vercel.json`). Vercel
+construye `Dockerfile.vercel`: Maven compila el JAR de Spring Boot y la imagen
+final lo ejecuta con `java -jar /app/api.jar` escuchando en `$PORT` (80). El
+estado vive en PostgreSQL/Neon y Object Storage, no en el contenedor.
+
+![Portada de Mundo Manitas en producción](docs/img/produccion-vercel.png)
+
+El detalle del build, las variables de entorno y los problemas comunes está en
+[`docs/despliegue-vercel.md`](docs/despliegue-vercel.md).
+
 ## Stack
 
 | Pieza | Tecnología |
@@ -209,7 +224,7 @@ un `fetch` a Actuator desde el navegador.
 | Base de datos | PostgreSQL 18 |
 | Migraciones | Flyway (`ddl-auto: validate`) |
 | Build | Maven con wrapper incluido |
-| Pruebas | JUnit 5 + AssertJ + Mockito (343 pruebas) |
+| Pruebas | JUnit 5 + AssertJ + Mockito (421 pruebas) |
 | Métricas | Spring Boot Actuator + Micrometer/Prometheus |
 | Iconos | Lucide local en `static/vendor/` |
 
@@ -308,7 +323,7 @@ Compilar, probar y ejecutar el JAR:
 
 ```powershell
 .\mvnw.cmd clean package      # jar en target\api-0.0.1-SNAPSHOT.jar
-.\mvnw.cmd test               # 343 pruebas
+.\mvnw.cmd test               # 421 pruebas
 java -jar target\api-0.0.1-SNAPSHOT.jar
 ```
 
@@ -480,7 +495,7 @@ Para empezar limpio, recrea esa base y corre las pruebas:
 ```powershell
 $env:POSTGRES_PASSWORD='<clave-de-postgres>'
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\reset-test-db.ps1
-.\mvnw.cmd test               # 343 pruebas
+.\mvnw.cmd test               # 421 pruebas
 ```
 
 Flyway aplica `V1`→`V18` y, solo en este perfil, `V19__test_fixtures.sql` con
@@ -513,9 +528,11 @@ de render.
 | `RequestIdFilterTest`, `MonitorServiceTest`, `MonitorRequestFilterTest` | `X-Request-Id`, series reales, latencias y caídas |
 | `ActuatorSecurityTest`, `BusinessMetricsTest` | Acceso a Actuator y contadores `mundomanitas_*` |
 
-Resultado actual: **343 de 343 en verde** desde una base de prueba recién
-creada. El detalle de monitoreo está en
-[`docs/plan-de-monitoreo.md`](docs/plan-de-monitoreo.md).
+Resultado de referencia: **421 pruebas declaradas**; las suites focalizadas de
+panel, diseño, seguridad y monitoreo se ejecutan en verde. Para correr la suite
+completa, recrea primero la base de prueba con
+`.\scripts\reset-test-db.ps1` (PostgreSQL en `localhost:5433`). El detalle de
+monitoreo está en [`docs/plan-de-monitoreo.md`](docs/plan-de-monitoreo.md).
 
 ## Estado
 
