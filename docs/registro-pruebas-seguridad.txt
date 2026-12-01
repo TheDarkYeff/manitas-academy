@@ -1,0 +1,432 @@
+===============================================================================
+MUNDO MANITAS - REGISTRO DE PRUEBAS DE SEGURIDAD, SOFTWARE Y ARQUITECTURA
+===============================================================================
+Proyecto : Mundo Manitas / Manitas Academy
+Repositorio: https://github.com/luuxs12/manitas-academy
+Rama     : main
+Commit de referencia: 726c79d ("Unify monitoring KPIs with platform style and
+                      reduce report sizes")
+Fecha del registro: 2026-11-30
+Autor    : Equipo Mundo Manitas
+
+Este documento reúne, en un solo archivo de texto, lo siguiente:
+  1. Software y tecnologías usadas.
+  2. Arquitectura de la aplicación.
+  3. Pruebas de seguridad realizadas y qué valida cada una.
+  4. Anotaciones, decisiones y observaciones del equipo.
+  5. Cómo ejecutar las pruebas y limitaciones conocidas.
+
+-------------------------------------------------------------------------------
+1. SOFTWARE Y TECNOLOGÍAS
+-------------------------------------------------------------------------------
+
+1.1 Lenguaje y framework
+  - Java 25
+  - Spring Boot 4.1.2 (aplicación monolítica, renderizado en servidor)
+  - Spring Web MVC
+  - Spring Security (autenticación, autorización por URL y por método)
+  - Spring Data JPA + Hibernate
+  - Spring Session JDBC (sesiones persistidas en PostgreSQL)
+  - Thymeleaf 3 (plantillas HTML del servidor)
+  - Bean Validation (validación de formularios)
+  - Spring Boot Actuator + Micrometer Registry Prometheus (métricas)
+
+1.2 Base de datos y migraciones
+  - PostgreSQL 18
+  - Flyway (migraciones versionadas)
+  - Migraciones actuales: V1 a V25 (última: V25__spring_session_principal_email.sql)
+  - Nota: docs/sustentacion.md menciona V1–V18 y 343 pruebas; ese dato quedó
+    desactualizado. El repositorio actual llega a V25 y tiene 84 archivos de
+    prueba con 421 métodos @Test/@ParameterizedTest declarados.
+
+1.3 Dependencias principales (pom.xml)
+  - spring-boot-starter-webmvc
+  - spring-boot-starter-thymeleaf
+  - spring-boot-starter-data-jpa
+  - spring-boot-starter-validation
+  - spring-boot-starter-flyway + flyway-database-postgresql
+  - spring-boot-starter-security
+  - spring-boot-starter-session-jdbc
+  - spring-boot-starter-actuator + micrometer-registry-prometheus
+  - driver postgresql
+  - SDK de AWS S3 (almacenamiento de archivos)
+  - Guava (utilidades de colecciones)
+  - Apache POI OOXML (exportaciones Excel)
+  - Commons Lang3 (normalización de texto)
+  - jackson-databind (JSON)
+
+1.4 Herramientas de desarrollo y operación
+  - Maven Wrapper (.\mvnw.cmd) para compilar y probar
+  - JUnit 5, AssertJ y Mockito (pruebas)
+  - Spring Boot Test / MockMvc (pruebas de integración web)
+  - Playwright + Chromium (verificación visual y de flujos)
+  - Git / GitHub (control de versiones)
+  - Vercel (despliegue del contenedor; Dockerfile.vercel)
+  - Neon (PostgreSQL administrado y almacenamiento S3 compatible)
+  - Resend (correo transaccional)
+  - Mercado Pago Checkout API (pagos con tarjeta)
+  - Prometheus, alertas y Grafana (ops/monitoring)
+
+1.5 Sistema operativo de desarrollo
+  - Windows (PowerShell)
+  - Base local: jdbc:postgresql://localhost:5432/mundo_manitas_api
+    usuario/clave: mundo_manitas
+  - Base de pruebas: jdbc:postgresql://localhost:5433/mundo_manitas_test
+
+-------------------------------------------------------------------------------
+2. ARQUITECTURA
+-------------------------------------------------------------------------------
+
+2.1 Estilo arquitectónico
+  - Aplicación monolítica MVC con Spring Boot.
+  - El HTML se genera en el servidor con Thymeleaf; no hay frontend separado.
+  - Separación por capas: controller -> service -> repository -> model.
+  - Las entidades no se envían a las vistas: se convierten en DTO.
+  - Servicios críticos con interfaz (XService) e implementación (XServiceImpl).
+  - Inyección de dependencias por constructor (sin @Autowired en campos).
+
+2.2 Paquetes principales (src/main/java/com/mundomanitas/api)
+  - actuator      : health indicators y métricas de negocio.
+  - config        : configuración de seguridad, sesión, rate limit, backups,
+                    bootstrap del administrador y propiedades.
+  - controller    : controladores web (público, estudiante, admin, auth, pagos).
+  - dto           : objetos de transferencia entre capas y hacia las vistas.
+  - exception     : manejo centralizado de errores.
+  - model         : entidades JPA.
+  - repository    : repositorios Spring Data.
+  - security      : usuarios autenticados, roles y detalles de sesión.
+  - service       : lógica de negocio (auth, cursos, progreso, pagos, correo,
+                    certificados, almacenamiento, admin, monitor).
+  - web           : filtros HTTP (requestId, rate limit, presencia, monitoreo)
+                    y utilidades de petición.
+
+2.3 Flujo de una petición
+  Filtros (requestId -> rate limit -> seguridad -> presencia/monitoreo)
+    -> Controller
+    -> Service (reglas de negocio)
+    -> Repository (JPA)
+    -> PostgreSQL
+    -> DTO
+    -> Plantilla Thymeleaf
+    -> Respuesta HTML/JSON
+
+2.4 Seguridad de acceso
+  - Rutas públicas: portada, catálogo, búsqueda, páginas legales, registro,
+    recuperación y restablecimiento de contraseña.
+  - /panel/**  exige ROLE_STUDENT.
+  - /admin/**  exige ROLE_ADMIN, reforzado con @PreAuthorize("hasRole('ADMIN')")
+    en los controladores administrativos (@EnableMethodSecurity).
+  - Sin sesión, las áreas privadas redirigen a la portada con el modal de login
+    (/?login). No existe página /login independiente.
+  - Login solo mediante modal accesible (#auth-dialog).
+
+2.5 Datos y almacenamiento
+  - PostgreSQL como base principal; Flyway administra el esquema.
+  - Archivos (avatares, portadas, materiales) en disco local o en S3/Neon según
+    APP_STORAGE_DRIVER.
+  - Sesiones en base de datos mediante Spring Session JDBC.
+  - Backups lógicos con pg_dump, checksum SHA-256 y retención de 14 días
+    (scripts/backup-db.ps1, restore-db.ps1, test-backup-restore.ps1).
+  - BackupScheduler con @Scheduled (por defecto 03:00 diario) y activación por
+    APP_BACKUP_ENABLED.
+
+2.6 Observabilidad
+  - Cada petición recibe un requestId que aparece en el log y en la respuesta
+    (cabecera X-Request-Id).
+  - Actuator expone solo health, info, metrics y prometheus, protegidos.
+  - Contadores de negocio mundomanitas_* (checkouts, pagos, matrículas,
+    certificados).
+  - Panel de monitoreo propio en /admin/monitoreo con KPIs en lenguaje simple.
+
+2.7 Despliegue
+  - Contenedor Docker (Dockerfile local y Dockerfile.vercel).
+  - Vercel Container Runtime escucha en $PORT.
+  - Variables de entorno para base, storage, correo, pagos y admin.
+  - El código no contiene contraseñas reales; la cuenta inicial se crea con
+    hash BCrypt mediante migración y se cambia desde "Mi perfil".
+
+-------------------------------------------------------------------------------
+3. PRUEBAS DE SEGURIDAD REALIZADAS
+-------------------------------------------------------------------------------
+
+Todas las pruebas están en src/test/java y se ejecutan con JUnit 5.
+Comando general:
+    .\mvnw.cmd -B test
+Comando focalizado:
+    .\mvnw.cmd -B -Dtest=NombreDeLaPrueba test
+
+3.1 Autenticación y autorización
+  Archivo: config/SecurityAccessTest.java
+  @DisplayName: "Autenticación y autorización"
+  Valida:
+    - AuthenticatedUser publica el rol correcto y respeta cuentas inactivas.
+    - UserDetailsService lee cuentas reales sin distinguir mayúsculas.
+    - La portada sigue abierta sin sesión.
+    - El área privada redirige al login cuando no hay sesión.
+    - Los roles no se cruzan entre panel de estudiante y panel admin.
+    - Un POST sin token CSRF se rechaza; con token se acepta.
+    - El login real lleva a cada panel según el rol.
+    - Una clave incorrecta o una cuenta inexistente no abren sesión.
+  Resultado esperado: todas en verde.
+
+3.2 Aislamiento de paneles
+  Archivo: config/PanelIsolationTest.java
+  @DisplayName: "Aislamiento de los paneles"
+  Valida:
+    - Las plantillas admin no enlazan al área del estudiante.
+    - Las plantillas del estudiante no enlazan al panel administrativo.
+    - La navegación pública elige el panel según el rol.
+  Objetivo: evitar rutas cruzadas o filtraciones de navegación entre roles.
+
+3.3 Seguridad por método
+  Archivo: config/AdminMethodSecurityTest.java
+  @DisplayName: "Seguridad por método del panel administrativo"
+  Valida:
+    - @EnableMethodSecurity está habilitado.
+    - Cada controlador administrativo exige ROLE_ADMIN con @PreAuthorize.
+  Objetivo: que no baste ocultar un enlace; el endpoint también debe proteger.
+
+3.4 Exposición de datos y límite de intentos
+  Archivo: config/DatosExposureAndRateLimitTest.java
+  @DisplayName: "Exposición de datos y límite de intentos"
+  Valida:
+    - El limitador cuenta por clave, informa el reintento y reinicia la ventana.
+    - Lo público se lee sin sesión; lo privado pide acceso.
+    - Las respuestas públicas llevan cabeceras que reducen filtraciones.
+    - La cookie de sesión es HttpOnly y SameSite=Lax.
+    - El catálogo público no filtra correos ni campos internos.
+    - La política de privacidad explica el dato de discapacidad y su uso.
+    - Actuator solo responde al usuario de monitoreo.
+    - Diez intentos fallidos de login se cortan con 429 y otra IP sigue libre.
+  Objetivo: evitar enumeración de cuentas, fugas de datos y fuerza bruta.
+
+3.5 Validación de entradas e inyección
+  Archivo: config/InputValidationTest.java
+  @DisplayName: "Inyección y validación de entradas"
+  Valida:
+    - Bean Validation rechaza campos vacíos, demasiado largos o con formato
+      inválido.
+    - Los enlaces solo aceptan https y YouTube valida el ID antes de embeber.
+    - Ninguna plantilla usa salida sin escapar (protección XSS).
+    - Un registro sin contraseña muestra errores, no rompe la aplicación.
+    - Un registro sin responder la discapacidad no crea la cuenta.
+    - El registro muestra el interruptor de audiencia.
+    - Un restablecimiento sin contraseña muestra errores.
+    - El markup enviado en un formulario se escapa en el HTML devuelto.
+  Objetivo: prevenir XSS, inyección de enlaces y errores 500 por entradas malas.
+
+3.6 Acceso solo por modal
+  Archivo: config/LoginModalOnlyTest.java
+  @DisplayName: "Acceso solamente con modal"
+  Valida:
+    - La URL histórica /login vuelve a la portada con el modal.
+    - Un área protegida abre el modal sobre la portada.
+    - La portada con ?login renderiza el diálogo de acceso.
+    - No queda plantilla ni enlace de una página de login independiente.
+  Objetivo: un único punto de acceso, sin rutas antiguas expuestas.
+
+3.7 Actuator
+  Archivo: actuator/ActuatorSecurityTest.java
+  @DisplayName: "Acceso a Actuator"
+  Valida:
+    - health exige credenciales de monitoreo.
+    - prometheus exige credenciales de monitoreo.
+    - metrics e info no quedan expuestos al público.
+  Resultado esperado: sin credenciales, 401.
+
+3.8 Firma de webhooks / pagos
+  Archivo: service/MercadoPagoSignatureTest.java
+  Valida:
+    - La firma del webhook se verifica correctamente.
+    - Se rechaza una carga manipulada (tampering).
+  Objetivo: no activar planes con un cuerpo de petición falsificado.
+
+3.9 Confirmación de acciones destructivas
+  Archivo: web/AdminDeleteConfirmationTest.java
+  @DisplayName: "Confirmación de borrados con modal"
+  Valida:
+    - Toda acción destructiva abre un modal en vez de navegar directo.
+    - La página de confirmación de respaldo conserva datos reales y CSRF.
+    - El modal cierra con Escape y devuelve el foco (accesibilidad).
+    - El modal usa la paleta y respeta movimiento reducido.
+  Objetivo: evitar borrados accidentales y mantener CSRF en el respaldo.
+
+3.10 Protección CSRF
+  Cubierta en SecurityAccessTest y en las pruebas de plantillas:
+    - Los formularios incluyen token CSRF.
+    - Un POST sin token se rechaza (403).
+    - Los enlaces de eliminación usan POST con token o modal con respaldo.
+
+3.11 Cabeceras de seguridad y cookie
+  Cubiertas en DatosExposureAndRateLimitTest:
+    - X-Content-Type-Options: nosniff.
+    - X-Frame-Options: DENY.
+    - Referrer-Policy: strict-origin-when-cross-origin.
+    - Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=().
+    - Cookie de sesión HttpOnly y SameSite=Lax.
+    - Secure se activa en producción con SESSION_COOKIE_SECURE=true.
+
+3.12 Límite de intentos (rate limiting)
+  Componentes:
+    - RateLimiter (interfaz)
+    - InMemoryRateLimiter (ventana fija en ConcurrentHashMap)
+    - RateLimitFilter (solo POST de /login, /registro, /recuperar y /restablecer)
+  Configuración por defecto:
+    - 10 intentos por ventana.
+    - Ventana de 60 segundos.
+    - Variables: RATE_LIMIT_MAX_ATTEMPTS, RATE_LIMIT_WINDOW_SECONDS.
+    - Clave: IP real del request + ruta (no se confía en X-Forwarded-For).
+    - Respuesta al exceder: 429 Too Many Requests + Retry-After.
+  Limitación: el contador vive en memoria de cada proceso; con varias réplicas
+  no se comparte. Hoy hay una sola instancia.
+
+3.13 Otras verificaciones relacionadas
+  - Config/NeonServicesVerificationTest: verificación de servicios Neon.
+  - Config/AdminBootstrapRunnerTest: creación segura del administrador inicial.
+  - Config/StorageStartupLoggerTest: registro de configuración de storage sin
+    exponer secretos.
+  - Controller/AuthControllerRedirectTest: redirecciones de autenticación.
+  - Web/RequestIdFilterTest: identificador por petición.
+  - Web/MonitorRequestFilterTest: medición de peticiones reales.
+  - Service/ContrasenaRestablecerServiceTest: flujo de restablecimiento.
+  - Service/AuthServiceTest: reglas de autenticación y registro.
+
+3.14 Resumen de controles de seguridad implementados
+  [x] Contraseñas con BCrypt (nunca en texto plano en el repositorio).
+  [x] CSRF activo en todos los formularios, incluido el modal.
+  [x] Autorización por URL y por método (@PreAuthorize).
+  [x] Roles aislados: ROLE_STUDENT y ROLE_ADMIN.
+  [x] Cookie de sesión HttpOnly + SameSite=Lax (+ Secure en producción).
+  [x] Cabeceras nosniff, DENY, Referrer-Policy y Permissions-Policy.
+  [x] Rate limiting por IP en login, registro y recuperación.
+  [x] Correo único sin distinguir mayúsculas (índice lower(email)).
+  [x] Escapado de salida en Thymeleaf (sin th:utext en datos de usuario).
+  [x] Validación de entradas con Bean Validation.
+  [x] Enlaces limitados a https y validación de IDs de YouTube.
+  [x] Contenido no visible devuelve 404 aunque se conozca el identificador.
+  [x] Actuator protegido con credenciales de monitoreo.
+  [x] Webhooks de pago con verificación de firma.
+  [x] Borrados con confirmación y respaldo sin JavaScript.
+  [x] requestId por petición para trazabilidad sin datos personales.
+  [x] Logs sin correos, contraseñas, tokens ni claves.
+  [x] Backups con checksum y restauración con confirmación.
+
+-------------------------------------------------------------------------------
+4. ANOTACIONES Y DECISIONES DEL EQUIPO
+-------------------------------------------------------------------------------
+
+4.1 Sobre el alcance
+  - El proyecto es académico y monolítico; se prioriza claridad y bajo costo
+    operativo sobre microservicios.
+  - No se agregan dependencias nuevas si se pueden resolver con el stack actual
+    (por ejemplo, el rate limiter es propio, sin librerías externas).
+  - Los textos visibles van en español; clases, métodos y nombres de código en
+    inglés o español consistente con el resto del proyecto.
+
+4.2 Sobre la seguridad
+  - La seguridad se demuestra con pruebas automatizadas, no solo con enlaces
+    ocultos: cada controlador administrativo exige rol por método.
+  - No se confía en cabeceras del cliente (X-Forwarded-For) para el límite de
+    intentos.
+  - El usuario de monitoreo (MONITOR_USER/MONITOR_PASSWORD) es separado del
+    administrador del sitio cuando está configurado.
+  - La cuenta admin inicial es una clave de arranque: debe cambiarse en el
+    primer inicio de sesión y no reutilizarse.
+  - Los webhooks de pago no activan planes solo con el cuerpo recibido; se
+    reconsulta el cargo a la API.
+  - El contenido oculto se protege en los servicios (404), no solo en la vista.
+
+4.3 Sobre datos y respaldos
+  - Backup no es alta disponibilidad: un backup permite recuperar después de
+    una falla; no evita que la plataforma caiga si la base se cae.
+  - Para disponibilidad haría falta réplica/failover del proveedor (Neon),
+    reintentos/timeouts y circuit breaker. Hoy no hay failover automático.
+  - Neon puede cubrir backups y restauración a un punto en el tiempo (PITR);
+    si se usa esa opción, debe documentarse retención, procedimiento y
+    responsables.
+  - La contraseña de base para backups se hereda de DB_PASSWORD; nunca viaja
+    en argumentos ni aparece en logs.
+  - Los .dump y la carpeta backups/ están ignorados por Git.
+
+4.4 Sobre pruebas y entornos
+  - El perfil test usa application-test.yml y una base separada en el puerto
+    5433 para no tocar datos de la aplicación.
+  - Surefire fija spring.profiles.active=test; un DATABASE_URL externo no
+    desvía la suite.
+  - V19__test_fixtures.sql siembra datos solo en el perfil de prueba.
+  - Limitación actual conocida: en esta máquina solo hay PostgreSQL en 5432,
+    por lo que la suite completa que espera 5433 no corre sin crear esa base o
+    ajustar la configuración. Las pruebas focalizadas de admin y monitor sí se
+    ejecutaron en verde.
+  - Las pruebas de UI se apoyan en Playwright/Chromium para revisar flujos
+    reales (login por modal, paneles, monitoreo).
+
+4.5 Sobre diseño y accesibilidad
+  - Tema claro/oscuro con variables CSS; sin CDN ni dependencias nuevas.
+  - KPIs unificados en inicio, reportes y monitoreo (mismo lenguaje visual).
+  - Monitoreo con lenguaje simple para personas no técnicas y presencia real
+    "En línea ahora" (mapa de presencia con caducidad de 2 minutos).
+  - Accesibilidad: teclado, foco visible, movimiento reducido, contraste AA,
+    enlace "Saltar al contenido" y modales que atrapan y devuelven el foco.
+
+4.6 Sobre el despliegue
+  - El error de Vercel al subir la imagen al Container Registry no es un error
+    del código: hay que crear/verificar el repositorio en Sandboxes ->
+    Container Registry y tener permisos suficientes.
+  - Alternativa: desplegar el contenedor en otro proveedor Docker usando el
+    Dockerfile existente.
+
+-------------------------------------------------------------------------------
+5. CÓMO EJECUTAR Y VERIFICAR
+-------------------------------------------------------------------------------
+
+5.1 Compilar sin pruebas
+    .\mvnw.cmd -B -q -DskipTests package
+
+5.2 Ejecutar toda la suite
+    .\mvnw.cmd -B test
+    Requiere PostgreSQL en localhost:5433 y la base mundo_manitas_test.
+    Si no existe, recrearla con:
+    .\scripts\reset-test-db.ps1
+
+5.3 Ejecutar pruebas de seguridad focalizadas
+    .\mvnw.cmd -B -Dtest=SecurityAccessTest,PanelIsolationTest test
+    .\mvnw.cmd -B -Dtest=AdminMethodSecurityTest,DatosExposureAndRateLimitTest test
+    .\mvnw.cmd -B -Dtest=InputValidationTest,LoginModalOnlyTest test
+    .\mvnw.cmd -B -Dtest=ActuatorSecurityTest,MercadoPagoSignatureTest test
+    .\mvnw.cmd -B -Dtest=AdminDeleteConfirmationTest test
+
+5.4 Ejecutar la aplicación en local
+    .\mvnw.cmd spring-boot:run
+    Luego abrir http://localhost:8080
+
+5.5 Verificación visual
+    Playwright + Chromium sobre http://localhost:8080, login por modal
+    (#auth-dialog) y revisión de paneles y monitoreo.
+
+5.6 Resultados de referencia
+    - Última compilación verificada: BUILD SUCCESS.
+    - Pruebas focalizadas de admin, diseño, monitor y flujos: en verde.
+    - Documentación previa reporta 343 pruebas en verde; el conteo actual de
+      métodos declarados es 421 en 84 archivos (puede variar al ejecutar por
+      pruebas parametrizadas y por la base de prueba disponible).
+
+-------------------------------------------------------------------------------
+6. HISTORIAL DE HITOS RELACIONADOS CON SEGURIDAD Y CALIDAD
+-------------------------------------------------------------------------------
+
+  - Implementación de BCrypt, CSRF, remember-me y sesión HttpOnly/SameSite.
+  - Autorización por URL y por método en el panel administrativo.
+  - Rate limiting propio por IP en rutas sensibles.
+  - Cabeceras de seguridad y política de privacidad del dato de discapacidad.
+  - Actuator protegido y health indicator de pagos.
+  - requestId por petición y logs sin datos sensibles.
+  - Backups con checksum, restauración confirmada y scheduler versionado.
+  - Pruebas de aislamiento de paneles y de confirmación de borrados.
+  - Verificación de firma de pagos y validación de entradas/plantillas.
+  - Panel de monitoreo con presencia real y KPIs unificados.
+  - Limpieza de código muerto en monitoreo y ajustes de diseño del panel.
+
+===============================================================================
+FIN DEL REGISTRO
+===============================================================================
