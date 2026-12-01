@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "container",
-  "dockerfilePath": "Dockerfile.vercel",
   "env": {
     "PORT": "80",
     "APP_NEON_ENABLED": "true",
