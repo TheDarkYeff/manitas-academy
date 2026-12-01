@@ -12,5 +12,3 @@ public class ApiApplication {
 	}
 
 }
-
-// deploy test
