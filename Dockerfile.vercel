@@ -8,9 +8,9 @@ FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /workspace
 
 COPY pom.xml ./
+RUN mvn -B -Dmaven.test.skip=true dependency:go-offline
 
 COPY src ./src
-ENV MAVEN_OPTS=-Xmx512m
 RUN mvn -B -Dmaven.test.skip=true clean package
 
 # ---- Runtime ----
