@@ -149,6 +149,10 @@ Este documento reúne, en un solo archivo de texto, lo siguiente:
 3. PRUEBAS DE SEGURIDAD REALIZADAS
 -------------------------------------------------------------------------------
 
+El reporte exigido por la consigna (lista de verificación OWASP Top 10 con el
+resultado de cada control y observaciones levantadas) está en:
+    docs/reporte-pruebas-seguridad-owasp.txt
+
 Todas las pruebas están en src/test/java y se ejecutan con JUnit 5.
 Comando general:
     .\mvnw.cmd -B test
